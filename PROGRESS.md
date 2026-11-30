@@ -652,6 +652,18 @@ step 3. The items below are kept in order; those marked ✅ are done.
    and pinned.
    ▶ **Next: step 11**, profiles and discovery, which now also carries `PlatformPaths`' Claude
    config paths and `ClaudeEnvironment`.
+   - **Maintainer's choices, 2026-11-30, on the PRs opened since 2026-11-26:**
+     1. #184 (JsonSchema.Net), #185 (Serilog) and #187 (Svg.Skia) are admin-merged once this pin
+        lands; the two Core bumps ride the step 11 release.
+     2. #183 (Avalonia group) gets its failed `Published Version` job rerun
+        (`LinearRegexTests.Get_CacheStaysBounded`, a Core test unrelated to Avalonia), and is
+        investigated only if it fails again. Then it merges, and #186 (Svg.Controls.Skia.Avalonia
+        12.2.0, which needs Avalonia 12.1.6 or newer) is rebased onto it and merged when green.
+     3. #182 (AutoVersioning, CodeQuality, AssemblyQuality) waits for its own PR after step 11:
+        CodeQuality 2026.4.1126's new `BNCQ1012` (one log-template form) fails 339 sites in about
+        41 files, and step 11 moves many of them.
+     4. #188 (schema refresh) gets main merged in under a human push so CI runs, and is
+        admin-merged if green, before the bot recreates its branch next Monday.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.
