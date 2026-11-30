@@ -312,7 +312,7 @@
              scale-to-fit natively (used by the Hooks "Flow" tab). It requires Svg.Skia
              >= 5.1.1, so Svg.Skia is pinned to match. -->
         <PackageReference Include="Svg.Skia" Version="5.2.4" />
-        <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.0.0.17" />
+        <PackageReference Include="Svg.Controls.Skia.Avalonia" Version="12.2.0" />
         <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.0" />
         <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.0" />
         <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
