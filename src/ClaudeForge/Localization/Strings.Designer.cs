@@ -7739,5 +7739,311 @@ namespace Bennewitz.Ninja.ClaudeForge.Localization {
                 return ResourceManager.GetString("AutoNameRawJsonEditor", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to OK.
+        /// </summary>
+        public static string AppDialogLabelOk {
+            get {
+                return ResourceManager.GetString("AppDialogLabelOk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Cancel.
+        /// </summary>
+        public static string AppDialogLabelCancel {
+            get {
+                return ResourceManager.GetString("AppDialogLabelCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Confirm.
+        /// </summary>
+        public static string AppDialogLabelConfirm {
+            get {
+                return ResourceManager.GetString("AppDialogLabelConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save.
+        /// </summary>
+        public static string AppDialogLabelSave {
+            get {
+                return ResourceManager.GetString("AppDialogLabelSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Don't Save.
+        /// </summary>
+        public static string AppDialogLabelDontSave {
+            get {
+                return ResourceManager.GetString("AppDialogLabelDontSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close.
+        /// </summary>
+        public static string AppDialogLabelClose {
+            get {
+                return ResourceManager.GetString("AppDialogLabelClose", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy to Clipboard.
+        /// </summary>
+        public static string AppDialogLabelCopyToClipboard {
+            get {
+                return ResourceManager.GetString("AppDialogLabelCopyToClipboard", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select Folder.
+        /// </summary>
+        public static string AppDialogTitleSelectFolder {
+            get {
+                return ResourceManager.GetString("AppDialogTitleSelectFolder", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select File.
+        /// </summary>
+        public static string AppDialogTitleSelectFile {
+            get {
+                return ResourceManager.GetString("AppDialogTitleSelectFile", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save As.
+        /// </summary>
+        public static string AppDialogTitleSaveAs {
+            get {
+                return ResourceManager.GetString("AppDialogTitleSaveAs", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Application Error — {0}.
+        /// </summary>
+        public static string AppDialogTitleFatalError {
+            get {
+                return ResourceManager.GetString("AppDialogTitleFatalError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Application Error.
+        /// </summary>
+        public static string AppDialogTitleFatalErrorNoApp {
+            get {
+                return ResourceManager.GetString("AppDialogTitleFatalErrorNoApp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} — Critical Error.
+        /// </summary>
+        public static string AppDialogTitleNativeFatalError {
+            get {
+                return ResourceManager.GetString("AppDialogTitleNativeFatalError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to The application encountered an unexpected error.....
+        /// </summary>
+        public static string AppDialogTextFatalError {
+            get {
+                return ResourceManager.GetString("AppDialogTextFatalError", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close this message.
+        /// </summary>
+        public static string AppDialogTipOk {
+            get {
+                return ResourceManager.GetString("AppDialogTipOk", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Use the text you typed.
+        /// </summary>
+        public static string AppDialogTipAccept {
+            get {
+                return ResourceManager.GetString("AppDialogTipAccept", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Do what this dialog asks, and close it.
+        /// </summary>
+        public static string AppDialogTipConfirm {
+            get {
+                return ResourceManager.GetString("AppDialogTipConfirm", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close this dialog without doing anything.
+        /// </summary>
+        public static string AppDialogTipCancel {
+            get {
+                return ResourceManager.GetString("AppDialogTipCancel", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Save your changes, then close.
+        /// </summary>
+        public static string AppDialogTipSave {
+            get {
+                return ResourceManager.GetString("AppDialogTipSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close without saving your changes.
+        /// </summary>
+        public static string AppDialogTipDontSave {
+            get {
+                return ResourceManager.GetString("AppDialogTipDontSave", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Keep the window open, with your changes unsaved.
+        /// </summary>
+        public static string AppDialogTipKeepOpen {
+            get {
+                return ResourceManager.GetString("AppDialogTipKeepOpen", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Type here; Enter accepts it and Escape cancels.
+        /// </summary>
+        public static string AppDialogTipInput {
+            get {
+                return ResourceManager.GetString("AppDialogTipInput", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select text here to copy it.
+        /// </summary>
+        public static string AppDialogTipSelectText {
+            get {
+                return ResourceManager.GetString("AppDialogTipSelectText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Select code here to copy it.
+        /// </summary>
+        public static string AppDialogTipSelectCode {
+            get {
+                return ResourceManager.GetString("AppDialogTipSelectCode", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy {0}.
+        /// </summary>
+        public static string AppDialogTipCopyPath {
+            get {
+                return ResourceManager.GetString("AppDialogTipCopyPath", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copied!.
+        /// </summary>
+        public static string AppDialogTipCopied {
+            get {
+                return ResourceManager.GetString("AppDialogTipCopied", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Open {0}.
+        /// </summary>
+        public static string AppDialogTipOpenLink {
+            get {
+                return ResourceManager.GetString("AppDialogTipOpenLink", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Close this window.
+        /// </summary>
+        public static string AppDialogTipCloseWindow {
+            get {
+                return ResourceManager.GetString("AppDialogTipCloseWindow", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Error details.
+        /// </summary>
+        public static string AppDialogNameErrorDetails {
+            get {
+                return ResourceManager.GetString("AppDialogNameErrorDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Read-only exception text; Copy to Clipboard copies all of it.
+        /// </summary>
+        public static string AppDialogHelpErrorDetails {
+            get {
+                return ResourceManager.GetString("AppDialogHelpErrorDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy the full error details to the clipboard.
+        /// </summary>
+        public static string AppDialogHelpCopyErrorDetails {
+            get {
+                return ResourceManager.GetString("AppDialogHelpCopyErrorDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Notice details.
+        /// </summary>
+        public static string AppDialogNameNoticeDetails {
+            get {
+                return ResourceManager.GetString("AppDialogNameNoticeDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Read-only notice text; Copy to Clipboard copies all of it.
+        /// </summary>
+        public static string AppDialogHelpNoticeDetails {
+            get {
+                return ResourceManager.GetString("AppDialogHelpNoticeDetails", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy the full notice text to the clipboard.
+        /// </summary>
+        public static string AppDialogHelpCopyNotice {
+            get {
+                return ResourceManager.GetString("AppDialogHelpCopyNotice", resourceCulture);
+            }
+        }
     }
 }

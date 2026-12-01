@@ -207,8 +207,8 @@ public sealed class WindowTitleTests : IDisposable
             return Task.FromResult<string?>(null);
         }
 
-        public Task<bool?> ShowConfirmAsync(string title, string message, string confirmLabel = "Confirm",
-                                            string cancelLabel = "Cancel")
+        public Task<bool?> ShowConfirmAsync(string title, string message, string? confirmLabel = null,
+                                            string? cancelLabel = null)
         {
             return Task.FromResult<bool?>(false);
         }

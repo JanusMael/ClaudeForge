@@ -3033,4 +3033,107 @@
   <data name="AutoNameRawJsonEditor" xml:space="preserve">
     <value>원시 JSON</value>
   </data>
+  <data name="AppDialogLabelOk" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="AppDialogLabelCancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="AppDialogLabelConfirm" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="AppDialogLabelSave" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="AppDialogLabelDontSave" xml:space="preserve">
+    <value>저장 안 함</value>
+  </data>
+  <data name="AppDialogLabelClose" xml:space="preserve">
+    <value>닫기</value>
+  </data>
+  <data name="AppDialogLabelCopyToClipboard" xml:space="preserve">
+    <value>클립보드에 복사</value>
+  </data>
+  <data name="AppDialogTitleSelectFolder" xml:space="preserve">
+    <value>폴더 선택</value>
+  </data>
+  <data name="AppDialogTitleSelectFile" xml:space="preserve">
+    <value>파일 선택</value>
+  </data>
+  <data name="AppDialogTitleSaveAs" xml:space="preserve">
+    <value>다른 이름으로 저장</value>
+  </data>
+  <data name="AppDialogTitleFatalError" xml:space="preserve">
+    <value>애플리케이션 오류 — {0}</value>
+  </data>
+  <data name="AppDialogTitleFatalErrorNoApp" xml:space="preserve">
+    <value>애플리케이션 오류</value>
+  </data>
+  <data name="AppDialogTitleNativeFatalError" xml:space="preserve">
+    <value>{0} — 심각한 오류</value>
+  </data>
+  <data name="AppDialogTextFatalError" xml:space="preserve">
+    <value>애플리케이션에서 예기치 않은 오류가 발생했습니다.
+버그 보고를 위해 아래 세부 정보를 복사할 수 있습니다.</value>
+  </data>
+  <data name="AppDialogTipOk" xml:space="preserve">
+    <value>이 메시지 닫기</value>
+  </data>
+  <data name="AppDialogTipAccept" xml:space="preserve">
+    <value>입력한 텍스트 사용</value>
+  </data>
+  <data name="AppDialogTipConfirm" xml:space="preserve">
+    <value>이 대화 상자의 요청을 수행하고 닫기</value>
+  </data>
+  <data name="AppDialogTipCancel" xml:space="preserve">
+    <value>아무 작업 없이 이 대화 상자 닫기</value>
+  </data>
+  <data name="AppDialogTipSave" xml:space="preserve">
+    <value>변경 내용을 저장한 후 닫기</value>
+  </data>
+  <data name="AppDialogTipDontSave" xml:space="preserve">
+    <value>변경 내용을 저장하지 않고 닫기</value>
+  </data>
+  <data name="AppDialogTipKeepOpen" xml:space="preserve">
+    <value>변경 내용을 저장하지 않은 채 창을 열어 두기</value>
+  </data>
+  <data name="AppDialogTipInput" xml:space="preserve">
+    <value>여기에 입력하세요. Enter는 적용, Esc는 취소</value>
+  </data>
+  <data name="AppDialogTipSelectText" xml:space="preserve">
+    <value>여기서 텍스트를 선택하여 복사</value>
+  </data>
+  <data name="AppDialogTipSelectCode" xml:space="preserve">
+    <value>여기서 코드를 선택하여 복사</value>
+  </data>
+  <data name="AppDialogTipCopyPath" xml:space="preserve">
+    <value>{0} 복사</value>
+  </data>
+  <data name="AppDialogTipCopied" xml:space="preserve">
+    <value>복사됨</value>
+  </data>
+  <data name="AppDialogTipOpenLink" xml:space="preserve">
+    <value>{0} 열기</value>
+  </data>
+  <data name="AppDialogTipCloseWindow" xml:space="preserve">
+    <value>이 창 닫기</value>
+  </data>
+  <data name="AppDialogNameErrorDetails" xml:space="preserve">
+    <value>오류 세부 정보</value>
+  </data>
+  <data name="AppDialogHelpErrorDetails" xml:space="preserve">
+    <value>읽기 전용 예외 텍스트입니다. 클립보드에 복사를 누르면 모두 복사됩니다</value>
+  </data>
+  <data name="AppDialogHelpCopyErrorDetails" xml:space="preserve">
+    <value>전체 오류 세부 정보를 클립보드에 복사</value>
+  </data>
+  <data name="AppDialogNameNoticeDetails" xml:space="preserve">
+    <value>알림 세부 정보</value>
+  </data>
+  <data name="AppDialogHelpNoticeDetails" xml:space="preserve">
+    <value>읽기 전용 알림 텍스트입니다. 클립보드에 복사를 누르면 모두 복사됩니다</value>
+  </data>
+  <data name="AppDialogHelpCopyNotice" xml:space="preserve">
+    <value>전체 알림 텍스트를 클립보드에 복사</value>
+  </data>
 </root>

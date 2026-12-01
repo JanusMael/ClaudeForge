@@ -123,8 +123,8 @@ public sealed class BackupRestoreViewModelHostTests
         public Task<string?> ShowInputAsync(string title, string prompt, string? placeholder = null) =>
             Task.FromResult<string?>(null);
 
-        public Task<bool?> ShowConfirmAsync(string title, string message, string confirmLabel = "Confirm",
-                                            string cancelLabel = "Cancel") =>
+        public Task<bool?> ShowConfirmAsync(string title, string message, string? confirmLabel = null,
+                                            string? cancelLabel = null) =>
             Task.FromResult<bool?>(true);
 
         public Task<bool> ShowSaveChangesDialogAsync(ISaveChangesPrompt prompt) => Task.FromResult(true);

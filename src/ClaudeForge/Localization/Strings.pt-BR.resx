@@ -3021,4 +3021,107 @@ Alguns caminhos dentro de arquivos de configuração podem precisar de edições
   <data name="AutoNameRawJsonEditor" xml:space="preserve">
     <value>JSON bruto</value>
   </data>
+  <data name="AppDialogLabelOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AppDialogLabelCancel" xml:space="preserve">
+    <value>Cancelar</value>
+  </data>
+  <data name="AppDialogLabelConfirm" xml:space="preserve">
+    <value>Confirmar</value>
+  </data>
+  <data name="AppDialogLabelSave" xml:space="preserve">
+    <value>Salvar</value>
+  </data>
+  <data name="AppDialogLabelDontSave" xml:space="preserve">
+    <value>Não salvar</value>
+  </data>
+  <data name="AppDialogLabelClose" xml:space="preserve">
+    <value>Fechar</value>
+  </data>
+  <data name="AppDialogLabelCopyToClipboard" xml:space="preserve">
+    <value>Copiar para a área de transferência</value>
+  </data>
+  <data name="AppDialogTitleSelectFolder" xml:space="preserve">
+    <value>Selecionar pasta</value>
+  </data>
+  <data name="AppDialogTitleSelectFile" xml:space="preserve">
+    <value>Selecionar arquivo</value>
+  </data>
+  <data name="AppDialogTitleSaveAs" xml:space="preserve">
+    <value>Salvar como</value>
+  </data>
+  <data name="AppDialogTitleFatalError" xml:space="preserve">
+    <value>Erro do aplicativo — {0}</value>
+  </data>
+  <data name="AppDialogTitleFatalErrorNoApp" xml:space="preserve">
+    <value>Erro do aplicativo</value>
+  </data>
+  <data name="AppDialogTitleNativeFatalError" xml:space="preserve">
+    <value>{0} — Erro crítico</value>
+  </data>
+  <data name="AppDialogTextFatalError" xml:space="preserve">
+    <value>O aplicativo encontrou um erro inesperado.
+Você pode copiar os detalhes abaixo para relatar o erro.</value>
+  </data>
+  <data name="AppDialogTipOk" xml:space="preserve">
+    <value>Fechar esta mensagem</value>
+  </data>
+  <data name="AppDialogTipAccept" xml:space="preserve">
+    <value>Usar o texto digitado</value>
+  </data>
+  <data name="AppDialogTipConfirm" xml:space="preserve">
+    <value>Fazer o que esta caixa de diálogo pede e fechá-la</value>
+  </data>
+  <data name="AppDialogTipCancel" xml:space="preserve">
+    <value>Fechar esta caixa de diálogo sem fazer nada</value>
+  </data>
+  <data name="AppDialogTipSave" xml:space="preserve">
+    <value>Salvar as alterações e fechar</value>
+  </data>
+  <data name="AppDialogTipDontSave" xml:space="preserve">
+    <value>Fechar sem salvar as alterações</value>
+  </data>
+  <data name="AppDialogTipKeepOpen" xml:space="preserve">
+    <value>Manter a janela aberta, com as alterações não salvas</value>
+  </data>
+  <data name="AppDialogTipInput" xml:space="preserve">
+    <value>Digite aqui; Enter aceita e Esc cancela</value>
+  </data>
+  <data name="AppDialogTipSelectText" xml:space="preserve">
+    <value>Selecione o texto aqui para copiá-lo</value>
+  </data>
+  <data name="AppDialogTipSelectCode" xml:space="preserve">
+    <value>Selecione o código aqui para copiá-lo</value>
+  </data>
+  <data name="AppDialogTipCopyPath" xml:space="preserve">
+    <value>Copiar {0}</value>
+  </data>
+  <data name="AppDialogTipCopied" xml:space="preserve">
+    <value>Copiado!</value>
+  </data>
+  <data name="AppDialogTipOpenLink" xml:space="preserve">
+    <value>Abrir {0}</value>
+  </data>
+  <data name="AppDialogTipCloseWindow" xml:space="preserve">
+    <value>Fechar esta janela</value>
+  </data>
+  <data name="AppDialogNameErrorDetails" xml:space="preserve">
+    <value>Detalhes do erro</value>
+  </data>
+  <data name="AppDialogHelpErrorDetails" xml:space="preserve">
+    <value>Texto de exceção somente leitura; Copiar para a área de transferência copia tudo</value>
+  </data>
+  <data name="AppDialogHelpCopyErrorDetails" xml:space="preserve">
+    <value>Copiar todos os detalhes do erro para a área de transferência</value>
+  </data>
+  <data name="AppDialogNameNoticeDetails" xml:space="preserve">
+    <value>Detalhes do aviso</value>
+  </data>
+  <data name="AppDialogHelpNoticeDetails" xml:space="preserve">
+    <value>Texto do aviso somente leitura; Copiar para a área de transferência copia tudo</value>
+  </data>
+  <data name="AppDialogHelpCopyNotice" xml:space="preserve">
+    <value>Copiar todo o texto do aviso para a área de transferência</value>
+  </data>
 </root>

@@ -3032,4 +3032,107 @@
   <data name="AutoNameRawJsonEditor" xml:space="preserve">
     <value>生の JSON</value>
   </data>
+  <data name="AppDialogLabelOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AppDialogLabelCancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="AppDialogLabelConfirm" xml:space="preserve">
+    <value>確認</value>
+  </data>
+  <data name="AppDialogLabelSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="AppDialogLabelDontSave" xml:space="preserve">
+    <value>保存しない</value>
+  </data>
+  <data name="AppDialogLabelClose" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="AppDialogLabelCopyToClipboard" xml:space="preserve">
+    <value>クリップボードにコピー</value>
+  </data>
+  <data name="AppDialogTitleSelectFolder" xml:space="preserve">
+    <value>フォルダーを選択</value>
+  </data>
+  <data name="AppDialogTitleSelectFile" xml:space="preserve">
+    <value>ファイルを選択</value>
+  </data>
+  <data name="AppDialogTitleSaveAs" xml:space="preserve">
+    <value>名前を付けて保存</value>
+  </data>
+  <data name="AppDialogTitleFatalError" xml:space="preserve">
+    <value>アプリケーション エラー — {0}</value>
+  </data>
+  <data name="AppDialogTitleFatalErrorNoApp" xml:space="preserve">
+    <value>アプリケーション エラー</value>
+  </data>
+  <data name="AppDialogTitleNativeFatalError" xml:space="preserve">
+    <value>{0} — 重大なエラー</value>
+  </data>
+  <data name="AppDialogTextFatalError" xml:space="preserve">
+    <value>アプリケーションで予期しないエラーが発生しました。
+不具合の報告用に、以下の詳細をコピーできます。</value>
+  </data>
+  <data name="AppDialogTipOk" xml:space="preserve">
+    <value>このメッセージを閉じる</value>
+  </data>
+  <data name="AppDialogTipAccept" xml:space="preserve">
+    <value>入力したテキストを使用</value>
+  </data>
+  <data name="AppDialogTipConfirm" xml:space="preserve">
+    <value>このダイアログの操作を実行して閉じる</value>
+  </data>
+  <data name="AppDialogTipCancel" xml:space="preserve">
+    <value>何もせずにこのダイアログを閉じる</value>
+  </data>
+  <data name="AppDialogTipSave" xml:space="preserve">
+    <value>変更を保存してから閉じる</value>
+  </data>
+  <data name="AppDialogTipDontSave" xml:space="preserve">
+    <value>変更を保存せずに閉じる</value>
+  </data>
+  <data name="AppDialogTipKeepOpen" xml:space="preserve">
+    <value>変更を保存しないまま、ウィンドウを開いたままにする</value>
+  </data>
+  <data name="AppDialogTipInput" xml:space="preserve">
+    <value>ここに入力します。Enter で確定、Esc でキャンセル</value>
+  </data>
+  <data name="AppDialogTipSelectText" xml:space="preserve">
+    <value>ここでテキストを選択してコピー</value>
+  </data>
+  <data name="AppDialogTipSelectCode" xml:space="preserve">
+    <value>ここでコードを選択してコピー</value>
+  </data>
+  <data name="AppDialogTipCopyPath" xml:space="preserve">
+    <value>{0} をコピー</value>
+  </data>
+  <data name="AppDialogTipCopied" xml:space="preserve">
+    <value>コピーしました</value>
+  </data>
+  <data name="AppDialogTipOpenLink" xml:space="preserve">
+    <value>{0} を開く</value>
+  </data>
+  <data name="AppDialogTipCloseWindow" xml:space="preserve">
+    <value>このウィンドウを閉じる</value>
+  </data>
+  <data name="AppDialogNameErrorDetails" xml:space="preserve">
+    <value>エラーの詳細</value>
+  </data>
+  <data name="AppDialogHelpErrorDetails" xml:space="preserve">
+    <value>読み取り専用の例外テキスト。[クリップボードにコピー] ですべてコピーされます</value>
+  </data>
+  <data name="AppDialogHelpCopyErrorDetails" xml:space="preserve">
+    <value>エラーの詳細をすべてクリップボードにコピー</value>
+  </data>
+  <data name="AppDialogNameNoticeDetails" xml:space="preserve">
+    <value>通知の詳細</value>
+  </data>
+  <data name="AppDialogHelpNoticeDetails" xml:space="preserve">
+    <value>読み取り専用の通知テキスト。[クリップボードにコピー] ですべてコピーされます</value>
+  </data>
+  <data name="AppDialogHelpCopyNotice" xml:space="preserve">
+    <value>通知テキストをすべてクリップボードにコピー</value>
+  </data>
 </root>

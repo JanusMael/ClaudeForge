@@ -866,7 +866,7 @@ public sealed class AgentsSkillsEditorViewModelTests : IDisposable
             Task.FromResult<string?>(null);
 
         public Task<bool?> ShowConfirmAsync(string title, string message,
-                                            string confirmLabel = "Confirm", string cancelLabel = "Cancel")
+                                            string? confirmLabel = null, string? cancelLabel = null)
         {
             ConfirmCalls++;
             return Task.FromResult<bool?>(ConfirmReturnsNull ? null : ConfirmReturns);

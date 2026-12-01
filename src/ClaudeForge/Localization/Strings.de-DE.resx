@@ -3021,4 +3021,107 @@ Einige Pfade in den Konfigurationsdateien benötigen anschließend möglicherwei
   <data name="AutoNameRawJsonEditor" xml:space="preserve">
     <value>Roh-JSON</value>
   </data>
+  <data name="AppDialogLabelOk" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="AppDialogLabelCancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="AppDialogLabelConfirm" xml:space="preserve">
+    <value>Bestätigen</value>
+  </data>
+  <data name="AppDialogLabelSave" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="AppDialogLabelDontSave" xml:space="preserve">
+    <value>Nicht speichern</value>
+  </data>
+  <data name="AppDialogLabelClose" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="AppDialogLabelCopyToClipboard" xml:space="preserve">
+    <value>In die Zwischenablage kopieren</value>
+  </data>
+  <data name="AppDialogTitleSelectFolder" xml:space="preserve">
+    <value>Ordner auswählen</value>
+  </data>
+  <data name="AppDialogTitleSelectFile" xml:space="preserve">
+    <value>Datei auswählen</value>
+  </data>
+  <data name="AppDialogTitleSaveAs" xml:space="preserve">
+    <value>Speichern unter</value>
+  </data>
+  <data name="AppDialogTitleFatalError" xml:space="preserve">
+    <value>Anwendungsfehler — {0}</value>
+  </data>
+  <data name="AppDialogTitleFatalErrorNoApp" xml:space="preserve">
+    <value>Anwendungsfehler</value>
+  </data>
+  <data name="AppDialogTitleNativeFatalError" xml:space="preserve">
+    <value>{0} — Kritischer Fehler</value>
+  </data>
+  <data name="AppDialogTextFatalError" xml:space="preserve">
+    <value>Die Anwendung hat einen unerwarteten Fehler festgestellt.
+Sie können die Details unten für einen Fehlerbericht kopieren.</value>
+  </data>
+  <data name="AppDialogTipOk" xml:space="preserve">
+    <value>Diese Meldung schließen</value>
+  </data>
+  <data name="AppDialogTipAccept" xml:space="preserve">
+    <value>Den eingegebenen Text verwenden</value>
+  </data>
+  <data name="AppDialogTipConfirm" xml:space="preserve">
+    <value>Ausführen, was dieser Dialog verlangt, und ihn schließen</value>
+  </data>
+  <data name="AppDialogTipCancel" xml:space="preserve">
+    <value>Diesen Dialog schließen, ohne etwas zu tun</value>
+  </data>
+  <data name="AppDialogTipSave" xml:space="preserve">
+    <value>Änderungen speichern und dann schließen</value>
+  </data>
+  <data name="AppDialogTipDontSave" xml:space="preserve">
+    <value>Schließen, ohne die Änderungen zu speichern</value>
+  </data>
+  <data name="AppDialogTipKeepOpen" xml:space="preserve">
+    <value>Fenster geöffnet lassen, Änderungen bleiben ungespeichert</value>
+  </data>
+  <data name="AppDialogTipInput" xml:space="preserve">
+    <value>Hier eingeben; Eingabe übernimmt, Escape bricht ab</value>
+  </data>
+  <data name="AppDialogTipSelectText" xml:space="preserve">
+    <value>Text hier markieren, um ihn zu kopieren</value>
+  </data>
+  <data name="AppDialogTipSelectCode" xml:space="preserve">
+    <value>Code hier markieren, um ihn zu kopieren</value>
+  </data>
+  <data name="AppDialogTipCopyPath" xml:space="preserve">
+    <value>{0} kopieren</value>
+  </data>
+  <data name="AppDialogTipCopied" xml:space="preserve">
+    <value>Kopiert!</value>
+  </data>
+  <data name="AppDialogTipOpenLink" xml:space="preserve">
+    <value>{0} öffnen</value>
+  </data>
+  <data name="AppDialogTipCloseWindow" xml:space="preserve">
+    <value>Dieses Fenster schließen</value>
+  </data>
+  <data name="AppDialogNameErrorDetails" xml:space="preserve">
+    <value>Fehlerdetails</value>
+  </data>
+  <data name="AppDialogHelpErrorDetails" xml:space="preserve">
+    <value>Schreibgeschützter Ausnahmetext; „In die Zwischenablage kopieren“ kopiert alles</value>
+  </data>
+  <data name="AppDialogHelpCopyErrorDetails" xml:space="preserve">
+    <value>Die vollständigen Fehlerdetails in die Zwischenablage kopieren</value>
+  </data>
+  <data name="AppDialogNameNoticeDetails" xml:space="preserve">
+    <value>Hinweisdetails</value>
+  </data>
+  <data name="AppDialogHelpNoticeDetails" xml:space="preserve">
+    <value>Schreibgeschützter Hinweistext; „In die Zwischenablage kopieren“ kopiert alles</value>
+  </data>
+  <data name="AppDialogHelpCopyNotice" xml:space="preserve">
+    <value>Den vollständigen Hinweistext in die Zwischenablage kopieren</value>
+  </data>
 </root>
