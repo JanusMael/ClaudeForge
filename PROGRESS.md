@@ -664,6 +664,17 @@ step 3. The items below are kept in order; those marked ✅ are done.
         41 files, and step 11 moves many of them.
      4. #188 (schema refresh) gets main merged in under a human push so CI runs, and is
         admin-merged if green, before the bot recreates its branch next Monday.
+     All done the same day except #182: #183, #184, #185, #187 and #188 merged; #186 closed itself
+     once #187 landed Svg.Skia, and its other half shipped as #190.
+   - **AppServices 2026.4.1130 adopted before step 11** (maintainer's choice, 2026-11-30, at
+     AppKit's request). `DialogStrings.Resolver` is assigned in `Program.Main` (step 2c) from 34 new
+     `AppDialog*` keys, translated in all eight locales; the two code-block colours are declared
+     under the package's `AppServices.` keys too; the 31 test doubles' confirm and cancel labels
+     default to null; the one call passing `"Cancel"` passes nothing; and the `FlushLog` wrapper is
+     gone, because the package now writes `[App.Exit]` itself. `NoDeadBrushTokensTests` exempts
+     `AppServices.*Brush` keys only while the package's assembly still names them. Suite 3,465 / 0;
+     trimmed publish 0 IL; boot smoke OK, the log opening with `[App.Start]` (`version=unknown` in a
+     local build, which has no `PublicVersion`, as `--version` says).
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

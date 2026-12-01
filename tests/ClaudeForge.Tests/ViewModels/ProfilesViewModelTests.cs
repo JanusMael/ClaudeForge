@@ -454,7 +454,7 @@ public sealed class ProfilesViewModelTests : IDisposable
         }
 
         public Task<bool?> ShowConfirmAsync(string title, string message,
-                                            string confirmLabel = "Confirm", string cancelLabel = "Cancel")
+                                            string? confirmLabel = null, string? cancelLabel = null)
         {
             ConfirmCalls++;
             return Task.FromResult<bool?>(ConfirmReturns);

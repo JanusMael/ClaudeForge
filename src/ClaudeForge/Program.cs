@@ -8,6 +8,7 @@ using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.AvaloniaUI;
+using Bennewitz.Ninja.AppServices.AvaloniaUI.Localization;
 using Bennewitz.Ninja.AppServices.EntryPoint;
 using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Localization;
 using Serilog;
@@ -29,8 +30,8 @@ internal sealed class Program
     /// SIGTERM included. <c>--version</c>, as the only argument, prints the release version.
     /// </para>
     /// <para>
-    /// ⚠ <b>Only <c>FlushLog</c> differs from the library's options</b>, which adds the closing log line.
-    /// <see cref="Run"/> also keeps the in-process <c>FatalErrorDialog</c> attempt on a bootstrap
+    /// ⚠ <b>The library's options are used as they are</b> (AppServices 2026.4.1130 writes the
+    /// closing <c>[App.Exit]</c> line itself). <see cref="Run"/> also keeps the in-process <c>FatalErrorDialog</c> attempt on a bootstrap
     /// failure, which the library's options do not make.
     /// </para>
     /// <para>
@@ -53,21 +54,12 @@ internal sealed class Program
             TryAttachParentConsole();
         }
 
-        AppMainOptions defaults = AvaloniaDiagnostics.EntryPointOptions();
-        AppMainOptions options = defaults with
-        {
-            FlushLog = () =>
-            {
-                // Permanent: the very last log line before the Serilog pipeline shuts down. Pairs
-                // with "Starting ClaudeForge" and with the [App.Shutdown] line MainWindow.OnClosed
-                // writes on a normal quit, so a post-mortem can tell a crash (Starting, no Exiting)
-                // from a clean quit (both, with [App.Shutdown] between).
-                Log.Information("Exiting ClaudeForge");
-                defaults.FlushLog?.Invoke();
-            },
-        };
-
-        return AppMain.RunDesktop(typeof(Program).Assembly, args, Run, options);
+        // The library's options, unchanged. Since AppServices 2026.4.1130 its WriteLogLine opens the
+        // log with [App.Start] and closes it with one [App.Exit] line, after the repeat counts and
+        // before the flush, which is what this app's own FlushLog wrapper used to add as "Exiting
+        // ClaudeForge". With [App.Shutdown], which MainWindow.OnClosed writes on a normal quit, a
+        // post-mortem still tells a crash from a clean quit.
+        return AppMain.RunDesktop(typeof(Program).Assembly, args, Run, AvaloniaDiagnostics.EntryPointOptions());
     }
 
     /// <summary>The app itself: everything <see cref="Main"/> did before step E, returning an exit code.</summary>
@@ -153,6 +145,52 @@ internal sealed class Program
             var _ => key,
         };
 
+        // 2c. The same for every word AppServices' dialogs show that no caller passes: the
+        //     alerts', confirmations' and pickers' defaults, and the fatal-error and notice
+        //     dialogs' labels, tooltips and message. Since AppServices 2026.4.1130 the package
+        //     asks DialogStrings.Resolver for each, by the name of a DialogStrings property, and
+        //     shows its English default for a key the resolver hands back. Assigned here, after
+        //     the culture and before logging, because the native fatal dialog can read its title
+        //     on whichever thread failed, as early as ConfigureLogging. Each arm reads a resx
+        //     string, which answers at once on any thread, as the package requires.
+        DialogStrings.Resolver = key => key switch
+        {
+            nameof(DialogStrings.LabelOk) => Strings.AppDialogLabelOk,
+            nameof(DialogStrings.LabelCancel) => Strings.AppDialogLabelCancel,
+            nameof(DialogStrings.LabelConfirm) => Strings.AppDialogLabelConfirm,
+            nameof(DialogStrings.LabelSave) => Strings.AppDialogLabelSave,
+            nameof(DialogStrings.LabelDontSave) => Strings.AppDialogLabelDontSave,
+            nameof(DialogStrings.LabelClose) => Strings.AppDialogLabelClose,
+            nameof(DialogStrings.LabelCopyToClipboard) => Strings.AppDialogLabelCopyToClipboard,
+            nameof(DialogStrings.TitleSelectFolder) => Strings.AppDialogTitleSelectFolder,
+            nameof(DialogStrings.TitleSelectFile) => Strings.AppDialogTitleSelectFile,
+            nameof(DialogStrings.TitleSaveAs) => Strings.AppDialogTitleSaveAs,
+            nameof(DialogStrings.TitleFatalError) => Strings.AppDialogTitleFatalError,
+            nameof(DialogStrings.TitleFatalErrorNoApp) => Strings.AppDialogTitleFatalErrorNoApp,
+            nameof(DialogStrings.TitleNativeFatalError) => Strings.AppDialogTitleNativeFatalError,
+            nameof(DialogStrings.TextFatalError) => Strings.AppDialogTextFatalError,
+            nameof(DialogStrings.TipOk) => Strings.AppDialogTipOk,
+            nameof(DialogStrings.TipAccept) => Strings.AppDialogTipAccept,
+            nameof(DialogStrings.TipConfirm) => Strings.AppDialogTipConfirm,
+            nameof(DialogStrings.TipCancel) => Strings.AppDialogTipCancel,
+            nameof(DialogStrings.TipSave) => Strings.AppDialogTipSave,
+            nameof(DialogStrings.TipDontSave) => Strings.AppDialogTipDontSave,
+            nameof(DialogStrings.TipKeepOpen) => Strings.AppDialogTipKeepOpen,
+            nameof(DialogStrings.TipInput) => Strings.AppDialogTipInput,
+            nameof(DialogStrings.TipSelectText) => Strings.AppDialogTipSelectText,
+            nameof(DialogStrings.TipSelectCode) => Strings.AppDialogTipSelectCode,
+            nameof(DialogStrings.TipCopyPath) => Strings.AppDialogTipCopyPath,
+            nameof(DialogStrings.TipCopied) => Strings.AppDialogTipCopied,
+            nameof(DialogStrings.TipOpenLink) => Strings.AppDialogTipOpenLink,
+            nameof(DialogStrings.TipCloseWindow) => Strings.AppDialogTipCloseWindow,
+            nameof(DialogStrings.NameErrorDetails) => Strings.AppDialogNameErrorDetails,
+            nameof(DialogStrings.HelpErrorDetails) => Strings.AppDialogHelpErrorDetails,
+            nameof(DialogStrings.HelpCopyErrorDetails) => Strings.AppDialogHelpCopyErrorDetails,
+            nameof(DialogStrings.NameNoticeDetails) => Strings.AppDialogNameNoticeDetails,
+            nameof(DialogStrings.HelpNoticeDetails) => Strings.AppDialogHelpNoticeDetails,
+            nameof(DialogStrings.HelpCopyNotice) => Strings.AppDialogHelpCopyNotice,
+            var _ => key,
+        };
         // 3. (Was the AppDomain crash handler.) AppMain.RunDesktop owns a failure on another thread
         //    now: it reports it on stderr, then OnFatal logs it as fatal and shows the native-OS
         //    dialog, which is what this handler did. A second handler would report it twice.

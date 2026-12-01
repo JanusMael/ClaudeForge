@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Bennewitz.Ninja.AppServices.AvaloniaUI.Localization;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
 
@@ -83,6 +84,13 @@ public sealed class NoDeadBrushTokensTests
             "package: " + nameof(AppSeverityToBrushConverter),
             null,
             static () => Enum.GetValues<AppSeverity>().Select(AppSeverityToBrushConverter.KeyFor)),
+        // The colours AppServices' dialogs read by name (2026.4.1130 prefixed them), declared in
+        // App.axaml so the dialogs follow this app's palette. The package reads them from its own
+        // resource lookup, so the package's assembly is asked which keys it still names.
+        new(@"^AppServices\.\w+Brush$",
+            "package: " + nameof(DialogStrings),
+            null,
+            static () => AppServicesBrushKeys()),
         new(@"^AppChangeKind\w+Brush$",
             "src/ClaudeForge/Converters/ChangeKindToBrushConverter.cs",
             @"\$""AppChangeKind\{\w+\}Brush"""),
@@ -121,7 +129,10 @@ public sealed class NoDeadBrushTokensTests
 
         foreach ((string key, SortedSet<string> where) in declarations.OrderBy(k => k.Key, StringComparer.Ordinal))
         {
-            if (Families.Any(f => Regex.IsMatch(key, f.KeyPattern)))
+            // A packaged family exempts only the keys its package actually names: a misspelt
+            // AppServices.* key matches the shape but is read by nothing.
+            if (Families.Any(f => Regex.IsMatch(key, f.KeyPattern)
+                                  && (f.PackageKeys is null || f.PackageKeys().Contains(key, StringComparer.Ordinal))))
             {
                 continue;
             }
@@ -275,6 +286,25 @@ public sealed class NoDeadBrushTokensTests
                 Path.GetRelativePath(repoRoot, path).Replace('\\', '/'),
                 File.ReadAllText(path));
         }
+    }
+
+    /// <summary>
+    /// The <c>AppServices.…Brush</c> keys AppServices' dialog assembly names, read from its string
+    /// literals. The package exposes no list of them; a key it stops naming drops out here, and a
+    /// declaration of it in this repository then reports dead, as it should.
+    /// </summary>
+    private static IEnumerable<string> AppServicesBrushKeys()
+    {
+        byte[] image = File.ReadAllBytes(typeof(DialogStrings).Assembly.Location);
+
+        // C# string literals live in the metadata's #US heap as UTF-16. Decode at both byte
+        // alignments, since a literal may start on an odd offset.
+        string even = System.Text.Encoding.Unicode.GetString(image);
+        string odd = System.Text.Encoding.Unicode.GetString(image, 1, image.Length - 1);
+
+        return Regex.Matches(even + "\n" + odd, @"AppServices\.\w+Brush")
+                    .Select(m => m.Value)
+                    .Distinct(StringComparer.Ordinal);
     }
 
     private static string FindRepoRoot()

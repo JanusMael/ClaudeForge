@@ -269,8 +269,8 @@ public sealed class FileShareStatusTests
             => Task.FromResult<string?>(null);
 
         public Task<bool?> ShowConfirmAsync(string title, string message,
-                                            string confirmLabel = "Confirm",
-                                            string cancelLabel = "Cancel")
+                                            string? confirmLabel = null,
+                                            string? cancelLabel = null)
             => Task.FromResult<bool?>(false);
 
         public Task<bool> ShowSaveChangesDialogAsync(ISaveChangesPrompt prompt)

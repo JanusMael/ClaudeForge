@@ -189,8 +189,8 @@ public sealed class SchemaBannerTests : IDisposable
         }
 
         public Task<bool?> ShowConfirmAsync(string title, string message,
-                                            string confirmLabel = "Confirm",
-                                            string cancelLabel = "Cancel")
+                                            string? confirmLabel = null,
+                                            string? cancelLabel = null)
         {
             return Task.FromResult<bool?>(false);
         }

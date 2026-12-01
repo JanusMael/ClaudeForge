@@ -1979,8 +1979,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     Strings.TitleSchemaValidationFailed,
                     schemaMsg,
                     DialogCategory.Destructive,
-                    confirmLabel: "Save anyway",
-                    cancelLabel: "Cancel");
+                    confirmLabel: "Save anyway");
                 // Binary destructive yes/no — both Cancel and X abort.
                 if (saveAnyway != true)
                 {

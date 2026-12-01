@@ -3094,4 +3094,141 @@ Some paths inside config files may need manual edits afterward. Continue?</value
     <value>Raw JSON</value>
     <comment>Screen-reader name for the raw-JSON text area in the fallback property editor.</comment>
   </data>
+  <data name="AppDialogLabelOk" xml:space="preserve">
+    <value>OK</value>
+    <comment>An alert's OK, and the input dialog's (AppServices dialogs).</comment>
+  </data>
+  <data name="AppDialogLabelCancel" xml:space="preserve">
+    <value>Cancel</value>
+    <comment>Cancel in the AppServices input dialog and unsaved-changes prompt, and a confirmation's when its caller passes no label.</comment>
+  </data>
+  <data name="AppDialogLabelConfirm" xml:space="preserve">
+    <value>Confirm</value>
+    <comment>A confirmation's confirm button when its caller passes no label (AppServices dialogs).</comment>
+  </data>
+  <data name="AppDialogLabelSave" xml:space="preserve">
+    <value>Save</value>
+    <comment>The unsaved-changes prompt's Save (AppServices dialogs).</comment>
+  </data>
+  <data name="AppDialogLabelDontSave" xml:space="preserve">
+    <value>Don't Save</value>
+    <comment>The unsaved-changes prompt's Don't Save (AppServices dialogs).</comment>
+  </data>
+  <data name="AppDialogLabelClose" xml:space="preserve">
+    <value>Close</value>
+    <comment>The fatal-error and notice dialogs' Close (AppServices).</comment>
+  </data>
+  <data name="AppDialogLabelCopyToClipboard" xml:space="preserve">
+    <value>Copy to Clipboard</value>
+    <comment>The fatal-error and notice dialogs' copy button, after the clipboard glyph (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleSelectFolder" xml:space="preserve">
+    <value>Select Folder</value>
+    <comment>The folder picker's title when its caller passes none (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleSelectFile" xml:space="preserve">
+    <value>Select File</value>
+    <comment>The file picker's title when its caller passes none (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleSaveAs" xml:space="preserve">
+    <value>Save As</value>
+    <comment>The save picker's title when its caller passes none (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleFatalError" xml:space="preserve">
+    <value>Application Error — {0}</value>
+    <comment>The fatal-error dialog's title; {0} is the application's name (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleFatalErrorNoApp" xml:space="preserve">
+    <value>Application Error</value>
+    <comment>The fatal-error dialogs' title before logging names the application (AppServices).</comment>
+  </data>
+  <data name="AppDialogTitleNativeFatalError" xml:space="preserve">
+    <value>{0} — Critical Error</value>
+    <comment>The native fatal-error dialog's title; {0} is the application's name (AppServices).</comment>
+  </data>
+  <data name="AppDialogTextFatalError" xml:space="preserve">
+    <value>The application encountered an unexpected error.
+You can copy the details below for bug reporting.</value>
+    <comment>The fatal-error dialog's message, two sentences on two lines (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipOk" xml:space="preserve">
+    <value>Close this message</value>
+    <comment>Tooltip of an alert's OK (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipAccept" xml:space="preserve">
+    <value>Use the text you typed</value>
+    <comment>Tooltip of the input dialog's OK (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipConfirm" xml:space="preserve">
+    <value>Do what this dialog asks, and close it</value>
+    <comment>Tooltip of a confirmation's confirm button (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipCancel" xml:space="preserve">
+    <value>Close this dialog without doing anything</value>
+    <comment>Tooltip of a confirmation's Cancel and the input dialog's (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipSave" xml:space="preserve">
+    <value>Save your changes, then close</value>
+    <comment>Tooltip of the unsaved-changes prompt's Save (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipDontSave" xml:space="preserve">
+    <value>Close without saving your changes</value>
+    <comment>Tooltip of the unsaved-changes prompt's Don't Save (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipKeepOpen" xml:space="preserve">
+    <value>Keep the window open, with your changes unsaved</value>
+    <comment>Tooltip of the unsaved-changes prompt's Cancel (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipInput" xml:space="preserve">
+    <value>Type here; Enter accepts it and Escape cancels</value>
+    <comment>Tooltip of the input dialog's text box (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipSelectText" xml:space="preserve">
+    <value>Select text here to copy it</value>
+    <comment>Tooltip of a dialog message's text (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipSelectCode" xml:space="preserve">
+    <value>Select code here to copy it</value>
+    <comment>Tooltip of a dialog message's code (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipCopyPath" xml:space="preserve">
+    <value>Copy {0}</value>
+    <comment>Tooltip and name of the copy glyph after a path; {0} is the path (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipCopied" xml:space="preserve">
+    <value>Copied!</value>
+    <comment>The copy glyph's tooltip once it has copied (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipOpenLink" xml:space="preserve">
+    <value>Open {0}</value>
+    <comment>Tooltip and name of the open glyph after a link; {0} is the link (AppServices).</comment>
+  </data>
+  <data name="AppDialogTipCloseWindow" xml:space="preserve">
+    <value>Close this window</value>
+    <comment>Tooltip of the fatal-error and notice dialogs' Close (AppServices).</comment>
+  </data>
+  <data name="AppDialogNameErrorDetails" xml:space="preserve">
+    <value>Error details</value>
+    <comment>Screen-reader name of the fatal-error dialog's details box (AppServices).</comment>
+  </data>
+  <data name="AppDialogHelpErrorDetails" xml:space="preserve">
+    <value>Read-only exception text; Copy to Clipboard copies all of it</value>
+    <comment>Help text and tooltip of the fatal-error dialog's details box (AppServices).</comment>
+  </data>
+  <data name="AppDialogHelpCopyErrorDetails" xml:space="preserve">
+    <value>Copy the full error details to the clipboard</value>
+    <comment>Help text and tooltip of the fatal-error dialog's copy button (AppServices).</comment>
+  </data>
+  <data name="AppDialogNameNoticeDetails" xml:space="preserve">
+    <value>Notice details</value>
+    <comment>Screen-reader name of the notice dialog's details box (AppServices).</comment>
+  </data>
+  <data name="AppDialogHelpNoticeDetails" xml:space="preserve">
+    <value>Read-only notice text; Copy to Clipboard copies all of it</value>
+    <comment>Help text and tooltip of the notice dialog's details box (AppServices).</comment>
+  </data>
+  <data name="AppDialogHelpCopyNotice" xml:space="preserve">
+    <value>Copy the full notice text to the clipboard</value>
+    <comment>Help text and tooltip of the notice dialog's copy button (AppServices).</comment>
+  </data>
 </root>
