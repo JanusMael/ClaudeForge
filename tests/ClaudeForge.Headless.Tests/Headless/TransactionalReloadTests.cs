@@ -5,6 +5,7 @@ using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
@@ -68,9 +69,9 @@ public sealed class TransactionalReloadTests : IDisposable
         Directory.CreateDirectory(ccDir);
         File.WriteAllText(Path.Combine(ccDir, "settings.json"), "{}");
 
-        string dtDir = Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!;
+        string dtDir = Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!;
         Directory.CreateDirectory(dtDir);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath, "{}");
+        File.WriteAllText(ClaudePaths.DesktopConfigPath, "{}");
     }
 
     private void Cleanup()
@@ -96,7 +97,7 @@ public sealed class TransactionalReloadTests : IDisposable
     }
 
     private string CcSettingsPath => Path.Combine(_sandbox, ".claude", "settings.json");
-    private string DtSettingsPath => PlatformPaths.DesktopConfigPath;
+    private string DtSettingsPath => ClaudePaths.DesktopConfigPath;
 
     /// <summary>
     /// Construct a real <see cref="MainWindowViewModel"/> against the

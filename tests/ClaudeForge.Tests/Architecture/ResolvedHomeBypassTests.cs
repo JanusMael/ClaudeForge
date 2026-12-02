@@ -1,4 +1,6 @@
 using System.Text.RegularExpressions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
@@ -47,9 +49,14 @@ public sealed class ResolvedHomeBypassTests
     /// </remarks>
     private static readonly Dictionary<string, string[]> Allowed = new(StringComparer.Ordinal)
     {
-        // The one accessor permitted to ask the OS for a profile, to compose the home onto it, and
-        // to name the per-OS system policy directory. Everything else derives from it.
-        ["PlatformPaths.cs"] = ["profile-read", "home-compose", "managed-compose"],
+        // The one accessor permitted to ask the OS for a profile. Everything else derives from it.
+        ["PlatformPaths.cs"] = ["profile-read"],
+
+        // The one accessor permitted to compose the home onto that profile and to name the per-OS
+        // system policy directory. Not an addition: these two rules were PlatformPaths.cs's until
+        // plans/00008 step 11 moved Claude's config paths out of AgentForge.Core, and they moved
+        // with the code.
+        ["ClaudePaths.cs"] = ["home-compose", "managed-compose"],
 
         // The second path implementation, deliberately duplicating the literals so that a
         // different root is a constructor argument rather than a process-global mutation.
@@ -156,7 +163,7 @@ public sealed class ResolvedHomeBypassTests
             0, violations.Count,
             $"{violations.Count} production site(s) resolve the Claude home outside the sanctioned "
             + "accessors. Each compiles and passes every test while silently reading ~/.claude for a "
-            + "user who has relocated it — take the path from PlatformPaths or ClaudeArtifactPaths, "
+            + "user who has relocated it — take the path from ClaudePaths or ClaudeArtifactPaths, "
             + "both of which require a ClaudeEnvironment:"
             + Environment.NewLine + string.Join(Environment.NewLine, violations));
     }

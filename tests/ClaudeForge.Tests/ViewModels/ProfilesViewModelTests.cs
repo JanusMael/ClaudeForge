@@ -1,5 +1,5 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
@@ -11,7 +11,7 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.ViewModels;
 /// ProfilesViewModel coverage. Targets the predicate
 /// helpers (Can*), Refresh, and the input-validation branches of
 /// NewProfileAsync / DeleteAsync.  The ProfileEngine static methods read
-/// and write under <see cref="PlatformPaths.ProfilesDirectory"/>; tests
+/// and write under <see cref="ClaudePaths.ProfilesDirectory"/>; tests
 /// scope every interaction to a per-test sandbox via
 /// <see cref="PlatformPaths.TestUserProfileOverride"/>.
 ///

@@ -13,6 +13,7 @@ using Bennewitz.Ninja.AppServices.EntryPoint;
 using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Localization;
 using Serilog;
 using Tmds.DBus.Protocol;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge;
 
@@ -398,7 +399,7 @@ internal sealed class Program
         // root and has to resolve the environment itself. That is correct rather than a
         // duplicate: it is its own one-shot composition root, and it still reads the process
         // exactly once.
-        string claudeHome = PlatformPaths.ClaudeHome(ClaudeEnvironment.FromProcess());
+        string claudeHome = ClaudePaths.ClaudeHome(ClaudeEnvironment.FromProcess());
 
         Console.Error.WriteLine($"[ClaudeForge] Cleaning up *.bak restore sidecars under {claudeHome}…");
         Log.Information("[Cleanup] Restore-sidecar cleanup invoked via --cleanup-restore-sidecars");

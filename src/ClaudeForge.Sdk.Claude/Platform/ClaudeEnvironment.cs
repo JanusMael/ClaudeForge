@@ -1,4 +1,4 @@
-namespace Bennewitz.Ninja.AgentForge.Core.Platform;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 /// <summary>
 /// The environment variables that change where Claude Code reads its configuration from,
@@ -26,7 +26,7 @@ namespace Bennewitz.Ninja.AgentForge.Core.Platform;
 /// ⛔ <b>This does NOT relocate managed settings, and that is settled rather than overlooked.</b>
 /// Managed policy lives in a per-OS <i>system</i> directory, outside the config directory
 /// entirely, so a user-controlled variable cannot move it. If it could, a user could escape
-/// enterprise policy by exporting one variable. See <see cref="PlatformPaths.ManagedSettingsPath"/>.
+/// enterprise policy by exporting one variable. See <see cref="ClaudePaths.ManagedSettingsPath"/>.
 /// </para>
 /// </remarks>
 /// <param name="ConfigDir">

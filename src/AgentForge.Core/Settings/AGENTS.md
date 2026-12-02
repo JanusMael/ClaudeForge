@@ -83,9 +83,9 @@ Scope questions in product-neutral code go to the ladder (`Scopes.DefaultEditabl
 never to a named scope. Claude-specific code — the discoverer, the scope legend, the
 converters — may still name `ConfigScope.Managed` freely.
 
-⏳ **Still to do:** `ConfigFileDiscoverer` names scopes in 10 places. It knows only Claude's
-file layouts, so parameterising it is a product-model change with its own owning phase, not a
-scope change.
+ⓘ **`ConfigFileDiscoverer` is Claude's now** (`ClaudeForge.Sdk.Claude/FileIO`, plans/00008
+step 11), so the ten places it names a scope are Claude code naming Claude's scopes. Each product
+discovers its own files through `AgentConfigClientCore.DiscoverFiles`.
 
 ---
 

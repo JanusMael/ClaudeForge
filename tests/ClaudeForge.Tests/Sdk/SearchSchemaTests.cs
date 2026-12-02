@@ -1,6 +1,8 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Sdk;
 

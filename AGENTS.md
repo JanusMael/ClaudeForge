@@ -759,13 +759,13 @@ What breaks: the `--linux` debug flag (and the equivalent for macOS) is meant to
 ```csharp
 // WRONG — captured at type init, before the test's constructor runs.
 private static readonly string StatePath =
-    Path.Combine(PlatformPaths.ClaudeHome, "cache", "ClaudeForge-gui-state.json");
+    Path.Combine(ClaudePaths.ClaudeHome(ClaudeEnvironment.FromProcess()), "cache", "ClaudeForge-gui-state.json");
 ```
 
 ```csharp
-// RIGHT — recomputed on every access. Cheap (3 Path.Combine calls).
-private static string StatePath =>
-    Path.Combine(PlatformPaths.ClaudeHome, "cache", "ClaudeForge-gui-state.json");
+// RIGHT — recomputed on every access, from the environment the caller holds.
+private static string StatePath(ClaudeEnvironment env) =>
+    Path.Combine(ClaudePaths.ClaudeHome(env), "cache", "ClaudeForge-gui-state.json");
 ```
 
 What breaks: tests that run BEFORE the type is referenced see the override; tests that run AFTER see the cached real-host path. Order-dependent failures — passes alone, fails in suite. Live fix: `src/ClaudeForge/Services/WindowStateService.cs`.

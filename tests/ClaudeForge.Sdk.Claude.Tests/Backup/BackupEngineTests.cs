@@ -7,6 +7,7 @@ using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Backup;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 // Interlocked + Thread for the parallel-precompute test
 
@@ -200,9 +201,9 @@ public sealed class BackupEngineTests : IDisposable
     {
         // Setup() seeds Code data only.  Add a Desktop config file so the
         // Desktop branch has something to bundle.
-        string desktopDir = PlatformPaths.DesktopConfigDir;
+        string desktopDir = ClaudePaths.DesktopConfigDir;
         Directory.CreateDirectory(desktopDir);
-        string desktopCfg = PlatformPaths.DesktopConfigPath;
+        string desktopCfg = ClaudePaths.DesktopConfigPath;
         await File.WriteAllTextAsync(desktopCfg, """{"theme":"system"}""", TestContext.Current.CancellationToken);
 
         string dest = Path.Combine(_fakeHome, "desktop-only.zip");
@@ -226,18 +227,18 @@ public sealed class BackupEngineTests : IDisposable
     [Fact]
     public async Task CreateAsync_DesktopProfilesAndPointer_BundledWhenPresent()
     {
-        string desktopDir = PlatformPaths.DesktopConfigDir;
+        string desktopDir = ClaudePaths.DesktopConfigDir;
         Directory.CreateDirectory(desktopDir);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
 
         // A profile + the .desktop-current pointer.
-        string profilesDir = PlatformPaths.DesktopProfilesDirectory;
+        string profilesDir = ClaudePaths.DesktopProfilesDirectory;
         Directory.CreateDirectory(Path.Combine(profilesDir, "work"));
         await File.WriteAllTextAsync(
             Path.Combine(profilesDir, "work", "claude_desktop_config.json"),
             """{"profile":"work"}""", TestContext.Current.CancellationToken);
         await File.WriteAllTextAsync(
-            PlatformPaths.DesktopCurrentProfileFilePath, "work", TestContext.Current.CancellationToken);
+            ClaudePaths.DesktopCurrentProfileFilePath, "work", TestContext.Current.CancellationToken);
 
         string dest = Path.Combine(_fakeHome, "desktop-profiles.zip");
         BackupResult result = await TestBackupEngine.Default.CreateAsync(new BackupRequest
@@ -266,15 +267,15 @@ public sealed class BackupEngineTests : IDisposable
         // two of the five rows had no test at all. A row with a wrong sub-path restores nothing
         // and still reports success, which is the failure mode that needs a test rather than a
         // reading.
-        string desktopDir = PlatformPaths.DesktopConfigDir;
+        string desktopDir = ClaudePaths.DesktopConfigDir;
         Directory.CreateDirectory(desktopDir);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
 
-        string profilesDir = PlatformPaths.DesktopProfilesDirectory;
+        string profilesDir = ClaudePaths.DesktopProfilesDirectory;
         Directory.CreateDirectory(Path.Combine(profilesDir, "work"));
         string profileConfig = Path.Combine(profilesDir, "work", "claude_desktop_config.json");
         await File.WriteAllTextAsync(profileConfig, """{"profile":"work"}""", TestContext.Current.CancellationToken);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopCurrentProfileFilePath, "work", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopCurrentProfileFilePath, "work", TestContext.Current.CancellationToken);
 
         string dest = Path.Combine(_fakeHome, "backup-desktop-roundtrip.zip");
         BackupResult create = await TestBackupEngine.Default.CreateAsync(new BackupRequest
@@ -287,7 +288,7 @@ public sealed class BackupEngineTests : IDisposable
 
         // Mutate both so a no-op restore cannot pass.
         await File.WriteAllTextAsync(profileConfig, """{"profile":"CLOBBERED"}""", TestContext.Current.CancellationToken);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopCurrentProfileFilePath, "clobbered", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopCurrentProfileFilePath, "clobbered", TestContext.Current.CancellationToken);
 
         IReadOnlyList<BackupEntry> entries = TestBackupEngine.Default.List(_fakeHome);
         Assert.Single(entries);
@@ -298,7 +299,7 @@ public sealed class BackupEngineTests : IDisposable
         MessageAssert.Contains("\"work\"", await File.ReadAllTextAsync(profileConfig, TestContext.Current.CancellationToken),
             "The profiles subtree must restore, not just the top-level Desktop config.");
         MessageAssert.Equal("work",
-            await File.ReadAllTextAsync(PlatformPaths.DesktopCurrentProfileFilePath, TestContext.Current.CancellationToken),
+            await File.ReadAllTextAsync(ClaudePaths.DesktopCurrentProfileFilePath, TestContext.Current.CancellationToken),
             "The .desktop-current pointer is a single file, not a directory — a row that gets that "
             + "wrong restores nothing and still succeeds.");
     }
@@ -554,12 +555,12 @@ public sealed class BackupEngineTests : IDisposable
             Path.Combine(_fakeHome, ".claude", "settings.local.json"), violatesClaudeCode, TestContext.Current.CancellationToken);
 
         // ClaudeDesktop/claude_desktop_config.json  (top-level, non-recursive row)
-        Directory.CreateDirectory(PlatformPaths.DesktopConfigDir);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopConfigPath, violatesDesktop, TestContext.Current.CancellationToken);
+        Directory.CreateDirectory(ClaudePaths.DesktopConfigDir);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopConfigPath, violatesDesktop, TestContext.Current.CancellationToken);
         // ClaudeDesktop/profiles/work/...  (recursive row)
-        Directory.CreateDirectory(Path.Combine(PlatformPaths.DesktopProfilesDirectory, "work"));
+        Directory.CreateDirectory(Path.Combine(ClaudePaths.DesktopProfilesDirectory, "work"));
         await File.WriteAllTextAsync(
-            Path.Combine(PlatformPaths.DesktopProfilesDirectory, "work", "claude_desktop_config.json"),
+            Path.Combine(ClaudePaths.DesktopProfilesDirectory, "work", "claude_desktop_config.json"),
             violatesDesktop, TestContext.Current.CancellationToken);
 
         string dest = Path.Combine(_fakeHome, "backup-both-products.zip");
@@ -641,8 +642,8 @@ public sealed class BackupEngineTests : IDisposable
         // the restore browser reads manifest.clients to label each archive, and renders an
         // unrecognised value raw. So a changed folder name produces archives that look wrong
         // in the UI without any test noticing.
-        Directory.CreateDirectory(PlatformPaths.DesktopConfigDir);
-        await File.WriteAllTextAsync(PlatformPaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
+        Directory.CreateDirectory(ClaudePaths.DesktopConfigDir);
+        await File.WriteAllTextAsync(ClaudePaths.DesktopConfigPath, """{"theme":"system"}""", TestContext.Current.CancellationToken);
 
         string dest = Path.Combine(_fakeHome, "clients-manifest.zip");
         BackupResult create = await TestBackupEngine.Default.CreateAsync(new BackupRequest

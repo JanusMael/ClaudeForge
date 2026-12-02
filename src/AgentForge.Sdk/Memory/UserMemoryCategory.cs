@@ -48,7 +48,7 @@ public enum UserMemoryCategory
     /// and the inventory is the one place that makes every config file discoverable and
     /// openable in an editor.
     /// <para>
-    /// Credentials (<c>PlatformPaths.CredentialsPath</c>) are deliberately EXCLUDED: the file
+    /// Credentials (<c>ClaudePaths.CredentialsPath</c>) are deliberately EXCLUDED: the file
     /// holds live auth tokens, and surfacing a one-click "open" for it in a browsable list is
     /// a needless disclosure risk. The backup pipeline gates it behind an explicit
     /// <c>IncludeCredentials</c> flag for the same reason.

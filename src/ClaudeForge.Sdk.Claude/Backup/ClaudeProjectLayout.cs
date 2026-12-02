@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Backup;
 
@@ -30,7 +31,7 @@ internal static class ClaudeProjectLayout
         new(
             Items,
             RelatedProjects: openRoots => AdditionalDirectoriesResolver.Resolve(SettingsFiles(env, openRoots)),
-            KnownProjects: () => KnownProjectsDiscovery.ResolveExisting(PlatformPaths.ClaudeJsonPath));
+            KnownProjects: () => KnownProjectsDiscovery.ResolveExisting(ClaudePaths.ClaudeJsonPath));
 
     /// <summary>
     /// The settings files whose <c>additionalDirectories</c> name related projects: the user's
@@ -40,13 +41,13 @@ internal static class ClaudeProjectLayout
     {
         List<string> list =
         [
-            PlatformPaths.UserSettingsPath(env),
-            Path.Combine(PlatformPaths.ClaudeHome(env), "settings.local.json"),
+            ClaudePaths.UserSettingsPath(env),
+            Path.Combine(ClaudePaths.ClaudeHome(env), "settings.local.json"),
         ];
         foreach (string p in openRoots)
         {
-            list.Add(PlatformPaths.ProjectSettingsPath(p));
-            list.Add(PlatformPaths.LocalSettingsPath(p));
+            list.Add(ClaudePaths.ProjectSettingsPath(p));
+            list.Add(ClaudePaths.LocalSettingsPath(p));
         }
 
         return list;

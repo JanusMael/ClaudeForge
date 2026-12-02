@@ -241,11 +241,6 @@ class Bennewitz.Ninja.AgentForge.Core.Backup.ZipArchiveWriter [sealed] implement
 class Bennewitz.Ninja.AgentForge.Core.BackupConstants
     const System.String B4ForgeSuffix
     static System.String AppVersion { get; }
-class Bennewitz.Ninja.AgentForge.Core.FileIO.ConfigFileDiscoverer
-    static Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile DiscoverDesktopConfig(System.String profileName = null)
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile> DiscoverClaudeCodeSettings(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String projectRoot = null, System.String profileName = null, System.String managedRoot = null)
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile> DiscoverMcpFiles(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String projectRoot = null, System.String profileName = null)
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile> DiscoverProfiles(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
 class Bennewitz.Ninja.AgentForge.Core.FileIO.ConfigFileLoader
     static Bennewitz.Ninja.AgentForge.Abstractions.Configuration.IConfigWriter DefaultWriter { get; }
     static System.Threading.Tasks.Task SaveAsync(Bennewitz.Ninja.AgentForge.Core.Settings.SettingsDocument document, System.String headerComment, System.Threading.CancellationToken ct, Bennewitz.Ninja.AgentForge.Abstractions.Configuration.IConfigWriter writer = null)
@@ -259,9 +254,8 @@ class Bennewitz.Ninja.AgentForge.Core.FileIO.ConfigFileWatcher [sealed] implemen
     System.Void Watch(System.String filePath)
     event System.EventHandler<System.String> FileChanged
 class Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile>
-    .ctor(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigFileType FileType, System.String FilePath, System.Boolean Exists, System.Boolean IsReadOnly, System.String ProfileName = null)
+    .ctor(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, System.String FileType, System.String FilePath, System.Boolean Exists, System.Boolean IsReadOnly, System.String ProfileName = null)
     Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile <Clone>$()
-    Bennewitz.Ninja.AgentForge.Core.Settings.ConfigFileType FileType { get;init; }
     Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope { get;init; }
     System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile other)
     System.Boolean Equals(System.Object obj)
@@ -269,9 +263,10 @@ class Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile [sealed] implements 
     System.Boolean IsReadOnly { get;init; }
     System.Int32 GetHashCode()
     System.String FilePath { get;init; }
+    System.String FileType { get;init; }
     System.String ProfileName { get;init; }
     System.String ToString()
-    System.Void Deconstruct(out Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, out Bennewitz.Ninja.AgentForge.Core.Settings.ConfigFileType FileType, out System.String FilePath, out System.Boolean Exists, out System.Boolean IsReadOnly, out System.String ProfileName)
+    System.Void Deconstruct(out Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, out System.String FileType, out System.String FilePath, out System.Boolean Exists, out System.Boolean IsReadOnly, out System.String ProfileName)
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile left, Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile left, Bennewitz.Ninja.AgentForge.Core.FileIO.DiscoveredFile right)
 class Bennewitz.Ninja.AgentForge.Core.FileIO.JsoncEditWriter [sealed] implements Bennewitz.Ninja.AgentForge.Abstractions.Configuration.IConfigWriter
@@ -284,20 +279,6 @@ class Bennewitz.Ninja.AgentForge.Core.FileIO.LegacySerializingWriter [sealed] im
     System.String Render(System.String originalText, System.Text.Json.Nodes.JsonObject baselineRoot, System.Text.Json.Nodes.JsonObject root, System.String headerComment)
 class Bennewitz.Ninja.AgentForge.Core.JsonHelpers.JsonNodeExtensions
     static System.String AsStringOrNull(System.Text.Json.Nodes.JsonNode node)
-class Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment>
-    .ctor(System.String ConfigDir = null)
-    Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment other)
-    System.Boolean Equals(System.Object obj)
-    System.Int32 GetHashCode()
-    System.String ConfigDir { get;init; }
-    System.String ResolvedConfigDir { get; }
-    System.String ToString()
-    System.Void Deconstruct(out System.String ConfigDir)
-    static Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment Empty { get; }
-    static Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment FromProcess()
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment left, Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment left, Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment right)
 class Bennewitz.Ninja.AgentForge.Core.Platform.EmulatedPlatformInfo [sealed] implements Bennewitz.Ninja.AgentForge.Core.Platform.IPlatformInfo
     System.Boolean IsLinux { get; }
     System.Boolean IsMacOS { get; }
@@ -320,37 +301,10 @@ class Bennewitz.Ninja.AgentForge.Core.Platform.PlatformInfo
     static System.Void OverrideForDebug(Bennewitz.Ninja.AgentForge.Core.Platform.IPlatformInfo info)
     static System.Void ResetForTesting()
 class Bennewitz.Ninja.AgentForge.Core.Platform.PlatformPaths
-    static System.Collections.Generic.IReadOnlyList<System.String> DiscoverDesktopProfiles()
-    static System.Collections.Generic.IReadOnlyList<System.String> DiscoverProfiles(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
     static System.String AppLogsDirectory { get; }
-    static System.String ClaudeHome(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String ClaudeJsonPath { get; }
-    static System.String ClaudeMdPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String CredentialsPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String CurrentProfileFilePath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String DefaultBackupDirectory(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String DesktopConfigDir { get; }
-    static System.String DesktopConfigPath { get; }
-    static System.String DesktopCurrentProfileFilePath { get; }
-    static System.String DesktopLogsPath { get; }
-    static System.String DesktopProfileConfigPath(System.String profileName)
-    static System.String DesktopProfilesDirectory { get; }
-    static System.String LocalSettingsPath(System.String projectRoot)
-    static System.String ManagedMcpPath { get; }
-    static System.String ManagedSettingsDropInDir { get; }
-    static System.String ManagedSettingsPath { get; }
-    static System.String ManagedSettingsRoot { get; }
     static System.String PlatformId { get; }
-    static System.String ProfileClaudeMdPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String profileName)
-    static System.String ProfileMcpPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String profileName)
-    static System.String ProfileSettingsPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String profileName)
-    static System.String ProfilesDirectory(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String ProjectMcpPath(System.String projectRoot)
-    static System.String ProjectSettingsPath(System.String projectRoot)
     static System.String TestUserProfileOverride { get;set; }
-    static System.String UserMcpPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
     static System.String UserProfile { get; }
-    static System.String UserSettingsPath(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
 class Bennewitz.Ninja.AgentForge.Core.Platform.RuntimePlatformInfo [sealed] implements Bennewitz.Ninja.AgentForge.Core.Platform.IPlatformInfo
     System.Boolean IsLinux { get; }
     System.Boolean IsMacOS { get; }
@@ -360,66 +314,6 @@ class Bennewitz.Ninja.AgentForge.Core.Platform.RuntimePlatformInfo [sealed] impl
     System.String PlatformId { get; }
     System.StringComparison PathComparison { get; }
     static Bennewitz.Ninja.AgentForge.Core.Platform.IPlatformInfo Instance { get; }
-class Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo>
-    .ctor(System.String Name, System.Boolean HasConfig, System.Boolean IsActive)
-    Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo other)
-    System.Boolean Equals(System.Object obj)
-    System.Boolean HasConfig { get;init; }
-    System.Boolean IsActive { get;init; }
-    System.Int32 GetHashCode()
-    System.String Name { get;init; }
-    System.String ToString()
-    System.Void Deconstruct(out System.String Name, out System.Boolean HasConfig, out System.Boolean IsActive)
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo left, Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo left, Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo right)
-class Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile>
-    .ctor()
-    Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile other)
-    System.Boolean Equals(System.Object obj)
-    System.Int32 GetHashCode()
-    System.String ClaudeMD { get;init; }
-    System.String ExportedAt { get;init; }
-    System.String Name { get;init; }
-    System.String ToString()
-    System.String Version { get;init; }
-    System.Text.Json.Nodes.JsonNode MCPServers { get;init; }
-    System.Text.Json.Nodes.JsonNode Settings { get;init; }
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile left, Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile left, Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfile right)
-class Bennewitz.Ninja.AgentForge.Core.Profile.ExportedProfileFormat
-    const System.String CurrentVersion
-class Bennewitz.Ninja.AgentForge.Core.Profile.ProfileEngine
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Profile.DesktopProfileInfo> DiscoverDesktopProfiles()
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo> DiscoverProfiles(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.String ReadCurrentDesktopProfileName()
-    static System.String ReadCurrentProfileName(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env)
-    static System.Threading.Tasks.Task ApplyDesktopProfileToLiveAsync(System.String name, System.Boolean autoSync, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task ApplyProfileToLiveAsync(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String name, System.Boolean autoSync, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task ExportProfileAsync(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String name, System.String destPath, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task SyncDesktopFromLiveAsync(System.String name, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task SyncFromLiveAsync(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String name, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task<System.Boolean> CreateDesktopProfileFromLiveAsync(System.String name, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task<System.Boolean> CreateFromLiveAsync(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String name, System.Threading.CancellationToken ct)
-    static System.Threading.Tasks.Task<System.String> ImportProfileAsync(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String sourcePath, System.String overrideName, System.Threading.CancellationToken ct)
-    static System.Void WriteCurrentDesktopProfileName(System.String name)
-    static System.Void WriteCurrentProfileName(Bennewitz.Ninja.AgentForge.Core.Platform.ClaudeEnvironment env, System.String name)
-class Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo>
-    .ctor(System.String Name, System.Boolean HasSettings, System.Boolean HasClaudeMd, System.Boolean HasMcp, System.Boolean IsCliActive)
-    Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo other)
-    System.Boolean Equals(System.Object obj)
-    System.Boolean HasClaudeMd { get;init; }
-    System.Boolean HasMcp { get;init; }
-    System.Boolean HasSettings { get;init; }
-    System.Boolean IsCliActive { get;init; }
-    System.Int32 GetHashCode()
-    System.String Name { get;init; }
-    System.String ToString()
-    System.Void Deconstruct(out System.String Name, out System.Boolean HasSettings, out System.Boolean HasClaudeMd, out System.Boolean HasMcp, out System.Boolean IsCliActive)
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo left, Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo left, Bennewitz.Ninja.AgentForge.Core.Profile.ProfileInfo right)
 class Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo>
     .ctor(System.String Type, System.String Description, System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.HookFieldInfo> Fields)
     Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo <Clone>$()
@@ -598,12 +492,6 @@ enum Bennewitz.Ninja.AgentForge.Core.Schema.SchemaValueType : System.Int32
 class Bennewitz.Ninja.AgentForge.Core.Schema.UnstrippableSchemaRefException [sealed] : System.Exception implements System.Runtime.Serialization.ISerializable
     .ctor(System.String cacheFileName)
     System.String CacheFileName { get; }
-enum Bennewitz.Ninja.AgentForge.Core.Settings.ConfigFileType : System.Int32
-    ClaudeCodeSettings = 0
-    ClaudeDesktopConfig = 2
-    McpJson = 1
-    ProfileMcp = 4
-    ProfileSettings = 3
 struct Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope>
     Bennewitz.Ninja.AgentForge.Core.Settings.ScopeLadder Ladder { get; }
     System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope other)

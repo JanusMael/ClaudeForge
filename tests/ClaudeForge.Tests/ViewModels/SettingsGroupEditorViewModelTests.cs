@@ -9,6 +9,7 @@ using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 using PropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.PropertyEditorViewModel;
 // App-bridge StringPropertyEditorViewModel deleted; alias library leaf.
 using StringPropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.StringPropertyEditorViewModel;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.ViewModels;
 

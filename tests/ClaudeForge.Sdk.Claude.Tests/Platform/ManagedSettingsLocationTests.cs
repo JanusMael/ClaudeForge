@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.Platform;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Platform;
 
 /// <summary>
 /// Where managed (enterprise / MDM) policy is read from, per platform.
@@ -46,7 +47,7 @@ public sealed class ManagedSettingsLocationTests : IDisposable
 
         OrdinalAssert.EndsWith(
             "/Library/Application Support/ClaudeCode",
-            Normalize(PlatformPaths.ManagedSettingsRoot));
+            Normalize(ClaudePaths.ManagedSettingsRoot));
     }
 
     [Fact]
@@ -54,13 +55,13 @@ public sealed class ManagedSettingsLocationTests : IDisposable
     {
         PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("linux"));
 
-        OrdinalAssert.EndsWith("/etc/claude-code", Normalize(PlatformPaths.ManagedSettingsRoot));
+        OrdinalAssert.EndsWith("/etc/claude-code", Normalize(ClaudePaths.ManagedSettingsRoot));
     }
 
     /// <summary>
     /// ⚠ <b>Split in two, because only half of this is platform-independent.</b> Emulation flips
     /// which BRANCH runs, but the host's <see cref="Environment.SpecialFolder"/> lookups still
-    /// answer for the real operating system — which <see cref="PlatformPaths.ManagedSettingsRoot"/>
+    /// answer for the real operating system — which <see cref="ClaudePaths.ManagedSettingsRoot"/>
     /// says in its own remarks, and which the first version of this test then ignored.
     /// </summary>
     /// <remarks>
@@ -75,7 +76,7 @@ public sealed class ManagedSettingsLocationTests : IDisposable
         PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("windows"));
 
         // True on every host: the branch selected is the Windows one, whatever root it resolves.
-        OrdinalAssert.EndsWith("/ClaudeCode", Normalize(PlatformPaths.ManagedSettingsRoot));
+        OrdinalAssert.EndsWith("/ClaudeCode", Normalize(ClaudePaths.ManagedSettingsRoot));
     }
 
     /// <summary>
@@ -96,7 +97,7 @@ public sealed class ManagedSettingsLocationTests : IDisposable
 
         MessageAssert.Contains(
             "Program Files",
-            Normalize(PlatformPaths.ManagedSettingsRoot),
+            Normalize(ClaudePaths.ManagedSettingsRoot),
             "Windows policy must resolve under Program Files.");
     }
 
@@ -113,14 +114,14 @@ public sealed class ManagedSettingsLocationTests : IDisposable
     {
         PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId(platformId));
 
-        string home = Normalize(PlatformPaths.ClaudeHome(ClaudeEnvironment.Empty));
+        string home = Normalize(ClaudePaths.ClaudeHome(ClaudeEnvironment.Empty));
 
         foreach (string managed in new[]
                  {
-                     PlatformPaths.ManagedSettingsRoot,
-                     PlatformPaths.ManagedSettingsPath,
-                     PlatformPaths.ManagedSettingsDropInDir,
-                     PlatformPaths.ManagedMcpPath,
+                     ClaudePaths.ManagedSettingsRoot,
+                     ClaudePaths.ManagedSettingsPath,
+                     ClaudePaths.ManagedSettingsDropInDir,
+                     ClaudePaths.ManagedMcpPath,
                  })
         {
             Assert.False(
@@ -141,7 +142,7 @@ public sealed class ManagedSettingsLocationTests : IDisposable
 
         Assert.DoesNotMatch(
             new System.Text.RegularExpressions.Regex("ProgramData", System.Text.RegularExpressions.RegexOptions.IgnoreCase),
-            Normalize(PlatformPaths.ManagedSettingsRoot));
+            Normalize(ClaudePaths.ManagedSettingsRoot));
     }
 
     [Theory]
@@ -152,11 +153,11 @@ public sealed class ManagedSettingsLocationTests : IDisposable
     {
         PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId(platformId));
 
-        string root = Normalize(PlatformPaths.ManagedSettingsRoot);
+        string root = Normalize(ClaudePaths.ManagedSettingsRoot);
 
-        Assert.Equal(root + "/managed-settings.json", Normalize(PlatformPaths.ManagedSettingsPath));
-        Assert.Equal(root + "/managed-settings.d", Normalize(PlatformPaths.ManagedSettingsDropInDir));
-        Assert.Equal(root + "/managed-mcp.json", Normalize(PlatformPaths.ManagedMcpPath));
+        Assert.Equal(root + "/managed-settings.json", Normalize(ClaudePaths.ManagedSettingsPath));
+        Assert.Equal(root + "/managed-settings.d", Normalize(ClaudePaths.ManagedSettingsDropInDir));
+        Assert.Equal(root + "/managed-mcp.json", Normalize(ClaudePaths.ManagedMcpPath));
     }
 
     /// <summary>

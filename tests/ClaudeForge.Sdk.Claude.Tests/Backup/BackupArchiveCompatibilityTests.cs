@@ -1,6 +1,7 @@
 using System.IO.Compression;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Backup;
 
@@ -153,7 +154,7 @@ public sealed class BackupArchiveCompatibilityTests : IDisposable
         RestoreResult restore = await TestBackupEngine.Default.RestoreAsync(entry, ct: TestContext.Current.CancellationToken, progress: null);
         Assert.True(restore.Succeeded, restore.Message);
 
-        Assert.True(File.Exists(PlatformPaths.DesktopConfigPath),
+        Assert.True(File.Exists(ClaudePaths.DesktopConfigPath),
             "ClaudeDesktop/claude_desktop_config.json must restore to the Desktop config path.");
     }
 

@@ -51,7 +51,7 @@ public sealed class ConfigFileLoaderPreservationTests : IDisposable
         string path = Path.Combine(_sandbox, "settings.json");
         await File.WriteAllTextAsync(path, content);
 
-        DiscoveredFile file = new(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+        DiscoveredFile file = new(ConfigScope.User, "settings", path,
                                   Exists: true, IsReadOnly: false);
         return (path, await ConfigFileLoader.LoadAsync(file, ct: TestContext.Current.CancellationToken));
     }

@@ -8,6 +8,7 @@ using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 using Bennewitz.Ninja.ClaudeForge.Tests.TestSupport;
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Env;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.ViewModels;
 

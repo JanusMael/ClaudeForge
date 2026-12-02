@@ -1,8 +1,9 @@
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.Profile;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Profile;
 
 public sealed class ProfileEngineTests : IDisposable
 {

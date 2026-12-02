@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Backup;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
@@ -87,10 +88,10 @@ public static class ClaudeProducts
             BackupLayout: new ProductBackupLayout(
                 Sections:
                 [
-                    ProductArchiveSection.File("claude.json", () => PlatformPaths.ClaudeJsonPath,
+                    ProductArchiveSection.File("claude.json", () => ClaudePaths.ClaudeJsonPath,
                         "Restoring claude.json…"),
                     // Home, not Directory: this walk honours SkippedSubdirs below.
-                    ProductArchiveSection.Home("claude-dir", () => PlatformPaths.ClaudeHome(env),
+                    ProductArchiveSection.Home("claude-dir", () => ClaudePaths.ClaudeHome(env),
                         "Restoring the Claude home directory…"),
                 ],
                 SkippedSubdirs:
@@ -131,12 +132,12 @@ public static class ClaudeProducts
             BackupLayout: new ProductBackupLayout(
                 Sections:
                 [
-                    ProductArchiveSection.File("claude_desktop_config.json", () => PlatformPaths.DesktopConfigPath,
+                    ProductArchiveSection.File("claude_desktop_config.json", () => ClaudePaths.DesktopConfigPath,
                         "Restoring Desktop config…"),
-                    ProductArchiveSection.Directory("profiles", () => PlatformPaths.DesktopProfilesDirectory,
+                    ProductArchiveSection.Directory("profiles", () => ClaudePaths.DesktopProfilesDirectory,
                         "Restoring Desktop profiles…"),
                     ProductArchiveSection.File(".desktop-current",
-                        () => PlatformPaths.DesktopCurrentProfileFilePath, "Restoring Desktop active profile…"),
+                        () => ClaudePaths.DesktopCurrentProfileFilePath, "Restoring Desktop active profile…"),
                 ],
                 // Desktop's config is a flat file plus a profiles directory; it has no home tree to
                 // walk, so there is nothing to skip. An empty list is the honest answer — not an

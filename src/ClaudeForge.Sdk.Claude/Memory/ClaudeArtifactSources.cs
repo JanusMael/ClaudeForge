@@ -2,6 +2,7 @@ using Bennewitz.Ninja.AgentForge.Artifacts;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Memory;
 
@@ -173,7 +174,7 @@ internal static class ClaudeArtifactSources
     /// distinguished by a hand-written "(project)" suffix.
     /// </para>
     /// <para>
-    /// ⚠ <see cref="PlatformPaths.CredentialsPath"/> is deliberately NOT a source. It holds live
+    /// ⚠ <see cref="ClaudePaths.CredentialsPath"/> is deliberately NOT a source. It holds live
     /// auth tokens, and a one-click "open" for it in a browsable list is a needless disclosure
     /// risk — the backup pipeline gates it behind an explicit opt-in for the same reason.
     /// </para>
@@ -215,9 +216,9 @@ internal static class ClaudeArtifactSources
             new FileProbeArtifactSource(
                 new ArtifactSourceIdentity("claude-project-config", ArtifactKind.Configuration, ClaudeScopes.Project),
                 [
-                    new ArtifactProbe("settings.json", PlatformPaths.ProjectSettingsPath(projectRoot)),
-                    new ArtifactProbe("settings.local.json", PlatformPaths.LocalSettingsPath(projectRoot)),
-                    new ArtifactProbe("mcp.json", PlatformPaths.ProjectMcpPath(projectRoot)),
+                    new ArtifactProbe("settings.json", ClaudePaths.ProjectSettingsPath(projectRoot)),
+                    new ArtifactProbe("settings.local.json", ClaudePaths.LocalSettingsPath(projectRoot)),
+                    new ArtifactProbe("mcp.json", ClaudePaths.ProjectMcpPath(projectRoot)),
                 ]),
             UserMemoryCategory.Configuration,
             ProjectNameSuffix));

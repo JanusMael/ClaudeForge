@@ -6,12 +6,13 @@ using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.Tests.TestSupport;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.ScopedEditors.ViewModels;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Golden;
 
@@ -114,8 +115,8 @@ public sealed class GoldenFixtureTests : IDisposable
         // No "projects" map: settings-only, so no project or git discovery varies the result.
         File.WriteAllText(Path.Combine(_sandbox, ".claude.json"), """{ "numStartups": 3 }""");
 
-        Directory.CreateDirectory(Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath,
+        Directory.CreateDirectory(Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!);
+        File.WriteAllText(ClaudePaths.DesktopConfigPath,
             """{ "mcpServers": { "golden": { "command": "echo", "args": ["fixture"] } } }""");
 
         string profileDir = Path.Combine(claudeDir, "profiles", "golden");

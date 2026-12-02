@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Memory;
 

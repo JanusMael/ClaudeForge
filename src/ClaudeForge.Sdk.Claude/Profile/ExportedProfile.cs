@@ -1,7 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Profile;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 
 /// <summary>
 /// Single-profile export artefact, byte-for-byte compatible with the

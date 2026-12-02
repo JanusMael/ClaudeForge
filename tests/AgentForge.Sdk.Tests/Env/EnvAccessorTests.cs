@@ -1,4 +1,5 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Sdk.Tests.Env;
 
@@ -153,7 +154,7 @@ public sealed class EnvAccessorTests : IDisposable
         client.Env.Set("MY_VAR", "42");
         await client.SaveAsync(force: true, CancellationToken.None);
 
-        string json = await File.ReadAllTextAsync(Path.Combine(_tempDir, ".claude", "settings.json"), TestContext.Current.CancellationToken);
+        string json = await File.ReadAllTextAsync(Path.Combine(_tempDir, NeutralTestProduct.HomeDirectoryName, "settings.json"), TestContext.Current.CancellationToken);
         OrdinalAssert.Contains("\"env\":", json);
         OrdinalAssert.Contains("\"MY_VAR\": \"42\"", json);
     }

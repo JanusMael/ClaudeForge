@@ -10,7 +10,7 @@ public class ConfigFileLoaderTests
     {
         DiscoveredFile file = new(
             ConfigScope.User,
-            ConfigFileType.ClaudeCodeSettings,
+            "settings",
             Path.Combine(Path.GetTempPath(), $"nonexistent_{Guid.NewGuid()}.json"),
             Exists: false,
             IsReadOnly: false);
@@ -30,7 +30,7 @@ public class ConfigFileLoaderTests
             await File.WriteAllTextAsync(path, """{"model":"sonnet","cleanupPeriodDays":30}""", TestContext.Current.CancellationToken);
 
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -51,7 +51,7 @@ public class ConfigFileLoaderTests
         try
         {
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: false, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -77,7 +77,7 @@ public class ConfigFileLoaderTests
     public async Task SaveAsync_ReadOnlyDoc_Throws()
     {
         DiscoveredFile file = new(
-            ConfigScope.Managed, ConfigFileType.ClaudeCodeSettings, "/some/path.json",
+            ConfigScope.Managed, "settings", "/some/path.json",
             Exists: false, IsReadOnly: true);
 
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -100,7 +100,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "this { is { not / valid JSON", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -124,7 +124,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "42", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -146,7 +146,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "[1, 2, 3]", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -173,7 +173,7 @@ public class ConfigFileLoaderTests
             await File.WriteAllTextAsync(path,
                 """{"//":"ClaudeForge wrote this on 2026-05-05","model":"sonnet"}""", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+                ConfigScope.User, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -201,8 +201,8 @@ public class ConfigFileLoaderTests
 
             List<DiscoveredFile> files =
             [
-                new(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, pathA, true, false),
-                new(ConfigScope.Project, ConfigFileType.ClaudeCodeSettings, pathB, true, false),
+                new(ConfigScope.User, "settings", pathA, true, false),
+                new(ConfigScope.Project, "settings", pathB, true, false),
             ];
 
             SettingsWorkspace workspace = await ConfigFileLoader.LoadWorkspaceAsync(files, TestMergePolicy.Inferring, TestContext.Current.CancellationToken);
@@ -240,8 +240,8 @@ public class ConfigFileLoaderTests
 
             List<DiscoveredFile> files =
             [
-                new(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, pathA, true, false),
-                new(ConfigScope.Project, ConfigFileType.ClaudeCodeSettings, pathB, false, false),
+                new(ConfigScope.User, "settings", pathA, true, false),
+                new(ConfigScope.Project, "settings", pathB, false, false),
             ];
             SettingsWorkspace workspace = await ConfigFileLoader.LoadWorkspaceAsync(files, TestMergePolicy.Inferring, TestContext.Current.CancellationToken);
 

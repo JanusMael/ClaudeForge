@@ -1,6 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.AppServices.Abstractions.Dialogs;
@@ -176,7 +176,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
 
         Log.Information("[Profiles.Command] action=NewCli name=\"{Name}\"", name);
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(_env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(_env), name);
         if (Directory.Exists(profileDir))
         {
             DialogMessage existsMsg = DialogMessage.Builder()
@@ -402,7 +402,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
                 return;
             }
 
-            string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(_env), name);
+            string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(_env), name);
 
             if (Directory.Exists(profileDir))
             {
@@ -439,7 +439,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
     //  JSON format the claudectx CLI tool uses.  Profile data is converted
     //  via ProfileEngine.ExportProfileAsync / ImportProfileAsync; the GUI
     //  only owns the file-picker / status-message wiring.  Keeps the
-    //  SDK-first separation: all logic lives in AgentForge.Core.Profile.
+    //  SDK-first separation: all logic lives in ClaudeForge.Sdk.Claude.Profile.
     // -----------------------------------------------------------------------
 
     // ---- Export ----
@@ -590,7 +590,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
 
         string profileDir = Path.Combine(
-            PlatformPaths.DesktopProfilesDirectory, name);
+            ClaudePaths.DesktopProfilesDirectory, name);
         if (Directory.Exists(profileDir))
         {
             DialogMessage existsMsg = DialogMessage.Builder()
@@ -792,7 +792,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
             }
 
             string profileDir = Path.Combine(
-                PlatformPaths.DesktopProfilesDirectory, name);
+                ClaudePaths.DesktopProfilesDirectory, name);
 
             if (Directory.Exists(profileDir))
             {

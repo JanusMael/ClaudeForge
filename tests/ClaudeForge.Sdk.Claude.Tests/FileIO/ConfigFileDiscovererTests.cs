@@ -1,8 +1,10 @@
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.FileIO;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.FileIO;
 
 public class ConfigFileDiscovererTests : IDisposable
 {
@@ -77,7 +79,7 @@ public class ConfigFileDiscovererTests : IDisposable
         Assert.Single(files);
         Assert.Equal(ConfigScope.User, files[0].Scope);
         Assert.Equal(ConfigFileType.ClaudeCodeSettings, files[0].FileType);
-        Assert.Equal(PlatformPaths.UserSettingsPath(ClaudeEnvironment.Empty), files[0].FilePath);
+        Assert.Equal(ClaudePaths.UserSettingsPath(ClaudeEnvironment.Empty), files[0].FilePath);
         Assert.False(files[0].IsReadOnly);
     }
 
@@ -136,8 +138,8 @@ public class ConfigFileDiscovererTests : IDisposable
 
         DiscoveredFile project = files.Single(f => f.Scope == ConfigScope.Project);
         DiscoveredFile local = files.Single(f => f.Scope == ConfigScope.Local);
-        Assert.Equal(PlatformPaths.ProjectSettingsPath(projectRoot), project.FilePath);
-        Assert.Equal(PlatformPaths.LocalSettingsPath(projectRoot), local.FilePath);
+        Assert.Equal(ClaudePaths.ProjectSettingsPath(projectRoot), project.FilePath);
+        Assert.Equal(ClaudePaths.LocalSettingsPath(projectRoot), local.FilePath);
     }
 
     [Fact]
@@ -149,7 +151,7 @@ public class ConfigFileDiscovererTests : IDisposable
 
         Assert.Single(files);
         Assert.Equal(ConfigScope.User, files[0].Scope);
-        Assert.Equal(PlatformPaths.ProfileSettingsPath(ClaudeEnvironment.Empty, profile), files[0].FilePath);
+        Assert.Equal(ClaudePaths.ProfileSettingsPath(ClaudeEnvironment.Empty, profile), files[0].FilePath);
     }
 
     [Fact]
@@ -218,7 +220,7 @@ public class ConfigFileDiscovererTests : IDisposable
     [Fact]
     public void DiscoverClaudeCodeSettings_ExistingFile_ExistsIsTrue()
     {
-        Touch(PlatformPaths.UserSettingsPath(ClaudeEnvironment.Empty));
+        Touch(ClaudePaths.UserSettingsPath(ClaudeEnvironment.Empty));
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty);
 
@@ -247,14 +249,14 @@ public class ConfigFileDiscovererTests : IDisposable
 
         Assert.Equal(ConfigScope.User, file.Scope);
         Assert.Equal(ConfigFileType.ClaudeDesktopConfig, file.FileType);
-        Assert.Equal(PlatformPaths.DesktopConfigPath, file.FilePath);
+        Assert.Equal(ClaudePaths.DesktopConfigPath, file.FilePath);
         Assert.False(file.IsReadOnly);
     }
 
     [Fact]
     public void DiscoverDesktopConfig_WhenFileExists_ExistsIsTrue()
     {
-        Touch(PlatformPaths.DesktopConfigPath);
+        Touch(ClaudePaths.DesktopConfigPath);
 
         DiscoveredFile file = ConfigFileDiscoverer.DiscoverDesktopConfig();
 
@@ -270,7 +272,7 @@ public class ConfigFileDiscovererTests : IDisposable
 
         Assert.Equal(ConfigScope.User, file.Scope);
         Assert.Equal(ConfigFileType.ClaudeDesktopConfig, file.FileType);
-        Assert.Equal(PlatformPaths.DesktopProfileConfigPath(profile), file.FilePath);
+        Assert.Equal(ClaudePaths.DesktopProfileConfigPath(profile), file.FilePath);
         Assert.False(file.IsReadOnly);
     }
 
@@ -278,7 +280,7 @@ public class ConfigFileDiscovererTests : IDisposable
     public void DiscoverDesktopConfig_WithProfileName_WhenFileExists_ExistsIsTrue()
     {
         const string profile = "work";
-        Touch(PlatformPaths.DesktopProfileConfigPath(profile));
+        Touch(ClaudePaths.DesktopProfileConfigPath(profile));
 
         DiscoveredFile file = ConfigFileDiscoverer.DiscoverDesktopConfig(profileName: profile);
 
@@ -291,7 +293,7 @@ public class ConfigFileDiscovererTests : IDisposable
         // Explicitly passing null should behave identically to the parameterless call.
         DiscoveredFile file = ConfigFileDiscoverer.DiscoverDesktopConfig(profileName: null);
 
-        Assert.Equal(PlatformPaths.DesktopConfigPath, file.FilePath);
+        Assert.Equal(ClaudePaths.DesktopConfigPath, file.FilePath);
     }
 
     // -----------------------------------------------------------------------
@@ -306,7 +308,7 @@ public class ConfigFileDiscovererTests : IDisposable
         Assert.Single(files);
         Assert.Equal(ConfigScope.User, files[0].Scope);
         Assert.Equal(ConfigFileType.McpJson, files[0].FileType);
-        Assert.Equal(PlatformPaths.UserMcpPath(ClaudeEnvironment.Empty), files[0].FilePath);
+        Assert.Equal(ClaudePaths.UserMcpPath(ClaudeEnvironment.Empty), files[0].FilePath);
         Assert.False(files[0].IsReadOnly);
     }
 
@@ -321,7 +323,7 @@ public class ConfigFileDiscovererTests : IDisposable
         Assert.Equal(2, files.Count);
         Assert.Equal(ConfigScope.User, files[0].Scope);
         Assert.Equal(ConfigScope.Project, files[1].Scope);
-        Assert.Equal(PlatformPaths.ProjectMcpPath(projectRoot), files[1].FilePath);
+        Assert.Equal(ClaudePaths.ProjectMcpPath(projectRoot), files[1].FilePath);
     }
 
     [Fact]
@@ -332,13 +334,13 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverMcpFiles(ClaudeEnvironment.Empty, profileName: profile);
 
         Assert.Single(files);
-        Assert.Equal(PlatformPaths.ProfileMcpPath(ClaudeEnvironment.Empty, profile), files[0].FilePath);
+        Assert.Equal(ClaudePaths.ProfileMcpPath(ClaudeEnvironment.Empty, profile), files[0].FilePath);
     }
 
     [Fact]
     public void DiscoverMcpFiles_ExistingFile_ExistsIsTrue()
     {
-        Touch(PlatformPaths.UserMcpPath(ClaudeEnvironment.Empty));
+        Touch(ClaudePaths.UserMcpPath(ClaudeEnvironment.Empty));
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverMcpFiles(ClaudeEnvironment.Empty);
 
@@ -369,7 +371,7 @@ public class ConfigFileDiscovererTests : IDisposable
     [Fact]
     public void DiscoverProfiles_EmptyProfilesDir_ReturnsEmptyList()
     {
-        Directory.CreateDirectory(PlatformPaths.ProfilesDirectory(ClaudeEnvironment.Empty));
+        Directory.CreateDirectory(ClaudePaths.ProfilesDirectory(ClaudeEnvironment.Empty));
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverProfiles(ClaudeEnvironment.Empty);
 
@@ -379,7 +381,7 @@ public class ConfigFileDiscovererTests : IDisposable
     [Fact]
     public void DiscoverProfiles_SingleProfile_ReturnsTwoEntries()
     {
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(ClaudeEnvironment.Empty), "work");
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(ClaudeEnvironment.Empty), "work");
         Touch(Path.Combine(profileDir, "settings.json"));
         Touch(Path.Combine(profileDir, "mcp.json"));
 
@@ -400,7 +402,7 @@ public class ConfigFileDiscovererTests : IDisposable
     public void DiscoverProfiles_ProfileWithMissingFiles_ExistsIsFalse()
     {
         // Create the profile directory but leave files absent
-        Directory.CreateDirectory(Path.Combine(PlatformPaths.ProfilesDirectory(ClaudeEnvironment.Empty), "empty-profile"));
+        Directory.CreateDirectory(Path.Combine(ClaudePaths.ProfilesDirectory(ClaudeEnvironment.Empty), "empty-profile"));
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverProfiles(ClaudeEnvironment.Empty);
 
