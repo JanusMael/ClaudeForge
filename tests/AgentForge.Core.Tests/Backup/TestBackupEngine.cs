@@ -6,7 +6,7 @@ using Bennewitz.Ninja.AgentForge.Testing;
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Backup;
 
 /// <summary>
-/// The shared engine these backup fixtures use, bound to <see cref="ClaudeEnvironment.Empty"/>.
+/// The shared engine these backup fixtures use, over the neutral test products.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -16,11 +16,11 @@ namespace Bennewitz.Ninja.AgentForge.Core.Tests.Backup;
 /// directory for anyone who had set <c>CLAUDE_CONFIG_DIR</c>, with nothing reporting it.
 /// </para>
 /// <para>
-/// ⚠ <b>Here the environment genuinely does not matter, and that is why this is safe.</b> These
-/// fixtures sandbox the profile through <c>PlatformPaths.TestUserProfileOverride</c>, which wins
-/// over the environment by design — so every path they touch is the scratch directory either way.
-/// A fixture that wants to exercise a RELOCATED home must construct its own engine with a real
-/// <see cref="ClaudeEnvironment"/> rather than reaching for this one.
+/// ⚠ <b>Here the home genuinely does not matter, and that is why this is safe.</b> These
+/// fixtures sandbox the profile through <c>PlatformPaths.TestUserProfileOverride</c>, which the
+/// products' paths resolve under — so every path they touch is the scratch directory. A fixture
+/// that wants to exercise a RELOCATED home must construct its own engine over products rooted
+/// there rather than reaching for this one.
 /// </para>
 /// <para>
 /// ⛔ <b>Do not move this into the product, and do not add one to a product assembly.</b> The

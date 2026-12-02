@@ -61,7 +61,7 @@ public sealed class ConfigFileLoadFailureTests : IDisposable
         string path = Path.Combine(_dir, "settings.json");
         await File.WriteAllTextAsync(path, contents);
         return await ConfigFileLoader.LoadAsync(
-            new DiscoveredFile(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+            new DiscoveredFile(ConfigScope.User, "settings", path,
                                Exists: true, IsReadOnly: false), ct: TestContext.Current.CancellationToken);
     }
 
@@ -102,7 +102,7 @@ public sealed class ConfigFileLoadFailureTests : IDisposable
 
         await using FileStream writer = new(path, FileMode.Open, FileAccess.Write, FileShare.Read);
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(
-            new DiscoveredFile(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+            new DiscoveredFile(ConfigScope.User, "settings", path,
                                Exists: true, IsReadOnly: false),
             TestContext.Current.CancellationToken);
 
@@ -140,7 +140,7 @@ public sealed class ConfigFileLoadFailureTests : IDisposable
         // A file that does not exist is not a failure — it is the normal state before the user
         // has ever saved. Flagging it would block the first-run load.
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(
-            new DiscoveredFile(ConfigScope.User, ConfigFileType.ClaudeCodeSettings,
+            new DiscoveredFile(ConfigScope.User, "settings",
                                Path.Combine(_dir, "absent.json"),
                                Exists: false, IsReadOnly: false), TestContext.Current.CancellationToken);
 
@@ -175,9 +175,9 @@ public sealed class ConfigFileLoadFailureTests : IDisposable
 
         SettingsWorkspace ws = await ConfigFileLoader.LoadWorkspaceAsync(
             [
-                new DiscoveredFile(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, good,
+                new DiscoveredFile(ConfigScope.User, "settings", good,
                                    Exists: true, IsReadOnly: false),
-                new DiscoveredFile(ConfigScope.Project, ConfigFileType.ClaudeCodeSettings, bad,
+                new DiscoveredFile(ConfigScope.Project, "settings", bad,
                                    Exists: true, IsReadOnly: false),
             ],
             TestMergePolicy.Inferring, TestContext.Current.CancellationToken);
@@ -199,7 +199,7 @@ public sealed class ConfigFileLoadFailureTests : IDisposable
 
         SettingsWorkspace ws = await ConfigFileLoader.LoadWorkspaceAsync(
             [
-                new DiscoveredFile(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, good,
+                new DiscoveredFile(ConfigScope.User, "settings", good,
                                    Exists: true, IsReadOnly: false),
             ],
             TestMergePolicy.Inferring, TestContext.Current.CancellationToken);

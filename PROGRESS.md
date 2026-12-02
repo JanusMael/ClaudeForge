@@ -650,8 +650,8 @@ step 3. The items below are kept in order; those marked ✅ are done.
    to compile against `2026.4.1126`, whose Core still held both probes (CS0104). ✅ **Released as
    `packages-v2026.4.1130`** (run `46527898128`; five of five on the feed; package mode 3,465 / 0)
    and pinned.
-   ▶ **Next: step 11**, profiles and discovery, which now also carries `PlatformPaths`' Claude
-   config paths and `ClaudeEnvironment`.
+   Step 11, profiles and discovery, also carried `PlatformPaths`' Claude config paths and
+   `ClaudeEnvironment`; its entry follows the AppServices adoption below.
    - **Maintainer's choices, 2026-11-30, on the PRs opened since 2026-11-26:**
      1. #184 (JsonSchema.Net), #185 (Serilog) and #187 (Svg.Skia) are admin-merged once this pin
         lands; the two Core bumps ride the step 11 release.
@@ -674,7 +674,43 @@ step 3. The items below are kept in order; those marked ✅ are done.
      gone, because the package now writes `[App.Exit]` itself. `NoDeadBrushTokensTests` exempts
      `AppServices.*Brush` keys only while the package's assembly still names them. Suite 3,465 / 0;
      trimmed publish 0 IL; boot smoke OK, the log opening with `[App.Start]` (`version=unknown` in a
-     local build, which has no `PublicVersion`, as `--version` says).
+     local build, which has no `PublicVersion`, as `--version` says). ✅ **Merged as #191**
+     (`fccd3eac`, 2026-12-01). AppKit confirmed a caller's own confirm label, `"Save anyway"`, is
+     shown as passed; only a null label takes the host's words.
+   ✅ **Step 11, profiles and discovery (2026-12-01, branch `refactor/profiles-discovery`):**
+   `ProfileEngine` and its records (`ProfileInfo`, `DesktopProfileInfo`, `ExportedProfile`,
+   `ProfileJsonContext`) moved whole to `ClaudeForge.Sdk.Claude/Profile`; `ConfigFileDiscoverer` to
+   `ClaudeForge.Sdk.Claude/FileIO`; `ClaudeEnvironment` to `ClaudeForge.Sdk.Claude/Platform`. Every
+   Claude config path left Core's `PlatformPaths` for `ClaudePaths` (the home, settings, MCP,
+   managed-policy, profile and Desktop paths), which keeps only `TestUserProfileOverride`,
+   `UserProfile`, `TestAppBaseDirOverride`, `AppLogsDirectory` and `PlatformId`.
+   - **`ConfigFileType` took the plan's both halves:** it is a Claude-side type, and the neutral
+     `DiscoveredFile.FileType` is a `string`. The type is a static class of `const string`s named as
+     the old enum members, so every `ConfigFileType.X` reads as before and a log line prints the same
+     word. Core's loader tests label their files `"settings"`.
+   - **The two neutral `TestConfigClient`s discover the neutral test product's own files**
+     (`NeutralTestProduct.DiscoverFiles`: `.neutral/settings.json` under the profile, and under a
+     project), not Claude's. They no longer read the machine's managed-policy directory either.
+     Their ladder is still `ScopeLadder.Default` until step 13c.
+   - **`ResolvedHomeBypassTests`' sanction moved with the code:** `PlatformPaths.cs` keeps
+     `profile-read`; `home-compose` and `managed-compose` are `ClaudePaths.cs`'s.
+   - **The plan's check:** `GoldenFixtureTests.ProfileExport_MatchesItsGolden` (step 3's profile
+     fixture) passes unchanged, and `ConfigFileDiscovererTests` pass with only namespaces changed.
+   - **Measured:** Debug build 0 warnings; suite 3,465, 0 failed, 12 skipped. Against the step-9
+     baseline, 162 tests moved cleanly (53 of them step 10's) and 3 moved into a new class,
+     `ClaudePathsPlatformTests`: the two Desktop-path emulation tests from `PlatformInfoTests` and
+     the log-directory distinctness test from `AppLogsDirectoryTests`. One outcome,
+     `PackageVersionLockstepTests`, environmental. Canaried: pointing the neutral product's home at
+     `.claude` turned `EnvAccessorTests` red, and a wrong user-settings file name turned the profile
+     and artifact-path tests red. The `AgentForge.Core` surface diff is removals only, plus
+     `DiscoveredFile.FileType` becoming a `string`. Trimmed win-x64 Release publish 0 IL
+     diagnostics; `Smoke-PublishedBinary.ps1` booted it, the log showing
+     `[Profiles] After load: 3 unified entries discovered`. `package-canary.ps1` 3,465 / 0.
+   - **Decision 7's dead members moved rather than being deleted** (`ProfileClaudeMdPath`,
+     `DefaultBackupDirectory`, `DesktopLogsPath`, `CredentialsPath`, `DiscoverProfiles(env)`), as
+     step 10 moved `IsClaudeCodeOnPath`; Phase E deletes them.
+   ▶ **Next:** merge with `--admin` once everything but `Published Version` is green (red by design
+   until the release), ask before releasing (not on 1130), pin, then #182, then step 12.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

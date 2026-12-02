@@ -2,6 +2,7 @@ using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.ClaudeForge.Tests.TestSupport;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.ViewModels;
 
@@ -89,12 +90,12 @@ public sealed class AvailableProfileEntriesTests : IAsyncDisposable
 
     private void CreateCliProfile(string name)
     {
-        Directory.CreateDirectory(Path.Combine(PlatformPaths.ProfilesDirectory(ClaudeEnvironment.Empty), name));
+        Directory.CreateDirectory(Path.Combine(ClaudePaths.ProfilesDirectory(ClaudeEnvironment.Empty), name));
     }
 
     private void CreateDesktopProfile(string name)
     {
-        string dir = Path.Combine(PlatformPaths.DesktopProfilesDirectory, name);
+        string dir = Path.Combine(ClaudePaths.DesktopProfilesDirectory, name);
         Directory.CreateDirectory(dir);
         File.WriteAllText(Path.Combine(dir, "claude_desktop_config.json"), "{}");
     }

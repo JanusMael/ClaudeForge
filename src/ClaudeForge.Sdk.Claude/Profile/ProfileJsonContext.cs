@@ -1,6 +1,6 @@
 using System.Text.Json.Serialization;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Profile;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 
 /// <summary>
 /// Source-generated <see cref="JsonSerializerContext"/> for

@@ -13,6 +13,7 @@ using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Plugins;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.ViewModels;
 
@@ -78,7 +79,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         // that way because AgentForge.Sdk.Tests runs method-level parallel and needs
         // per-flow isolation). Under serial MSTest, the value set in the sync Setup
         // does not always propagate into the async test method's execution context, so
-        // FootprintService.DeleteAsync's Task.Run — which reads PlatformPaths.ClaudeHome
+        // FootprintService.DeleteAsync's Task.Run — which reads ClaudePaths.ClaudeHome
         // on a pool thread — occasionally captured a context WITHOUT the override and
         // deleted from the real home instead of the sandbox. That surfaced as the flaky
         // DeleteFootprintAsync_* failures that only appeared in the full suite. Setting

@@ -17,7 +17,7 @@ using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Localization;
@@ -44,6 +44,7 @@ using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Search;
 using Bennewitz.Ninja.ClaudeForge.Adapters;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Env;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 // SDK clients live alongside the legacy SettingsWorkspace
 // during the editor migration. Aliases disambiguate types that exist in both
@@ -523,7 +524,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // Both of these were field initializers until the home became environment-bound. They
         // have to run after _env is assigned, and the compiler enforces that rather than
         // letting them quietly resolve the default home.
-        _snapshotService = new(Path.Combine(PlatformPaths.ClaudeHome(env), "cache"));
+        _snapshotService = new(Path.Combine(ClaudePaths.ClaudeHome(env), "cache"));
         _sections = BuildSections(env);
         UpdateBanner = new UpdateBannerViewModel(env);
         _timeProvider = timeProvider ?? TimeProvider.System;
@@ -1010,7 +1011,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// on the current OS). Bound by the Welcome page's "What you're editing
     /// now" panel as the always-active User-scope target.
     /// </summary>
-    public string UserSettingsPath => PlatformPaths.UserSettingsPath(_env);
+    public string UserSettingsPath => ClaudePaths.UserSettingsPath(_env);
 
     /// <summary>
     /// One-line summary of the current editing context, formatted for the
@@ -1283,7 +1284,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(_env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(_env), name);
         if (Directory.Exists(profileDir))
         {
             DialogMessage existsMsg = DialogMessage.Builder()
@@ -1364,7 +1365,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(_env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(_env), name);
         try
         {
             if (Directory.Exists(profileDir))
@@ -1777,8 +1778,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         get
         {
-            HashSet<string> cliNames = new(PlatformPaths.DiscoverProfiles(_env), StringComparer.OrdinalIgnoreCase);
-            HashSet<string> dtNames = new(PlatformPaths.DiscoverDesktopProfiles(), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> cliNames = new(ClaudePaths.DiscoverProfiles(_env), StringComparer.OrdinalIgnoreCase);
+            HashSet<string> dtNames = new(ClaudePaths.DiscoverDesktopProfiles(), StringComparer.OrdinalIgnoreCase);
 
             List<UnifiedProfileEntry> entries = [UnifiedProfileEntry.Global];
 
@@ -4735,8 +4736,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         Log.Information(
             "[Profiles] After load: {Count} unified entries discovered (CLI: {CliCount}, Desktop: {DesktopCount})",
             AvailableProfileEntries.Count,
-            PlatformPaths.DiscoverProfiles(_env).Count,
-            PlatformPaths.DiscoverDesktopProfiles().Count);
+            ClaudePaths.DiscoverProfiles(_env).Count,
+            ClaudePaths.DiscoverDesktopProfiles().Count);
 
         NavigationTree.Add(new NavigationNodeViewModel(NavTitleProfiles, "👤", NavDescProfiles)
         {

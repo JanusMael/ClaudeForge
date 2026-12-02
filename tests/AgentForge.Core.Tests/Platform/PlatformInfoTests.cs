@@ -131,27 +131,4 @@ public sealed class PlatformInfoTests : IDisposable
         PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("windows"));
         Assert.Equal("windows", PlatformPaths.PlatformId);
     }
-
-    [Fact]
-    public void PlatformPaths_DesktopConfigPath_RespectsEmulatedMacOS()
-    {
-        PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("macos"));
-
-        // macOS layout: ~/Library/Application Support/Claude/claude_desktop_config.json.
-        // The host's UserProfile resolution (Windows %USERPROFILE% in CI / Unix $HOME)
-        // is intentionally NOT overridden — we are testing the BRANCH selection, which
-        // is what the debug flag controls.
-        string path = PlatformPaths.DesktopConfigPath;
-        MessageAssert.Contains(Path.Combine("Library", "Application Support", "Claude", "claude_desktop_config.json"),
-            path,
-            $"Expected emulated-macOS path layout, got '{path}'.");
-    }
-
-    [Fact]
-    public void PlatformPaths_DesktopLogsPath_RespectsEmulatedLinux()
-    {
-        // Linux: Claude Desktop has no persistent log dir → DesktopLogsPath returns null.
-        PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("linux"));
-        Assert.Null(PlatformPaths.DesktopLogsPath);
-    }
 }

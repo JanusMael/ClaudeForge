@@ -152,12 +152,11 @@ A test for this contract is in `tests/ClaudeForge.Tests/ViewModels/HasUnsavedCha
 > reintroduce a `ProjectReference` to `ClaudeForge.*` to get a client;
 > `AssemblyLayeringTests` now scans `tests/` and will fail.
 >
-> `TestConfigClient` is **not** a product-neutral client, though Phase 4a moved it
-> closer: schema selection is now a `ProductDescriptor`, so it could name any
-> product's schema. What still ties it to Claude is `ConfigFileDiscoverer`, which
-> only knows Claude's file layouts. It discovers and validates as
-> Claude Code; what it buys is that the assembly dependency is honest and the
-> remaining assumption sits in one labelled file. Tests that assert something about
+> `TestConfigClient` is the neutral test product's client: schema selection is a
+> `ProductDescriptor` (Phase 4a), and since plans/00008 step 11 it discovers that
+> product's own files through `NeutralTestProduct.DiscoverFiles` rather than Claude's
+> `ConfigFileDiscoverer`. Only its ladder is still the default one, until step 13c.
+> Tests that assert something about
 > Claude *specifically* belong in `ClaudeForge.Sdk.Claude.Tests` against the real
 > client — using the fake there would assert against a copy of the thing under test.
 

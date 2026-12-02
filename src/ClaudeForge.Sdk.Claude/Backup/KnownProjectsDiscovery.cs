@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Backup;
 
@@ -38,7 +39,7 @@ internal static class KnownProjectsDiscovery
 {
     /// <summary>
     /// Reads <paramref name="claudeJsonPath"/> (typically
-    /// <see cref="Bennewitz.Ninja.AgentForge.Core.Platform.PlatformPaths.ClaudeJsonPath"/>),
+    /// <see cref="Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform.ClaudePaths.ClaudeJsonPath"/>),
     /// extracts the keys of its top-level <c>projects</c> object, and
     /// partitions them into "exists on disk" vs "skipped".  Returns an
     /// empty result with zero skipped if the file is missing, unreadable,

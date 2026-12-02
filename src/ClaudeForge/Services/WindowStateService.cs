@@ -3,6 +3,7 @@ using System.Text.Json.Serialization;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Serilog;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Services;
 
@@ -43,7 +44,7 @@ public static class WindowStateService
     // editor. Also future-proofs against a sibling tool dropping a file with
     // the same name into the same cache dir.
     private static string StatePath(ClaudeEnvironment env) =>
-        Path.Combine(PlatformPaths.ClaudeHome(env), "cache", "ClaudeForge-gui-state.json");
+        Path.Combine(ClaudePaths.ClaudeHome(env), "cache", "ClaudeForge-gui-state.json");
 
     public static WindowState Load(ClaudeEnvironment env)
     {

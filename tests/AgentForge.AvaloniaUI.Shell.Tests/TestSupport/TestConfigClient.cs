@@ -1,7 +1,6 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
-using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Backup;
@@ -31,15 +30,12 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
 /// removes the reference.
 /// </para>
 /// <para>
-/// <b>What this is NOT.</b> It is not a product-neutral client, though it is closer
-    /// than it was. The <c>bool IsClaudeCode</c> that used to select between exactly two
-    /// Claude schemas is gone — <see cref="Product"/> is a <see cref="ProductDescriptor"/>,
-    /// so this type could name any product's schema. What still ties it to Claude is
-    /// <see cref="ConfigFileDiscoverer"/>, which only knows Claude's file layouts and
-    /// remains a documented deferral. So this client discovers Claude's files and
-    /// validates against the neutral test product's schema; what it buys is that the <i>assembly
-    /// dependency</i> is honest and the remaining Claude assumption sits in one
-    /// labelled file instead of spread across a dozen test fixtures.
+/// <b>How neutral it is.</b> The <c>bool IsClaudeCode</c> that used to select between exactly
+    /// two Claude schemas is gone — <see cref="Product"/> is a <see cref="ProductDescriptor"/>,
+    /// so this type could name any product's schema. Since <c>plans/00008</c> step 11 nothing
+    /// here is Claude's: it discovers the neutral test product's own files through
+    /// <see cref="NeutralTestProduct.DiscoverFiles"/>, and validates against that product's
+    /// schema. Only its ladder is still the default one; see <see cref="Scopes"/>.
 /// </para>
 /// <para>
 /// <b>When to use the real client instead.</b> If a test asserts something about
@@ -70,12 +66,10 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     /// <remarks>
     /// A test double normally proves neutral code makes no assumption by stating something
     /// different from the real product, which is exactly what <c>TestMergePolicy</c> does. A
-    /// ladder cannot play that game: this client discovers its files through
-    /// <see cref="ConfigFileDiscoverer"/>, which knows only Claude's layouts and stamps each
-    /// document with a default-ladder scope. A ladder that disagreed with the scopes its own
-    /// documents carry would be an incoherent double, not a stricter one. The assumption is
-    /// therefore still concentrated in `ConfigFileDiscoverer` — see the class remarks — and
-    /// a genuinely different ladder becomes testable when that file is parameterised.
+    /// ladder cannot play that game yet: the neutral test product's
+    /// discovery stamps its documents with default-ladder scopes, and a ladder that disagreed with
+    /// the scopes its own documents carry would be an incoherent double, not a stricter one. The
+    /// product gets a ladder of its own in <c>plans/00008</c> step 13c.
     /// </remarks>
     protected override ScopeLadder Scopes => ScopeLadder.Default;
 
@@ -106,16 +100,12 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     }
 
     /// <inheritdoc/>
-    protected override IReadOnlyList<DiscoveredFile> DiscoverFiles(string? projectRoot)
-    {
-        // Settings before .mcp.json, matching the real clients: when both declare
-        // mcpServers, save order has to favour the settings file.
-        IReadOnlyList<DiscoveredFile> settings =
-            ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, projectRoot, profileName: null);
-        IReadOnlyList<DiscoveredFile> mcp =
-            ConfigFileDiscoverer.DiscoverMcpFiles(ClaudeEnvironment.Empty, projectRoot, profileName: null);
-        return [.. settings, .. mcp];
-    }
+    /// <remarks>
+    /// The neutral test product's own layout, from <see cref="NeutralTestProduct.DiscoverFiles"/>.
+    /// Until <c>plans/00008</c> step 11 this was Claude's <c>ConfigFileDiscoverer</c>.
+    /// </remarks>
+    protected override IReadOnlyList<DiscoveredFile> DiscoverFiles(string? projectRoot) =>
+        NeutralTestProduct.DiscoverFiles(projectRoot);
 
     /// <inheritdoc/>
     /// <remarks>
@@ -125,7 +115,7 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     /// outcome except the backup round-trip, which needed exactly that home.
     /// </remarks>
     protected override ProductDescriptor Product { get; } =
-        NeutralTestProduct.WithHome(() => PlatformPaths.ClaudeHome(ClaudeEnvironment.Empty));
+        NeutralTestProduct.WithHome(() => NeutralTestProduct.UserHome);
 
     /// <inheritdoc/>
     /// <remarks>

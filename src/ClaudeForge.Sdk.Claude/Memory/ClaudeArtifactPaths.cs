@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Memory;
 
@@ -66,7 +67,7 @@ public sealed class ClaudeArtifactPaths(string userProfile, ClaudeEnvironment en
     /// <para>
     /// ⛔ <b>It reads <see cref="PlatformPaths.UserProfile"/> and NOTHING else process-global —
     /// in particular it does not consult <c>TestUserProfileOverride</c> itself.</b> An earlier
-    /// draft did, to mirror the way <see cref="PlatformPaths.ClaudeHome"/> lets a sandbox outrank
+    /// draft did, to mirror the way <see cref="ClaudePaths.ClaudeHome"/> lets a sandbox outrank
     /// the environment, and <c>InjectedPathSeamTests</c> rejected it. That guard is right: a
     /// process-global read in this type is how an injected instance becomes silently
     /// ineffective, which is the defect the whole seam exists to prevent. The override still
@@ -128,19 +129,19 @@ public sealed class ClaudeArtifactPaths(string userProfile, ClaudeEnvironment en
     /// they can agree is to be one expression.
     /// </para>
     /// </remarks>
-    public string ManagedSettingsPath => PlatformPaths.ManagedSettingsPath;
+    public string ManagedSettingsPath => ClaudePaths.ManagedSettingsPath;
 
     /// <summary>
     /// <c>managed-settings.d/</c> in the per-OS system policy directory — admin-populated policy
     /// fragments. See <see cref="ManagedSettingsPath"/> for why this is not root-relative.
     /// </summary>
-    public string ManagedSettingsDropInDir => PlatformPaths.ManagedSettingsDropInDir;
+    public string ManagedSettingsDropInDir => ClaudePaths.ManagedSettingsDropInDir;
 
     /// <summary>
     /// <c>managed-mcp.json</c> in the per-OS system policy directory — managed MCP server policy.
     /// See <see cref="ManagedSettingsPath"/> for why this is not root-relative.
     /// </summary>
-    public string ManagedMcpPath => PlatformPaths.ManagedMcpPath;
+    public string ManagedMcpPath => ClaudePaths.ManagedMcpPath;
 
     /// <summary>
     /// <c>~/.claude.json</c> — Claude Code's global config, which lives in the profile root rather

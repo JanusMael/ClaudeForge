@@ -7,6 +7,7 @@ using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Internal;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
@@ -98,9 +99,9 @@ public sealed class ReloadHardeningTests : IDisposable
         Directory.CreateDirectory(ccDir);
         File.WriteAllText(Path.Combine(ccDir, "settings.json"), "{}");
 
-        string dtDir = Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!;
+        string dtDir = Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!;
         Directory.CreateDirectory(dtDir);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath, "{}");
+        File.WriteAllText(ClaudePaths.DesktopConfigPath, "{}");
     }
 
     private void Cleanup()

@@ -7,6 +7,8 @@ using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Backup;
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 

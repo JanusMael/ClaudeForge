@@ -1,4 +1,6 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
+using Bennewitz.Ninja.AgentForge.Core.FileIO;
+using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 
 namespace Bennewitz.Ninja.AgentForge.Testing;
@@ -205,17 +207,45 @@ internal static class NeutralTestProduct
                 ],
                 SkippedSubdirs: []));
 
+    /// <summary>The file label <see cref="DiscoverFiles"/> stamps on what it finds.</summary>
+    public const string SettingsFileType = "neutral-settings";
+
     /// <summary>
-    /// The product a test client edits: this product's names and bundled schema, with one home
-    /// section at <paramref name="home"/>, where the client's discoverer finds its settings.
+    /// The live home under the user profile, which a test sandboxes with
+    /// <see cref="PlatformPaths.TestUserProfileOverride"/>.
+    /// </summary>
+    public static string UserHome => HomePath(PlatformPaths.UserProfile);
+
+    /// <summary>
+    /// The settings files a test client edits: <c>settings.json</c> in <see cref="UserHome"/> at
+    /// User scope, and, given a project, in the project's <see cref="HomeDirectoryName"/> at
+    /// Project scope.
     /// </summary>
     /// <remarks>
-    /// ⚠ The test clients still discover through <c>ConfigFileDiscoverer</c>, which knows only
-    /// Claude's layout until <c>plans/00008</c> step 11. So the caller passes the directory that
-    /// discoverer reads, from the same <c>PlatformPaths</c> member, rather than this type copying
-    /// Claude's layout. Nothing else here is Claude's: the archive folder, the section name and the
-    /// schema are this product's own.
+    /// ⓘ <b>The test clients discovered through Claude's <c>ConfigFileDiscoverer</c> until
+    /// <c>plans/00008</c> step 11</b>, which moved it to <c>ClaudeForge.Sdk.Claude</c>. This
+    /// layout is the product's own, so a client built on it no longer finds Claude's files, and no
+    /// longer reads the machine's managed-policy directory either.
     /// </remarks>
+    public static IReadOnlyList<DiscoveredFile> DiscoverFiles(string? projectRoot)
+    {
+        List<DiscoveredFile> files = [Describe(ConfigScope.User, Path.Combine(UserHome, "settings.json"))];
+        if (!string.IsNullOrEmpty(projectRoot))
+        {
+            files.Add(Describe(ConfigScope.Project,
+                Path.Combine(projectRoot, HomeDirectoryName, "settings.json")));
+        }
+
+        return files;
+    }
+
+    private static DiscoveredFile Describe(ConfigScope scope, string path) =>
+        new(scope, SettingsFileType, path, File.Exists(path), IsReadOnly: false);
+
+    /// <summary>
+    /// The product a test client edits: this product's names and bundled schema, with one home
+    /// section at <paramref name="home"/>, where <see cref="DiscoverFiles"/> finds its settings.
+    /// </summary>
     public static ProductDescriptor WithHome(Func<string> home) =>
         new(Id, DisplayName, "bundled://neutral-test", SchemaFileName,
             ArchiveFolder: ArchiveFolder,

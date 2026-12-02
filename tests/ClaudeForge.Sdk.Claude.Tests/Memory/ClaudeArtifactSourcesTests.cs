@@ -2,6 +2,7 @@ using Bennewitz.Ninja.AgentForge.Artifacts;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Memory;
 

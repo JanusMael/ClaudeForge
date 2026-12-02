@@ -8,6 +8,7 @@ using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
@@ -57,8 +58,8 @@ public sealed class ExportArchiveTests : IDisposable
         // Desktop must load too: LoadAllWorkspacesAsync is transactional across both
         // products, so a missing Desktop config rolls the swap back and leaves only one
         // section open — which would quietly defeat the point of these tests.
-        Directory.CreateDirectory(Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath, """{ "preferences": { "theme": "dark" } }""");
+        Directory.CreateDirectory(Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!);
+        File.WriteAllText(ClaudePaths.DesktopConfigPath, """{ "preferences": { "theme": "dark" } }""");
     }
 
     private void Cleanup()
@@ -148,7 +149,7 @@ public sealed class ExportArchiveTests : IDisposable
     // ── helpers ─────────────────────────────────────────────────────────
 
     private static string CcSettingsPath =>
-        Path.Combine(PlatformPaths.ClaudeHome(ClaudeEnvironment.Empty), "settings.json");
+        Path.Combine(ClaudePaths.ClaudeHome(ClaudeEnvironment.Empty), "settings.json");
 
     private async Task<string> ExportAndRead(string entryPath)
     {

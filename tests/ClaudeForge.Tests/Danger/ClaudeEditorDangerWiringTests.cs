@@ -5,6 +5,7 @@ using Bennewitz.Ninja.ClaudeForge.Adapters;
 using Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using LibVm = Bennewitz.Ninja.ScopedEditors.ViewModels;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 // ⓘ xUnit1030 (no ConfigureAwait(false) in a test) is suppressed in this file: under MSTest these
 // continuations always resumed on the pool, and removing the call would move them onto xUnit's

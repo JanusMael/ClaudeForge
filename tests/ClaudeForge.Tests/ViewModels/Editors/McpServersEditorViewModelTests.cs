@@ -2,6 +2,7 @@ using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.McpServers;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 // ⓘ xUnit1031 (no blocking on a task) is suppressed in this file: one synchronous test opens its
 // client with GetAwaiter().GetResult(), as it did under MSTest. Making it async would rewrite the

@@ -3,6 +3,7 @@ using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Serilog;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Services;
 

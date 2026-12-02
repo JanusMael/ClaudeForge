@@ -6,6 +6,7 @@ using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Bennewitz.Ninja.ScopedEditors.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions.Dialogs;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
@@ -46,9 +47,9 @@ public sealed class DeepPathReloadTests : IDisposable
         Directory.CreateDirectory(ccDir);
         File.WriteAllText(Path.Combine(ccDir, "settings.json"), "{}");
 
-        string dtDir = Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!;
+        string dtDir = Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!;
         Directory.CreateDirectory(dtDir);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath, "{}");
+        File.WriteAllText(ClaudePaths.DesktopConfigPath, "{}");
 
         // Two skills so a filter-reveal is observably narrowing something.
         WriteArtifact(Path.Combine(ccDir, "skills", "pdf", "SKILL.md"),

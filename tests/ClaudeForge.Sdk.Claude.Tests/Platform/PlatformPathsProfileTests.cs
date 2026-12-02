@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.Platform;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Platform;
 
 public sealed class PlatformPathsProfileTests : IDisposable
 {
@@ -38,9 +39,9 @@ public sealed class PlatformPathsProfileTests : IDisposable
     public void DiscoverDesktopProfiles_NoDirExists_ReturnsEmpty()
     {
         // DesktopProfilesDirectory does not exist in the fresh sandbox
-        Assert.False(Directory.Exists(PlatformPaths.DesktopProfilesDirectory));
+        Assert.False(Directory.Exists(ClaudePaths.DesktopProfilesDirectory));
 
-        IReadOnlyList<string> profiles = PlatformPaths.DiscoverDesktopProfiles();
+        IReadOnlyList<string> profiles = ClaudePaths.DiscoverDesktopProfiles();
 
         Assert.Empty(profiles);
     }
@@ -48,9 +49,9 @@ public sealed class PlatformPathsProfileTests : IDisposable
     [Fact]
     public void DiscoverDesktopProfiles_EmptyDir_ReturnsEmpty()
     {
-        Directory.CreateDirectory(PlatformPaths.DesktopProfilesDirectory);
+        Directory.CreateDirectory(ClaudePaths.DesktopProfilesDirectory);
 
-        IReadOnlyList<string> profiles = PlatformPaths.DiscoverDesktopProfiles();
+        IReadOnlyList<string> profiles = ClaudePaths.DiscoverDesktopProfiles();
 
         Assert.Empty(profiles);
     }
@@ -58,11 +59,11 @@ public sealed class PlatformPathsProfileTests : IDisposable
     [Fact]
     public void DiscoverDesktopProfiles_SingleProfile_ReturnsProfileName()
     {
-        string profileDir = Path.Combine(PlatformPaths.DesktopProfilesDirectory, "work");
+        string profileDir = Path.Combine(ClaudePaths.DesktopProfilesDirectory, "work");
         Directory.CreateDirectory(profileDir);
         File.WriteAllText(Path.Combine(profileDir, "claude_desktop_config.json"), "{}");
 
-        IReadOnlyList<string> profiles = PlatformPaths.DiscoverDesktopProfiles();
+        IReadOnlyList<string> profiles = ClaudePaths.DiscoverDesktopProfiles();
 
         Assert.Single(profiles);
         Assert.Equal("work", profiles[0]);
@@ -74,10 +75,10 @@ public sealed class PlatformPathsProfileTests : IDisposable
         // Create in reverse alphabetical order to confirm sorting
         foreach (string name in new[] { "zzz", "aaa", "mmm" })
         {
-            Directory.CreateDirectory(Path.Combine(PlatformPaths.DesktopProfilesDirectory, name));
+            Directory.CreateDirectory(Path.Combine(ClaudePaths.DesktopProfilesDirectory, name));
         }
 
-        IReadOnlyList<string> profiles = PlatformPaths.DiscoverDesktopProfiles();
+        IReadOnlyList<string> profiles = ClaudePaths.DiscoverDesktopProfiles();
 
         Assert.Equal(3, profiles.Count);
         Assert.Equal("aaa", profiles[0]);
@@ -89,9 +90,9 @@ public sealed class PlatformPathsProfileTests : IDisposable
     public void DiscoverDesktopProfiles_ProfileDirWithNoConfigFile_StillReturnsName()
     {
         // The method enumerates subdirectory names; it does not require the config file to exist.
-        Directory.CreateDirectory(Path.Combine(PlatformPaths.DesktopProfilesDirectory, "empty"));
+        Directory.CreateDirectory(Path.Combine(ClaudePaths.DesktopProfilesDirectory, "empty"));
 
-        IReadOnlyList<string> profiles = PlatformPaths.DiscoverDesktopProfiles();
+        IReadOnlyList<string> profiles = ClaudePaths.DiscoverDesktopProfiles();
 
         Assert.Single(profiles);
         Assert.Equal("empty", profiles[0]);

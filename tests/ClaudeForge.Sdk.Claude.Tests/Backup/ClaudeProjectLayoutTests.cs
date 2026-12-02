@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Backup;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Backup;
 
@@ -64,12 +65,12 @@ public sealed class ClaudeProjectLayoutTests : IDisposable
 
         MessageAssert.Equal(
             [
-                PlatformPaths.UserSettingsPath(ClaudeEnvironment.Empty),
-                Path.Combine(PlatformPaths.ClaudeHome(ClaudeEnvironment.Empty), "settings.local.json"),
-                PlatformPaths.ProjectSettingsPath(a),
-                PlatformPaths.LocalSettingsPath(a),
-                PlatformPaths.ProjectSettingsPath(b),
-                PlatformPaths.LocalSettingsPath(b),
+                ClaudePaths.UserSettingsPath(ClaudeEnvironment.Empty),
+                Path.Combine(ClaudePaths.ClaudeHome(ClaudeEnvironment.Empty), "settings.local.json"),
+                ClaudePaths.ProjectSettingsPath(a),
+                ClaudePaths.LocalSettingsPath(a),
+                ClaudePaths.ProjectSettingsPath(b),
+                ClaudePaths.LocalSettingsPath(b),
             ],
             files,
             "The same files the backup engine read before plans/00008 step 8, in the same order.");

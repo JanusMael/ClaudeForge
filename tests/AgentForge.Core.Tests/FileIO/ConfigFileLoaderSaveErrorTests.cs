@@ -180,7 +180,7 @@ public sealed class ConfigFileLoaderSaveErrorTests : IDisposable
         const string original = "{\n  // a comment worth keeping\n  \"model\": \"sonnet\"\n}";
         await File.WriteAllTextAsync(path, original, TestContext.Current.CancellationToken);
 
-        DiscoveredFile file = new(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, path,
+        DiscoveredFile file = new(ConfigScope.User, "settings", path,
                                   Exists: true, IsReadOnly: false);
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
 

@@ -1,8 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Profile;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
 
 /// <summary>
 /// Core engine for claudectx-compatible profile operations.
@@ -40,7 +41,7 @@ public static class ProfileEngine
     /// </summary>
     public static IReadOnlyList<ProfileInfo> DiscoverProfiles(ClaudeEnvironment env)
     {
-        string dir = PlatformPaths.ProfilesDirectory(env);
+        string dir = ClaudePaths.ProfilesDirectory(env);
         if (!Directory.Exists(dir))
         {
             return [];
@@ -85,7 +86,7 @@ public static class ProfileEngine
     /// </summary>
     public static string? ReadCurrentProfileName(ClaudeEnvironment env)
     {
-        string path = PlatformPaths.CurrentProfileFilePath(env);
+        string path = ClaudePaths.CurrentProfileFilePath(env);
         if (!File.Exists(path))
         {
             return null;
@@ -109,7 +110,7 @@ public static class ProfileEngine
     /// </summary>
     public static void WriteCurrentProfileName(ClaudeEnvironment env, string? name)
     {
-        string path = PlatformPaths.CurrentProfileFilePath(env);
+        string path = ClaudePaths.CurrentProfileFilePath(env);
         if (name == null)
         {
             if (File.Exists(path))
@@ -120,7 +121,7 @@ public static class ProfileEngine
             return;
         }
 
-        Directory.CreateDirectory(PlatformPaths.ClaudeHome(env));
+        Directory.CreateDirectory(ClaudePaths.ClaudeHome(env));
         WriteAtomicText(path, name);
     }
 
@@ -135,13 +136,13 @@ public static class ProfileEngine
     /// <returns>
     /// <c>true</c> when the profile was created; <c>false</c> when a directory with that
     /// name already exists (caller should validate beforehand via
-    /// <see cref="PlatformPaths.ProfilesDirectory"/>).
+    /// <see cref="ClaudePaths.ProfilesDirectory"/>).
     /// </returns>
     public static async Task<bool> CreateFromLiveAsync(ClaudeEnvironment env, string name, CancellationToken ct)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(env), name);
         if (Directory.Exists(profileDir))
         {
             return false;
@@ -150,7 +151,7 @@ public static class ProfileEngine
         Directory.CreateDirectory(profileDir);
 
         // If live settings exist, seed from them; otherwise write a minimal {}.
-        string liveSettings = PlatformPaths.UserSettingsPath(env);
+        string liveSettings = ClaudePaths.UserSettingsPath(env);
         if (File.Exists(liveSettings))
         {
             await CopyFileAsync(liveSettings, Path.Combine(profileDir, "settings.json"), ct);
@@ -161,9 +162,9 @@ public static class ProfileEngine
         }
 
         // CLAUDE.md is optional — only copy if present.
-        if (File.Exists(PlatformPaths.ClaudeMdPath(env)))
+        if (File.Exists(ClaudePaths.ClaudeMdPath(env)))
         {
-            await CopyFileAsync(PlatformPaths.ClaudeMdPath(env), Path.Combine(profileDir, "CLAUDE.md"), ct);
+            await CopyFileAsync(ClaudePaths.ClaudeMdPath(env), Path.Combine(profileDir, "CLAUDE.md"), ct);
         }
 
         // Extract mcpServers from ~/.claude.json into a standalone mcp.json.
@@ -190,11 +191,14 @@ public static class ProfileEngine
     ///   <item>Write <paramref name="name"/> to <c>~/.claude/.claudectx-current</c>.</item>
     /// </list>
     /// </summary>
+    /// <param name="env">The resolved Claude environment, which locates the config home.</param>
+    /// <param name="name">The profile to apply.</param>
     /// <param name="autoSync">
     /// When <c>true</c> (default), the currently CLI-active profile's directory is updated
     /// from the live files before the switch — preserving any edits made directly to
     /// <c>~/.claude/settings.json</c> outside the GUI.
     /// </param>
+    /// <param name="ct">Cancels the switch.</param>
     public static async Task ApplyProfileToLiveAsync(
         ClaudeEnvironment env,
         string name,
@@ -203,7 +207,7 @@ public static class ProfileEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(env), name);
         string settingsSrc = Path.Combine(profileDir, "settings.json");
         if (!File.Exists(settingsSrc))
         {
@@ -223,18 +227,18 @@ public static class ProfileEngine
         }
 
         // 1. settings.json
-        Directory.CreateDirectory(PlatformPaths.ClaudeHome(env));
-        await CopyFileAsync(settingsSrc, PlatformPaths.UserSettingsPath(env), ct);
+        Directory.CreateDirectory(ClaudePaths.ClaudeHome(env));
+        await CopyFileAsync(settingsSrc, ClaudePaths.UserSettingsPath(env), ct);
 
         // 2. CLAUDE.md
         string profileMd = Path.Combine(profileDir, "CLAUDE.md");
         if (File.Exists(profileMd))
         {
-            await CopyFileAsync(profileMd, PlatformPaths.ClaudeMdPath(env), ct);
+            await CopyFileAsync(profileMd, ClaudePaths.ClaudeMdPath(env), ct);
         }
-        else if (File.Exists(PlatformPaths.ClaudeMdPath(env)))
+        else if (File.Exists(ClaudePaths.ClaudeMdPath(env)))
         {
-            File.Delete(PlatformPaths.ClaudeMdPath(env));
+            File.Delete(ClaudePaths.ClaudeMdPath(env));
         }
 
         // 3. mcpServers → ~/.claude.json
@@ -265,13 +269,13 @@ public static class ProfileEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(env), name);
         Directory.CreateDirectory(profileDir);
 
         // settings.json is always written (even if live is absent — write {}).
-        if (File.Exists(PlatformPaths.UserSettingsPath(env)))
+        if (File.Exists(ClaudePaths.UserSettingsPath(env)))
         {
-            await CopyFileAsync(PlatformPaths.UserSettingsPath(env), Path.Combine(profileDir, "settings.json"), ct);
+            await CopyFileAsync(ClaudePaths.UserSettingsPath(env), Path.Combine(profileDir, "settings.json"), ct);
         }
         else
         {
@@ -280,9 +284,9 @@ public static class ProfileEngine
 
         // CLAUDE.md: copy if present; remove from profile if absent.
         string profileMd = Path.Combine(profileDir, "CLAUDE.md");
-        if (File.Exists(PlatformPaths.ClaudeMdPath(env)))
+        if (File.Exists(ClaudePaths.ClaudeMdPath(env)))
         {
-            await CopyFileAsync(PlatformPaths.ClaudeMdPath(env), profileMd, ct);
+            await CopyFileAsync(ClaudePaths.ClaudeMdPath(env), profileMd, ct);
         }
         else if (File.Exists(profileMd))
         {
@@ -304,7 +308,7 @@ public static class ProfileEngine
     /// </summary>
     private static async Task ExtractMcpToProfileAsync(string profileDir, CancellationToken ct)
     {
-        string claudeJson = PlatformPaths.ClaudeJsonPath;
+        string claudeJson = ClaudePaths.ClaudeJsonPath;
         string profileMcp = Path.Combine(profileDir, "mcp.json");
 
         if (!File.Exists(claudeJson))
@@ -348,7 +352,7 @@ public static class ProfileEngine
     private static async Task MergeMcpIntoClaudeJsonAsync(
         string profileMcp, CancellationToken ct)
     {
-        string claudeJson = PlatformPaths.ClaudeJsonPath;
+        string claudeJson = ClaudePaths.ClaudeJsonPath;
         try
         {
             // Read the profile's mcp.json.
@@ -390,7 +394,7 @@ public static class ProfileEngine
     /// </summary>
     private static async Task RemoveMcpFromClaudeJsonAsync(CancellationToken ct)
     {
-        string claudeJson = PlatformPaths.ClaudeJsonPath;
+        string claudeJson = ClaudePaths.ClaudeJsonPath;
         if (!File.Exists(claudeJson))
         {
             return;
@@ -426,7 +430,7 @@ public static class ProfileEngine
     /// </summary>
     public static IReadOnlyList<DesktopProfileInfo> DiscoverDesktopProfiles()
     {
-        string dir = PlatformPaths.DesktopProfilesDirectory;
+        string dir = ClaudePaths.DesktopProfilesDirectory;
         if (!Directory.Exists(dir))
         {
             return [];
@@ -468,7 +472,7 @@ public static class ProfileEngine
     /// </summary>
     public static string? ReadCurrentDesktopProfileName()
     {
-        string path = PlatformPaths.DesktopCurrentProfileFilePath;
+        string path = ClaudePaths.DesktopCurrentProfileFilePath;
         if (!File.Exists(path))
         {
             return null;
@@ -492,7 +496,7 @@ public static class ProfileEngine
     /// </summary>
     public static void WriteCurrentDesktopProfileName(string? name)
     {
-        string path = PlatformPaths.DesktopCurrentProfileFilePath;
+        string path = ClaudePaths.DesktopCurrentProfileFilePath;
         if (name == null)
         {
             if (File.Exists(path))
@@ -525,7 +529,7 @@ public static class ProfileEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileDir = Path.Combine(PlatformPaths.DesktopProfilesDirectory, name);
+        string profileDir = Path.Combine(ClaudePaths.DesktopProfilesDirectory, name);
         string profileConfig = Path.Combine(profileDir, "claude_desktop_config.json");
         if (Directory.Exists(profileDir))
         {
@@ -534,7 +538,7 @@ public static class ProfileEngine
 
         Directory.CreateDirectory(profileDir);
 
-        string live = PlatformPaths.DesktopConfigPath;
+        string live = ClaudePaths.DesktopConfigPath;
         if (File.Exists(live))
         {
             await CopyFileAsync(live, profileConfig, ct);
@@ -564,7 +568,7 @@ public static class ProfileEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileConfig = Path.Combine(PlatformPaths.DesktopProfilesDirectory, name, "claude_desktop_config.json");
+        string profileConfig = Path.Combine(ClaudePaths.DesktopProfilesDirectory, name, "claude_desktop_config.json");
         if (!File.Exists(profileConfig))
         {
             throw new FileNotFoundException(
@@ -581,13 +585,13 @@ public static class ProfileEngine
             }
         }
 
-        string? destDir = Path.GetDirectoryName(PlatformPaths.DesktopConfigPath);
+        string? destDir = Path.GetDirectoryName(ClaudePaths.DesktopConfigPath);
         if (!string.IsNullOrEmpty(destDir))
         {
             Directory.CreateDirectory(destDir);
         }
 
-        await CopyFileAsync(profileConfig, PlatformPaths.DesktopConfigPath, ct);
+        await CopyFileAsync(profileConfig, ClaudePaths.DesktopConfigPath, ct);
         WriteCurrentDesktopProfileName(name);
     }
 
@@ -599,11 +603,11 @@ public static class ProfileEngine
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
 
-        string profileDir = Path.Combine(PlatformPaths.DesktopProfilesDirectory, name);
+        string profileDir = Path.Combine(ClaudePaths.DesktopProfilesDirectory, name);
         string profileConfig = Path.Combine(profileDir, "claude_desktop_config.json");
         Directory.CreateDirectory(profileDir);
 
-        string live = PlatformPaths.DesktopConfigPath;
+        string live = ClaudePaths.DesktopConfigPath;
         if (File.Exists(live))
         {
             await CopyFileAsync(live, profileConfig, ct);
@@ -646,7 +650,7 @@ public static class ProfileEngine
         ArgumentException.ThrowIfNullOrWhiteSpace(name);
         ArgumentException.ThrowIfNullOrWhiteSpace(destPath);
 
-        string profileDir = Path.Combine(PlatformPaths.ProfilesDirectory(env), name);
+        string profileDir = Path.Combine(ClaudePaths.ProfilesDirectory(env), name);
         string settingsPath = Path.Combine(profileDir, "settings.json");
         string claudeMdPath = Path.Combine(profileDir, "CLAUDE.md");
         string mcpPath = Path.Combine(profileDir, "mcp.json");
@@ -705,6 +709,8 @@ public static class ProfileEngine
     /// <paramref name="sourcePath"/> into a new CLI profile directory
     /// under <c>~/.claude/profiles/</c>.
     /// </summary>
+    /// <param name="env">The resolved Claude environment, which locates the config home.</param>
+    /// <param name="sourcePath">The exported profile file to read.</param>
     /// <param name="overrideName">
     /// When non-null, lands the profile at this name instead of the
     /// embedded <see cref="ExportedProfile.Name"/>.  Mirrors
@@ -719,6 +725,7 @@ public static class ProfileEngine
     /// Thrown when the target profile directory already exists — never
     /// overwrite (mirrors claudectx's "profile %q already exists" guard).
     /// </exception>
+    /// <param name="ct">Cancels the import.</param>
     public static async Task<string> ImportProfileAsync(
         ClaudeEnvironment env,
         string sourcePath,
@@ -830,7 +837,7 @@ public static class ProfileEngine
     /// <summary>
     /// security: validate <paramref name="profileName"/>
     /// is a single path-segment without traversal smuggling, then
-    /// resolve it under <see cref="PlatformPaths.ProfilesDirectory"/>
+    /// resolve it under <see cref="ClaudePaths.ProfilesDirectory"/>
     /// and confirm the result stays inside that root.
     /// <para>
     /// Both checks are needed: the string-shape check rejects obvious
@@ -858,7 +865,7 @@ public static class ProfileEngine
                 "(must not contain path separators, '..', or absolute-path components).");
         }
 
-        string profilesRoot = Path.GetFullPath(PlatformPaths.ProfilesDirectory(env));
+        string profilesRoot = Path.GetFullPath(ClaudePaths.ProfilesDirectory(env));
         string resolved = Path.GetFullPath(Path.Combine(profilesRoot, profileName));
 
         // Belt-and-suspenders: reject if the resolved path doesn't sit

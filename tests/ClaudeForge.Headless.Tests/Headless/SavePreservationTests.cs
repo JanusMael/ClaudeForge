@@ -9,6 +9,7 @@ using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
@@ -85,9 +86,9 @@ public sealed class SavePreservationTests : IDisposable
         // Desktop must load too — LoadAllWorkspacesAsync is transactional across
         // both products, so a missing/invalid Desktop config would roll back the
         // swap and leave ClaudeCodeSdk null.
-        string dtDir = Path.GetDirectoryName(PlatformPaths.DesktopConfigPath)!;
+        string dtDir = Path.GetDirectoryName(ClaudePaths.DesktopConfigPath)!;
         Directory.CreateDirectory(dtDir);
-        File.WriteAllText(PlatformPaths.DesktopConfigPath, "{}");
+        File.WriteAllText(ClaudePaths.DesktopConfigPath, "{}");
     }
 
     private void Cleanup()
@@ -267,7 +268,7 @@ public sealed class SavePreservationTests : IDisposable
                 await vm.SaveForBackupOrRestoreAsync(isRestoreContext: false);
 
                 return (await File.ReadAllTextAsync(CcSettingsPath),
-                        await File.ReadAllTextAsync(PlatformPaths.DesktopConfigPath));
+                        await File.ReadAllTextAsync(ClaudePaths.DesktopConfigPath));
             },
             CancellationToken.None);
 

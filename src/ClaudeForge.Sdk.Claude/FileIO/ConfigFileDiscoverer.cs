@@ -1,8 +1,10 @@
+using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Serilog;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.FileIO;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.FileIO;
 
 /// <summary>
 /// Discovers all Claude config files at all scope levels.
@@ -13,6 +15,7 @@ public static class ConfigFileDiscoverer
     /// Returns all scoped Claude Code settings files (Managed through Local).
     /// Files that don't yet exist are included — they can be created on first save.
     /// </summary>
+    /// <param name="env">The resolved Claude environment, which locates the config home.</param>
     /// <param name="projectRoot">
     ///   Optional project root directory. When provided, Project and Local scope files are included.
     /// </param>
@@ -24,7 +27,7 @@ public static class ConfigFileDiscoverer
     /// </param>
     /// <param name="managedRoot">
     ///   The directory managed (enterprise / MDM) policy is read from. Defaults to
-    ///   <see cref="PlatformPaths.ManagedSettingsRoot"/>, which is the per-OS system directory.
+    ///   <see cref="ClaudePaths.ManagedSettingsRoot"/>, which is the per-OS system directory.
     ///   <para>
     ///   ⛔ <b>A seam for tests, and it has to exist.</b> The real location is
     ///   <c>C:\Program Files\ClaudeCode\</c> or <c>/etc/claude-code/</c>, both of which need
@@ -46,7 +49,7 @@ public static class ConfigFileDiscoverer
     {
         List<DiscoveredFile> files = [];
 
-        string policyRoot = managedRoot ?? PlatformPaths.ManagedSettingsRoot;
+        string policyRoot = managedRoot ?? ClaudePaths.ManagedSettingsRoot;
         string managedSettings = Path.Combine(policyRoot, "managed-settings.json");
         string managedDropIn = Path.Combine(policyRoot, "managed-settings.d");
 
@@ -82,17 +85,17 @@ public static class ConfigFileDiscoverer
         // exclusive — loading both would create two User-scope entries and cause
         // merge ambiguity in SettingsWorkspace.
         string userPath = string.IsNullOrEmpty(profileName)
-            ? PlatformPaths.UserSettingsPath(env)
-            : PlatformPaths.ProfileSettingsPath(env, profileName);
+            ? ClaudePaths.UserSettingsPath(env)
+            : ClaudePaths.ProfileSettingsPath(env, profileName);
         files.Add(Describe(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, userPath, readOnly: false));
 
         // Project + Local scopes (only when a project root is provided)
         if (projectRoot != null)
         {
             files.Add(Describe(ConfigScope.Project, ConfigFileType.ClaudeCodeSettings,
-                PlatformPaths.ProjectSettingsPath(projectRoot), readOnly: false));
+                ClaudePaths.ProjectSettingsPath(projectRoot), readOnly: false));
             files.Add(Describe(ConfigScope.Local, ConfigFileType.ClaudeCodeSettings,
-                PlatformPaths.LocalSettingsPath(projectRoot), readOnly: false));
+                ClaudePaths.LocalSettingsPath(projectRoot), readOnly: false));
         }
 
         return files;
@@ -109,14 +112,16 @@ public static class ConfigFileDiscoverer
     public static DiscoveredFile DiscoverDesktopConfig(string? profileName = null)
     {
         string path = string.IsNullOrEmpty(profileName)
-            ? PlatformPaths.DesktopConfigPath
-            : PlatformPaths.DesktopProfileConfigPath(profileName);
+            ? ClaudePaths.DesktopConfigPath
+            : ClaudePaths.DesktopProfileConfigPath(profileName);
         return Describe(ConfigScope.User, ConfigFileType.ClaudeDesktopConfig, path, readOnly: false);
     }
 
     /// <summary>
     /// Returns MCP config files for user scope (and project scope if projectRoot provided).
     /// </summary>
+    /// <param name="env">The resolved Claude environment, which locates the config home.</param>
+    /// <param name="projectRoot">When provided, the project's <c>.mcp.json</c> is included.</param>
     /// <param name="profileName">
     ///   When provided, loads the profile-specific mcp.json instead of the global one.
     /// </param>
@@ -126,8 +131,8 @@ public static class ConfigFileDiscoverer
         string? profileName = null)
     {
         string userMcpPath = string.IsNullOrEmpty(profileName)
-            ? PlatformPaths.UserMcpPath(env)
-            : PlatformPaths.ProfileMcpPath(env, profileName);
+            ? ClaudePaths.UserMcpPath(env)
+            : ClaudePaths.ProfileMcpPath(env, profileName);
 
         List<DiscoveredFile> files =
         [
@@ -136,7 +141,7 @@ public static class ConfigFileDiscoverer
 
         if (projectRoot != null)
         {
-            files.Add(Describe(ConfigScope.Project, ConfigFileType.McpJson, PlatformPaths.ProjectMcpPath(projectRoot),
+            files.Add(Describe(ConfigScope.Project, ConfigFileType.McpJson, ClaudePaths.ProjectMcpPath(projectRoot),
                 readOnly: false));
         }
 
@@ -149,21 +154,21 @@ public static class ConfigFileDiscoverer
     public static IReadOnlyList<DiscoveredFile> DiscoverProfiles(ClaudeEnvironment env)
     {
         List<DiscoveredFile> files = [];
-        foreach (string profile in PlatformPaths.DiscoverProfiles(env))
+        foreach (string profile in ClaudePaths.DiscoverProfiles(env))
         {
             files.Add(new DiscoveredFile(
                 ConfigScope.User,
                 ConfigFileType.ProfileSettings,
-                PlatformPaths.ProfileSettingsPath(env, profile),
-                File.Exists(PlatformPaths.ProfileSettingsPath(env, profile)),
+                ClaudePaths.ProfileSettingsPath(env, profile),
+                File.Exists(ClaudePaths.ProfileSettingsPath(env, profile)),
                 IsReadOnly: false,
                 ProfileName: profile));
 
             files.Add(new DiscoveredFile(
                 ConfigScope.User,
                 ConfigFileType.ProfileMcp,
-                PlatformPaths.ProfileMcpPath(env, profile),
-                File.Exists(PlatformPaths.ProfileMcpPath(env, profile)),
+                ClaudePaths.ProfileMcpPath(env, profile),
+                File.Exists(ClaudePaths.ProfileMcpPath(env, profile)),
                 IsReadOnly: false,
                 ProfileName: profile));
         }
@@ -171,7 +176,7 @@ public static class ConfigFileDiscoverer
         return files;
     }
 
-    private static DiscoveredFile Describe(ConfigScope scope, ConfigFileType type, string path, bool readOnly)
+    private static DiscoveredFile Describe(ConfigScope scope, string type, string path, bool readOnly)
     {
         bool exists = File.Exists(path);
         bool isReadOnly = readOnly || (exists && new FileInfo(path).IsReadOnly);

@@ -16,6 +16,7 @@ using Bennewitz.Ninja.AppServices.AvaloniaUI;
 using Bennewitz.Ninja.AppServices;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Serilog;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge;
 
@@ -85,7 +86,7 @@ public class App : Application
 
             SchemaRegistry schemaRegistry = SchemaRegistry.CreateWithNetwork(
                 cacheDirectory: Path.Combine(
-                    PlatformPaths.ClaudeHome(claudeEnvironment), "cache", "schemas"));
+                    ClaudePaths.ClaudeHome(claudeEnvironment), "cache", "schemas"));
             AvaloniaDialogService dialogService = new();
             // The DialogAppIcon assignment below uses SmallInstance (64-px
             // render of the simplified small SVG) instead of Instance (256-px

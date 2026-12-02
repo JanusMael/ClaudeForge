@@ -20,8 +20,8 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
 /// <para>
 /// <b>The products are the two neutral test products</b>, rooted at the profile
 /// <see cref="PlatformPaths.TestUserProfileOverride"/> redirects, read each time a path is needed,
-/// as a real product's are. Only the engine is still Claude-shaped: it takes
-/// <see cref="ClaudeEnvironment"/> until <c>plans/00008</c> step 8.
+/// as a real product's are. The engine took Claude's <c>ClaudeEnvironment</c> until
+/// <c>plans/00008</c> step 8; it now takes only the products.
 /// </para>
 /// </remarks>
 internal static class TestBackupPage

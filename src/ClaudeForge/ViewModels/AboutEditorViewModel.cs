@@ -171,8 +171,8 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
     /// correct — no change notification needed.
     /// </remarks>
     public string PrimaryConfigPath => Product == AboutProduct.ClaudeCode
-        ? PlatformPaths.UserSettingsPath(_env)
-        : PlatformPaths.DesktopConfigPath;
+        ? ClaudePaths.UserSettingsPath(_env)
+        : ClaudePaths.DesktopConfigPath;
 
     public AboutEditorViewModel(
         ClaudeEnvironment env,

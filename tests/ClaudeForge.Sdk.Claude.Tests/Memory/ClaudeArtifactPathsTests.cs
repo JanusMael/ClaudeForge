@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Memory;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Memory;
 
@@ -80,16 +81,16 @@ public sealed class ClaudeArtifactPathsTests : IDisposable
         var paths = new ClaudeArtifactPaths(_profile, ClaudeEnvironment.Empty);
 
         MessageAssert.Equal(PlatformPaths.UserProfile, paths.UserProfile, nameof(paths.UserProfile));
-        MessageAssert.Equal(PlatformPaths.ClaudeHome(ClaudeEnvironment.Empty), paths.ClaudeHome, nameof(paths.ClaudeHome));
-        MessageAssert.Equal(PlatformPaths.UserSettingsPath(ClaudeEnvironment.Empty), paths.UserSettingsPath, nameof(paths.UserSettingsPath));
-        MessageAssert.Equal(PlatformPaths.UserMcpPath(ClaudeEnvironment.Empty), paths.UserMcpPath, nameof(paths.UserMcpPath));
+        MessageAssert.Equal(ClaudePaths.ClaudeHome(ClaudeEnvironment.Empty), paths.ClaudeHome, nameof(paths.ClaudeHome));
+        MessageAssert.Equal(ClaudePaths.UserSettingsPath(ClaudeEnvironment.Empty), paths.UserSettingsPath, nameof(paths.UserSettingsPath));
+        MessageAssert.Equal(ClaudePaths.UserMcpPath(ClaudeEnvironment.Empty), paths.UserMcpPath, nameof(paths.UserMcpPath));
         MessageAssert.Equal(
-            PlatformPaths.ManagedSettingsPath, paths.ManagedSettingsPath, nameof(paths.ManagedSettingsPath));
+            ClaudePaths.ManagedSettingsPath, paths.ManagedSettingsPath, nameof(paths.ManagedSettingsPath));
         MessageAssert.Equal(
-            PlatformPaths.ManagedSettingsDropInDir, paths.ManagedSettingsDropInDir,
+            ClaudePaths.ManagedSettingsDropInDir, paths.ManagedSettingsDropInDir,
             nameof(paths.ManagedSettingsDropInDir));
-        MessageAssert.Equal(PlatformPaths.ClaudeJsonPath, paths.ClaudeJsonPath, nameof(paths.ClaudeJsonPath));
-        MessageAssert.Equal(PlatformPaths.CredentialsPath(ClaudeEnvironment.Empty), paths.CredentialsPath, nameof(paths.CredentialsPath));
+        MessageAssert.Equal(ClaudePaths.ClaudeJsonPath, paths.ClaudeJsonPath, nameof(paths.ClaudeJsonPath));
+        MessageAssert.Equal(ClaudePaths.CredentialsPath(ClaudeEnvironment.Empty), paths.CredentialsPath, nameof(paths.CredentialsPath));
     }
 
     [Fact]
@@ -285,12 +286,12 @@ public sealed class ClaudeArtifactPathsTests : IDisposable
         {
             var paths = new ClaudeArtifactPaths(PlatformPaths.UserProfile, env);
 
-            MessageAssert.Equal(PlatformPaths.ClaudeHome(env), paths.ClaudeHome, nameof(paths.ClaudeHome));
+            MessageAssert.Equal(ClaudePaths.ClaudeHome(env), paths.ClaudeHome, nameof(paths.ClaudeHome));
             MessageAssert.Equal(
-                PlatformPaths.UserSettingsPath(env), paths.UserSettingsPath, nameof(paths.UserSettingsPath));
-            MessageAssert.Equal(PlatformPaths.UserMcpPath(env), paths.UserMcpPath, nameof(paths.UserMcpPath));
+                ClaudePaths.UserSettingsPath(env), paths.UserSettingsPath, nameof(paths.UserSettingsPath));
+            MessageAssert.Equal(ClaudePaths.UserMcpPath(env), paths.UserMcpPath, nameof(paths.UserMcpPath));
             MessageAssert.Equal(
-                PlatformPaths.CredentialsPath(env), paths.CredentialsPath, nameof(paths.CredentialsPath));
+                ClaudePaths.CredentialsPath(env), paths.CredentialsPath, nameof(paths.CredentialsPath));
         }
         finally
         {

@@ -66,20 +66,6 @@ public sealed class AppLogsDirectoryTests : IDisposable
     }
 
     [Fact]
-    public void AppLogsDirectory_IsDistinctFromDesktopLogsPath()
-    {
-        // Safety rail: we must never alias Anthropic's Claude Desktop log directory.
-        string app = PlatformPaths.AppLogsDirectory;
-        string? desktop = PlatformPaths.DesktopLogsPath;
-
-        if (desktop is not null)
-        {
-            MessageAssert.NotEqual(desktop, app,
-                $"AppLogsDirectory must not equal DesktopLogsPath. Both were '{app}'.");
-        }
-    }
-
-    [Fact]
     public void AppLogsDirectory_ReturnsExeRelativePath_WhenOverrideIsNull()
     {
         // Clear the override so the property falls back to the real exe location.

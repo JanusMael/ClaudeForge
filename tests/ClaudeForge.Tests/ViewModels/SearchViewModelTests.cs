@@ -6,6 +6,7 @@ using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.ScopedEditors.ViewModels;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 // NavigationNodeViewModel lives in the reusable Avalonia editor library —
 // the GlobalUsings imports the namespace explicitly so this file can use
 // the unqualified name throughout.

@@ -1,8 +1,9 @@
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
-using Bennewitz.Ninja.AgentForge.Core.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Profile;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.Profile;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Profile;
 
 /// <summary>
 /// error and edge-case coverage for the
@@ -74,8 +75,8 @@ public sealed class ProfileEngineAsyncTests : IDisposable
         return Path.Combine(ProfileDir(name), "mcp.json");
     }
 
-    private string DesktopProfilesDir => PlatformPaths.DesktopProfilesDirectory;
-    private string DesktopLiveConfig => PlatformPaths.DesktopConfigPath;
+    private string DesktopProfilesDir => ClaudePaths.DesktopProfilesDirectory;
+    private string DesktopLiveConfig => ClaudePaths.DesktopConfigPath;
 
     private string DesktopProfileDir(string name)
     {
@@ -487,7 +488,7 @@ public sealed class ProfileEngineAsyncTests : IDisposable
     {
         Directory.CreateDirectory(ClaudeHome);
         await File.WriteAllTextAsync(LiveSettings, "{}", TestContext.Current.CancellationToken);
-        await File.WriteAllTextAsync(PlatformPaths.ClaudeMdPath(ClaudeEnvironment.Empty), "# Project memory\nSome notes.", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.ClaudeMdPath(ClaudeEnvironment.Empty), "# Project memory\nSome notes.", TestContext.Current.CancellationToken);
 
         await ProfileEngine.CreateFromLiveAsync(ClaudeEnvironment.Empty, "withmd", TestContext.Current.CancellationToken);
 
@@ -594,7 +595,7 @@ public sealed class ProfileEngineAsyncTests : IDisposable
         CreateProfileWithSettings("p");
         Directory.CreateDirectory(ClaudeHome);
         await File.WriteAllTextAsync(LiveSettings, "{}", TestContext.Current.CancellationToken);
-        await File.WriteAllTextAsync(PlatformPaths.ClaudeMdPath(ClaudeEnvironment.Empty), "# updated", TestContext.Current.CancellationToken);
+        await File.WriteAllTextAsync(ClaudePaths.ClaudeMdPath(ClaudeEnvironment.Empty), "# updated", TestContext.Current.CancellationToken);
 
         await ProfileEngine.SyncFromLiveAsync(ClaudeEnvironment.Empty, "p", TestContext.Current.CancellationToken);
 

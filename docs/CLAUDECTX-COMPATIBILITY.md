@@ -275,7 +275,7 @@ audit trail.
 
 | Surface | ClaudeForge file | claudectx file |
 |---|---|---|
-| Profile discovery | `src/ClaudeForge.Core/Profile/ProfileEngine.cs::DiscoverProfiles` | `internal/store/store.go::List` |
+| Profile discovery | `src/ClaudeForge.Sdk.Claude/Profile/ProfileEngine.cs::DiscoverProfiles` | `internal/store/store.go::List` |
 | Active-profile pointer read | `ProfileEngine.cs::ReadCurrentProfileName` | `internal/store/state.go::GetCurrent` |
 | Active-profile pointer write | `ProfileEngine.cs::WriteCurrentProfileName` | `internal/store/state.go::SetCurrent` |
 | Apply (live-write) | `ProfileEngine.cs::ApplyProfileToLiveAsync` | `cmd/switch.go::SwitchProfile` |
