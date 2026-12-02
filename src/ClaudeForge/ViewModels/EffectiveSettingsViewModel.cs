@@ -253,18 +253,18 @@ public partial class EffectiveSettingsViewModel : ObservableObject, IDisposable,
             // uri: null -- the configuration is the payload; there is no link to share with it.
             ShareOutcome outcome = await _shareService.ShareTextAsync(
                 "Claude Config", EffectiveJson, uri: null, cancellationToken);
-            Log.Information("[EffectiveSettings] Share config outcome: {Outcome}", outcome);
+            Log.Information("[EffectiveSettings.Share] target=Config outcome={Outcome}", outcome.ToString());
             ReportShareOutcome(outcome);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The command's own token: a cancel is the user's decision, not a fault.
-            Log.Information("[EffectiveSettings] Share config cancelled");
+            Log.Information("[EffectiveSettings.Share] target=Config outcome=Cancelled");
             ReportShareOutcome(ShareOutcome.Cancelled);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[EffectiveSettings] Share failed: {Message}", ex.Message);
+            Log.Error(ex, "[EffectiveSettings.Fail] action=ShareConfig message=\"{Message}\"", ex.Message);
             OnTerminalStatus?.Invoke(Strings.StatusShareConfigFailed, /* isFailure: */ true);
         }
     }

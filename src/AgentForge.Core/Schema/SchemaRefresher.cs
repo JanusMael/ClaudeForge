@@ -126,7 +126,7 @@ public static class SchemaRefresher
                                            or UnstrippableSchemaRefException
                                            or JsonException)
             {
-                Log.Warning(ex, "[SchemaRefresh] {Product} could not be reloaded", product.Id);
+                Log.Warning(ex, "[SchemaRefresh.Fail] product={Product} step=Reload", product.Id);
                 results.Add(new SchemaRefreshResult(product, SchemaRefreshStatus.Failed, null, ex.Message));
                 continue;
             }
@@ -157,8 +157,8 @@ public static class SchemaRefresher
             };
 
             Log.Information(
-                "[SchemaRefresh] {Product}: {Status} (was {Before}, now {After})",
-                product.Id, status, before ?? "—", after?.ShortSha ?? "—");
+                "[SchemaRefresh.Refresh] product={Product} status={Status} before={Before} after={After}",
+                product.Id, status.ToString(), before ?? "—", after?.ShortSha ?? "—");
 
             results.Add(new SchemaRefreshResult(product, status, after, null));
         }

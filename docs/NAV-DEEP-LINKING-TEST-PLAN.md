@@ -92,7 +92,7 @@ Useful log tags while testing: `[AgentsSkills.Realized]`, `[DeepLink]`,
 | C3 | Open an item → **Edit** → type into Description and Body but **do not save** → press **F5**. | The editor re-opens **with your typed text still there**. Verify the file on disk is unchanged (`Open in editor`) — nothing was silently saved. *Before this change your typing was silently discarded.* |
 | C4 | Repeat C3 but toggle **Edit raw YAML** on and type in the raw box before F5. | Raw mode comes back **on**, with your raw text intact (not re-seeded from disk). |
 | C5 | After any reload-restore, look at the bottom-left of the window. | **No** deep-link "Back" button appears — a restore isn't a navigation you can go back from. |
-| C6 | Open an item, then delete that skill's folder from outside the app, then F5. | App reloads cleanly, lands on the Skills tab, nothing open, no error dialog. Log shows `[DeepLink] artifact not found`. |
+| C6 | Open an item, then delete that skill's folder from outside the app, then F5. | App reloads cleanly, lands on the Skills tab, nothing open, no error dialog. Log shows `[DeepLink.Navigate] outcome=ArtifactNotFound`. |
 | C7 | Open an item on **Sub-agents**, F5. Then an item on **Slash Commands**, F5. | Correct tab and item each time — the segment follows the artifact, not the last tab you looked at. |
 
 ## D. Relaunch keeps your place — but not your edit mode
@@ -116,8 +116,8 @@ Run from a terminal against the built binary (or `dotnet run … -- --deep-link 
 | E4 | `--deep-link agents-skills/skills/<a real skill name>` | Opens with that skill **open**, list filtered to it, orange outline on the filter box. |
 | E5 | `--deep-link claude-code/permissions` | Opens Claude Code → **Permissions**. Confirms `permissions` resolves as a child *page*, not as a tab of the Claude Code header. |
 | E6 | `--deep-link claude-code/mcp-servers` | Opens MCP Servers. (Ids are the sidebar name lower-cased, punctuation → `-`.) |
-| E7 | `--deep-link no-such-page` | **App launches normally** on your usual page. Log: `[DeepLink] path=… resolved=false`. Must not hang, crash, or show an error dialog. |
-| E8 | `--deep-link agents-skills/skills/no-such-skill` | Lands on the Skills tab with nothing open. Log: `artifact not found`. |
+| E7 | `--deep-link no-such-page` | **App launches normally** on your usual page. Log: `[DeepLink.Navigate] path=… resolved=false`. Must not hang, crash, or show an error dialog. |
+| E8 | `--deep-link agents-skills/skills/no-such-skill` | Lands on the Skills tab with nothing open. Log: `outcome=ArtifactNotFound`. |
 | E9 | `--deep-link "AGENTS-SKILLS/SKILLS"` | Case-insensitive — same as E3. |
 | E10 | `--deep-link /leading-slash` and `--deep-link a/b/c/d/e` | Rejected at parse. App launches normally; log shows the rejection reason from `[DebugFlags]`. |
 | E11 | `--deep-link` with **no value at all** | App launches normally; log says the flag requires a value. |

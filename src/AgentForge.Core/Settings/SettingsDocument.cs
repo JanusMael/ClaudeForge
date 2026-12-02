@@ -32,8 +32,8 @@ public sealed class SettingsDocument
         else
         {
             Log.Warning(
-                "[SettingsDocument] DeepClone() of {FilePath} root returned {Kind}; using empty baseline",
-                filePath, root.GetValueKind());
+                "[SettingsDocument.Load] path=\"{FilePath}\" step=DeepClone rootKind={Kind} action=EmptyBaseline",
+                filePath, root.GetValueKind().ToString());
             BaselineRoot = new JsonObject();
         }
     }

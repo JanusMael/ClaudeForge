@@ -217,7 +217,7 @@ public static partial class ProductVersionProbe
                 }
                 catch (Exception ex)
                 {
-                    Log.Warning(ex, "[VersionProbe] Failed to kill timed-out process {Exe}", exe);
+                    Log.Warning(ex, "[VersionProbe.Probe] exe=\"{Exe}\" step=KillTimedOutProcess outcome=Failed", exe);
                 }
             }
 

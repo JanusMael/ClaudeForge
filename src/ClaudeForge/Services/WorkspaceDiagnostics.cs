@@ -90,7 +90,7 @@ internal static class WorkspaceDiagnostics
     /// </remarks>
     internal static void LogDiffs(string workspaceName, ConfigScope scope, IReadOnlyList<PropertyDiff> diffs)
     {
-        Log.Information("[Save] {Workspace} — {Scope}: {Count} pending change(s)",
+        Log.Information("[Save.Diff] workspace=\"{Workspace}\" scope={Scope} pendingChanges={Count}",
             workspaceName, scope, diffs.Count);
 
         foreach (PropertyDiff d in diffs)
@@ -106,7 +106,7 @@ internal static class WorkspaceDiagnostics
                     : $"{d.OldValue ?? "(null)"} → {d.NewValue ?? "(null)"}",
                 var _ => string.Empty,
             };
-            Log.Information("[Save]   {Kind} {Key}: {Detail}", d.Kind, d.Key, detail);
+            Log.Information("[Save.Diff] kind={Kind} key=\"{Key}\" detail=\"{Detail}\"", d.Kind.ToString(), d.Key, detail);
         }
     }
 }

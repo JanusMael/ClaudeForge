@@ -699,7 +699,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
                 // section headers, so the previous "incl. headers" wording was
                 // misleading when cross-reading this against [AgentsSkills.Realized].
                 Log.Information(
-                    "[AgentsSkills.Refresh] rows={Rows} (agents+skills+commands, headers excluded)", rows.Count);
+                    "[AgentsSkills.Refresh] rows={Rows} detail=\"agents+skills+commands, headers excluded\"", rows.Count);
 
                 // Kick the lazy description fill — rows are already on screen.
                 // Captured (not discarded) so tests can await completion
@@ -712,7 +712,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
                 // fire-and-forget from the ctor / Refresh button, so an
                 // unexpected throw here would otherwise go unobserved.  Log
                 // it and leave the lists empty rather than crashing the page.
-                Log.Error(ex, "[AgentsSkills.Refresh] snapshot/build failed — clearing lists");
+                Log.Error(ex, "[AgentsSkills.Refresh] outcome=SnapshotBuildFailed action=ClearLists");
                 AgentItems.Clear();
                 SkillItems.Clear();
                 CommandItems.Clear();
@@ -881,7 +881,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         {
             // Background, best-effort subtitle fill — never crash the app over
             // a description read.  Log so a systemic failure is still visible.
-            Log.Warning(ex, "[AgentsSkills] background description fill failed");
+            Log.Warning(ex, "[AgentsSkills.Fail] operation=BackgroundDescriptionFill");
         }
     }
 
@@ -944,7 +944,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "[AgentsSkills] front-matter parse/populate failed for {Path} — showing raw text",
+            Log.Warning(ex, "[AgentsSkills.Parse] path=\"{Path}\" outcome=FrontMatterFailed action=ShowRawText",
                 row.AbsolutePath);
             ResetCard();
             _currentFrontMatter = null;
@@ -953,8 +953,8 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
 
         SelectedArtifact = row;
 
-        Log.Information("[AgentsSkills.Command] action=View kind={Kind} scope={Scope} name={Name}",
-            row.Entry.Category, row.Entry.Scope, row.DisplayName);
+        Log.Information("[AgentsSkills.Command] action=View kind={Kind} scope={Scope} name=\"{Name}\"",
+            row.Entry.Category.ToString(), row.Entry.Scope.ToString(), row.DisplayName);
     }
 
     /// <summary>Close the detail pane and return to the segmented lists.</summary>
@@ -1051,8 +1051,8 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
             return;
         }
 
-        Log.Information("[AgentsSkills.Command] action=Delete kind={Kind} scope={Scope} name={Name}",
-            row.Entry.Category, row.Entry.Scope, row.DisplayName);
+        Log.Information("[AgentsSkills.Command] action=Delete kind={Kind} scope={Scope} name=\"{Name}\"",
+            row.Entry.Category.ToString(), row.Entry.Scope.ToString(), row.DisplayName);
 
         (string targetPath, int fileCount, long bytes) = await Task
             .Run(() => MemoryArtifactDeleter.StatTarget(row.AbsolutePath, row.IsSkill, row.Entry.SizeBytes))
@@ -1142,7 +1142,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         IsRawMode = false; // always start in the typed editor
         IsEditing = true;
 
-        Log.Information("[AgentsSkills.Command] action=BeginEdit name={Name}",
+        Log.Information("[AgentsSkills.Command] action=BeginEdit name=\"{Name}\"",
             SelectedArtifact?.DisplayName);
     }
 
@@ -1194,7 +1194,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
             if (parsed is null)
             {
                 RawValidationMessage = Strings.StatusRawFrontMatterInvalid;
-                Log.Information("[AgentsSkills.Command] action=Save REJECTED — invalid raw front-matter");
+                Log.Information("[AgentsSkills.Command] action=Save outcome=Rejected reason=InvalidRawFrontMatter");
                 return;
             }
 
@@ -1220,7 +1220,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         {
             LastActionMessage = string.Format(
                 CultureInfo.CurrentCulture, Strings.StatusArtifactSaveFailedFmt, ex.Message);
-            Log.Warning(ex, "[AgentsSkills.Command] action=Save FAILED path={Path}", row.AbsolutePath);
+            Log.Warning(ex, "[AgentsSkills.Command] action=Save outcome=Failed path=\"{Path}\"", row.AbsolutePath);
             return;
         }
 
@@ -1245,8 +1245,8 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         RawValidationMessage = null;
         LastActionMessage = FirstSaveHint();
 
-        Log.Information("[AgentsSkills.UserEdit] action=Save kind={Kind} scope={Scope} name={Name}",
-            row.Entry.Category, row.Entry.Scope, row.DisplayName);
+        Log.Information("[AgentsSkills.UserEdit] action=Save kind={Kind} scope={Scope} name=\"{Name}\"",
+            row.Entry.Category.ToString(), row.Entry.Scope.ToString(), row.DisplayName);
     }
 
     /// <summary>
@@ -1568,7 +1568,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
             {
                 // RefreshAsync guards itself and leaves the lists empty on
                 // failure; nothing to restore, but never surface it as a crash.
-                Log.Warning(ex, "[DeepLink] refresh faulted before restore; nothing to select");
+                Log.Warning(ex, "[DeepLink.Navigate] outcome=RefreshFaulted detail=\"refresh faulted before restore; nothing to select\"");
                 return false;
             }
         }
@@ -1582,7 +1582,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         if (target is null)
         {
             Log.Information(
-                "[DeepLink] artifact not found segment={Segment} item={Item}", segments[0], segments[1]);
+                "[DeepLink.Navigate] outcome=ArtifactNotFound segment={Segment} item=\"{Item}\"", segments[0], segments[1]);
             return false;
         }
 
@@ -1659,8 +1659,8 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
         if (byName.Count > 1)
         {
             Log.Information(
-                "[DeepLink] item key '{Item}' is ambiguous ({Count} matches); taking the first. "
-                + "Qualify it as name@source to disambiguate.",
+                "[DeepLink.Navigate] item=\"{Item}\" outcome=Ambiguous matches={Count} action=TakeFirst"
+                + " hint=\"qualify it as name@source to disambiguate\"",
                 itemKey, byName.Count);
         }
 
@@ -1697,7 +1697,7 @@ public sealed partial class AgentsSkillsEditorViewModel : ObservableObject, IDis
             EditRawFrontMatter = snapshot.EditRawFrontMatter;
         }
 
-        Log.Information("[DeepLink] restored in-progress edit raw={Raw}", snapshot.IsRawMode);
+        Log.Information("[DeepLink.Navigate] outcome=RestoredInProgressEdit raw={Raw}", snapshot.IsRawMode);
     }
 
     // ── Card population ──────────────────────────────────────────────────

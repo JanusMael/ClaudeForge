@@ -182,7 +182,7 @@ public sealed class GithubReleaseChecker
             if (!response.IsSuccessStatusCode)
             {
                 Log.Information(
-                    "[UpdateCheck] GitHub returned {Status} for {Url} — treating as no-update.",
+                    "[UpdateCheck.Fetch] status={Status} url={Url} outcome=NoUpdate",
                     (int)response.StatusCode, _releasesUrl);
                 return UpdateCheckResult.NoUpdate();
             }
@@ -195,8 +195,8 @@ public sealed class GithubReleaseChecker
             if (doc.RootElement.ValueKind != JsonValueKind.Array)
             {
                 Log.Information(
-                    "[UpdateCheck] Expected a release array; got {Kind}. Treating as no-update.",
-                    doc.RootElement.ValueKind);
+                    "[UpdateCheck.Parse] rootKind={Kind} expected=Array outcome=NoUpdate",
+                    doc.RootElement.ValueKind.ToString());
                 return UpdateCheckResult.NoUpdate();
             }
 
@@ -239,8 +239,8 @@ public sealed class GithubReleaseChecker
             if (best is null || bestTag is null)
             {
                 Log.Information(
-                    "[UpdateCheck] No release matched tag prefix '{Prefix}' among {Count} "
-                    + "release(s); treating as no-update.",
+                    "[UpdateCheck.Fetch] tagPrefix=\"{Prefix}\" releases={Count} matched=0 "
+                    + "outcome=NoUpdate",
                     _tags.PublishPrefix, doc.RootElement.GetArrayLength());
                 return UpdateCheckResult.NoUpdate();
             }
@@ -248,8 +248,8 @@ public sealed class GithubReleaseChecker
             if (best > currentVersion)
             {
                 Log.Information(
-                    "[UpdateCheck] Newer release found: {Tag} (current={Current}, latest={Latest}, "
-                    + "matched {Mine} of {Total} releases).",
+                    "[UpdateCheck.Fetch] outcome=NewerRelease tag={Tag} current={Current} latest={Latest} "
+                    + "matched={Mine} releases={Total}",
                     bestTag, currentVersion, best, mine, doc.RootElement.GetArrayLength());
                 return UpdateCheckResult.UpdateAvailable(bestTag, best, bestUrl);
             }
@@ -263,7 +263,7 @@ public sealed class GithubReleaseChecker
         {
             Log.Information(
                 ex,
-                "[UpdateCheck] failed for {Url}: {Message} — treating as no-update.",
+                "[UpdateCheck.Fail] url={Url} message=\"{Message}\" outcome=NoUpdate",
                 _releasesUrl, ex.Message);
             return UpdateCheckResult.NoUpdate();
         }

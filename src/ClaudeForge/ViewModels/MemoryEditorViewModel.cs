@@ -418,8 +418,8 @@ public sealed partial class MemoryEditorViewModel : ObservableObject, INavigable
         }
 
         Log.Information(
-            "[Memory.Command] action=DeleteUserMemoryFile category={Category} path={Path}",
-            file.Category, file.AbsolutePath);
+            "[Memory.Command] action=DeleteUserMemoryFile category={Category} path=\"{Path}\"",
+            file.Category.ToString(), file.AbsolutePath);
 
         (string targetPath, int fileCount, long bytes) = await Task
             .Run(() => MemoryArtifactDeleter.StatTarget(file.AbsolutePath, file.IsSkill, file.SizeBytes))

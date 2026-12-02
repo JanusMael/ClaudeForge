@@ -70,7 +70,7 @@ public static class ConfigFileDiscoverer
             }
             catch (Exception ex) when (ex is UnauthorizedAccessException or IOException)
             {
-                Log.Warning(ex, "[Discoverer] Cannot read managed drop-in directory {Dir}",
+                Log.Warning(ex, "[Discoverer.Discover] dir=\"{Dir}\" kind=ManagedDropIn outcome=Unreadable",
                     managedDropIn);
             }
 

@@ -661,7 +661,7 @@ step 3. The items below are kept in order; those marked ✅ are done.
         12.2.0, which needs Avalonia 12.1.6 or newer) is rebased onto it and merged when green.
      3. #182 (AutoVersioning, CodeQuality, AssemblyQuality) waits for its own PR after step 11:
         CodeQuality 2026.4.1126's new `BNCQ1012` (one log-template form) fails 339 sites in about
-        41 files, and step 11 moves many of them.
+        41 files, and step 11 moves many of them. (Done; see the entry after step 11.)
      4. #188 (schema refresh) gets main merged in under a human push so CI runs, and is
         admin-merged if green, before the bot recreates its branch next Monday.
      All done the same day except #182: #183, #184, #185, #187 and #188 merged; #186 closed itself
@@ -713,7 +713,31 @@ step 3. The items below are kept in order; those marked ✅ are done.
    `2026.4.1130` (CS0104 on `ClaudeEnvironment`, CS1503 on `ConfigFileType`). ✅ **Released as
    `packages-v2026.4.1202`** (run `46920579238`; five of five on the feed; package mode
    3,465 / 0) and pinned.
-   ▶ **Next:** #182 as its own PR (CodeQuality's `BNCQ1012`), then step 12.
+   ✅ **Pin merged as #193** (`c7e3eeaf`, 2026-12-02).
+   ✅ **#182's three bumps adopted in their own PR (2026-12-02, branch
+   `build/quality-packages-2026.4.1126`):** CodeQuality 2026.4.1126, AutoVersioning 2026.4.1124,
+   AssemblyQuality 2026.4.1126. `BNCQ1012` failed **220** sites in 35 files after step 11, not
+   the 339 measured before it: 187 templates out of the `[Area.Kind] key=value` form, 33 enums
+   given to a hole. All were rewritten, none suppressed. Each line keeps its Area word, hole names
+   and arguments, the free text moves into keys (`outcome=`, `action=`, quoted `detail=`), and
+   the enum holes pass `ToString()`.
+   - **The startup line is now `[Program.Start] app=ClaudeForge version=…`**, so `PublishApps.ps1`'s
+     `StartupLogToken` and `PublishAppTableTests`' startup regex moved with it.
+     `docs/MANUAL-RETEST-PLAN.md` and `docs/NAV-DEEP-LINKING-TEST-PLAN.md` quote the new lines.
+     ⓘ `docs/NAV-DEEP-LINKING-PLAN.md` and `docs/UIA-AUTOMATION-GAPS.md` G8 still quote the old
+     ones, as the dated records they are.
+   - **Measured:**
+     - Debug build: 0 warnings.
+     - Canary: a `[Program]` one-part tag turned the build red.
+     - Suite: 3,465 total, 0 failed, 12 skipped.
+     - Trimmed win-x64 publish: 0 IL diagnostics.
+     - `Smoke-PublishedBinary.ps1`: OK, with the new token found in the log.
+     - `package-canary.ps1`: 3,465 total, 0 failed.
+   - **Not yet adopted:** CodeQuality's next release adds `BNCQ3004`–`3006`. XamlQuality's session
+     expects `BNCQ3005` once in `MainWindowViewModel.cs`, and `BNCQ3006` on the three
+     `*ToBrushConverter`s.
+   ▶ **Next:** merge #182's replacement once green (Dependabot's own #182 is then closed as
+   superseded), then step 12.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

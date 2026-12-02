@@ -747,7 +747,7 @@ public class EssentialsViewModel : ObservableObject, IDisposable, INavigablePage
                 // subsequent refresh picks up a valid read.
                 Log.Information(
                     ex,
-                    "[Essentials] ReadWindowStateBool delegate threw; card stays in null state.");
+                    "[Essentials.Fail] step=ReadWindowStateBool outcome=Threw result=CardStaysNull");
             }
             finally
             {
@@ -778,7 +778,7 @@ public class EssentialsViewModel : ObservableObject, IDisposable, INavigablePage
             {
                 Log.Information(
                     ex,
-                    "[Essentials] WriteWindowStateBool delegate threw; user toggle dropped.");
+                    "[Essentials.Fail] step=WriteWindowStateBool outcome=Threw result=ToggleDropped");
             }
             return Task.CompletedTask;
         };
@@ -839,7 +839,7 @@ public class EssentialsViewModel : ObservableObject, IDisposable, INavigablePage
         {
             if (_client is null)
             {
-                Log.Information("[Essentials.Write] varName={VarName} skipped (client=null)", varName);
+                Log.Information("[Essentials.Write] varName={VarName} skipped=true reason=NoClient", varName);
                 return;
             }
 
@@ -852,7 +852,7 @@ public class EssentialsViewModel : ObservableObject, IDisposable, INavigablePage
             // entry — dirtying the workspace with no visible Save-preview diff.
             if (string.Equals(str, _client.Env.Get(varName), StringComparison.Ordinal))
             {
-                Log.Information("[Essentials.Write] varName={VarName} skipped (effective value unchanged)", varName);
+                Log.Information("[Essentials.Write] varName={VarName} skipped=true reason=EffectiveValueUnchanged", varName);
             }
             else
             {

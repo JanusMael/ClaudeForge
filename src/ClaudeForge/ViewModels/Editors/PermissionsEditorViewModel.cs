@@ -967,7 +967,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
         // LoadFromLayered, which would otherwise be noise).
         if (!_isLoading)
         {
-            Log.Information("[Permissions.DefaultMode] set to {Mode}", value ?? "(unset)");
+            Log.Information("[Permissions.DefaultMode] action=Set mode={Mode}", value ?? "(unset)");
         }
     }
 
@@ -980,7 +980,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
         }
 
         MarkModified();
-        Log.Information("[Permissions.DisableBypass] set to {Value}", value?.ToString() ?? "(unset)");
+        Log.Information("[Permissions.DisableBypass] action=Set value={Value}", value?.ToString() ?? "(unset)");
     }
 
     /// <summary>
@@ -999,7 +999,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
 
         if (AdditionalDirectories.Contains(path))
         {
-            Log.Information("[Permissions.AdditionalDir] add path=\"{Path}\" skipped=duplicate", path);
+            Log.Information("[Permissions.AdditionalDir] action=Add path=\"{Path}\" skipped=duplicate", path);
             return;
         }
 
@@ -1010,7 +1010,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
             MarkModified();
         }
 
-        Log.Information("[Permissions.AdditionalDir] added path=\"{Path}\"", path);
+        Log.Information("[Permissions.AdditionalDir] action=Add path=\"{Path}\"", path);
     }
 
     /// <summary>
@@ -1028,7 +1028,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
         if (AdditionalDirectories.Remove(path) && !_isLoading)
         {
             MarkModified();
-            Log.Information("[Permissions.AdditionalDir] removed path=\"{Path}\"", path);
+            Log.Information("[Permissions.AdditionalDir] action=Remove path=\"{Path}\"", path);
         }
     }
 
@@ -1258,7 +1258,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
         if (targetList.Any(e => e.Rule == rule))
         {
             Log.Information(
-                "[Permissions.Add] bucket={Bucket} rule=\"{Rule}\" via=preset skipped=duplicate", target, rule);
+                "[Permissions.Add] bucket={Bucket} rule=\"{Rule}\" via=preset skipped=duplicate", target.ToString(), rule);
             return; // already in this bucket
         }
 
@@ -1283,8 +1283,8 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
                 ConflictResolutionMessage = string.Format(
                     Strings.TextPermConflictSkipped, rule, BucketName(other), BucketName(target));
                 Log.Information(
-                    "[Permissions.Conflict] skipped rule=\"{Rule}\" existingIn={Higher} attempted={Target}",
-                    rule, other, target);
+                    "[Permissions.Conflict] action=Skip rule=\"{Rule}\" existingIn={Higher} attempted={Target}",
+                    rule, other.ToString(), target.ToString());
                 return;
             }
 
@@ -1293,20 +1293,20 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
             ConflictResolutionMessage = string.Format(
                 Strings.TextPermConflictPruned, rule, BucketName(other), BucketName(target));
             Log.Information(
-                "[Permissions.Conflict] pruned rule=\"{Rule}\" from={From} keptIn={Kept}", rule, other, target);
+                "[Permissions.Conflict] action=Prune rule=\"{Rule}\" from={From} keptIn={Kept}", rule, other.ToString(), target.ToString());
         }
 
         targetList.Add(new PermissionRuleViewModel(rule));
 
         if (string.Equals(raw, rule, StringComparison.Ordinal))
         {
-            Log.Information("[Permissions.Add] bucket={Bucket} rule=\"{Rule}\" via=preset", target, rule);
+            Log.Information("[Permissions.Add] bucket={Bucket} rule=\"{Rule}\" via=preset", target.ToString(), rule);
         }
         else
         {
             Log.Information(
                 "[Permissions.Add] bucket={Bucket} rule=\"{Rule}\" via=preset normalizedFrom=\"{Raw}\"",
-                target, rule, raw);
+                target.ToString(), rule, raw);
         }
     }
 

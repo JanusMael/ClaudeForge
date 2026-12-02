@@ -124,7 +124,7 @@ public sealed class AppUpdateCoordinator
         }
 
         Log.Information(
-            "[UpdateCheck] Manual check triggered for {Product} (current={Current}).",
+            "[UpdateCheck.Command] action=ManualCheck product=\"{Product}\" current={Current}",
             _options.ProductName, _currentVersion);
 
         return await RunLiveCheckAsync(ct).ConfigureAwait(false);
@@ -169,7 +169,7 @@ public sealed class AppUpdateCoordinator
         if (!_options.IsAutoCheckEnabled())
         {
             Log.Information(
-                "[UpdateCheck] Automatic check skipped for {Product} — the user disabled it.",
+                "[UpdateCheck.Skip] check=Automatic product=\"{Product}\" reason=DisabledByUser",
                 _options.ProductName);
             return UpdateCheckResult.NoUpdate();
         }
@@ -218,7 +218,7 @@ public sealed class AppUpdateCoordinator
         string tag = $"{_options.Tags.PublishPrefix}v{next}";
 
         Log.Information(
-            "[UpdateCheck] Simulated update active for {Product}: synthesised {Tag} from current={Current}.",
+            "[UpdateCheck.Diag] mode=SimulatedUpdate product=\"{Product}\" tag={Tag} current={Current}",
             _options.ProductName, tag, current);
 
         return UpdateCheckResult.UpdateAvailable(

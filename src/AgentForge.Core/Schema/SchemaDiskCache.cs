@@ -176,7 +176,7 @@ internal sealed class SchemaDiskCache
             if (!string.Equals(Digest(bytes), read.Sha256, StringComparison.OrdinalIgnoreCase))
             {
                 Log.Warning(
-                    "[Schema] Cached {File} does not match its recorded digest; rebuilding", cacheFileName);
+                    "[Schema.Cache] file={File} outcome=DigestMismatch action=Rebuild", cacheFileName);
                 return false;
             }
 
@@ -184,7 +184,7 @@ internal sealed class SchemaDiskCache
             if (!string.Equals(read.OverlaySha256, expectedOverlaySha, StringComparison.OrdinalIgnoreCase))
             {
                 Log.Information(
-                    "[Schema] Overlay for {File} changed since the cache was written; rebuilding", cacheFileName);
+                    "[Schema.Cache] file={File} outcome=OverlayChanged action=Rebuild", cacheFileName);
                 return false;
             }
 
@@ -194,7 +194,7 @@ internal sealed class SchemaDiskCache
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or JsonException)
         {
-            Log.Warning(ex, "[Schema] Could not read the cached copy of {File}; rebuilding", cacheFileName);
+            Log.Warning(ex, "[Schema.Cache] file={File} outcome=ReadFailed action=Rebuild", cacheFileName);
             return false;
         }
     }
@@ -230,11 +230,11 @@ internal sealed class SchemaDiskCache
                 JsonSerializer.Serialize(sidecar, CoreJsonContext.Default.SchemaCacheSidecar));
             await WriteAtomicAsync(SidecarPath(cacheFileName), meta, ct).ConfigureAwait(false);
 
-            Log.Debug("[Schema] Cached {File} ({Source})", cacheFileName, sidecar.Source);
+            Log.Debug("[Schema.Cache] file={File} source={Source} outcome=Written", cacheFileName, sidecar.Source);
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Warning(ex, "[Schema] Could not cache {File} to disk; continuing from memory", cacheFileName);
+            Log.Warning(ex, "[Schema.Cache] file={File} outcome=WriteFailed action=ContinueFromMemory", cacheFileName);
         }
         finally
         {

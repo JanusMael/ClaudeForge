@@ -246,14 +246,14 @@ internal sealed class Program
         }
 
         // 7. Boot.
-        Log.Information("Starting ClaudeForge v{Version}",
+        Log.Information("[Program.Start] app=ClaudeForge version={Version}",
             typeof(Program).Assembly.GetName().Version);
         // emit the resolved log directory once on startup
         // so users (especially on Linux) can find the rolling .txt files
         // without spelunking the deploy tree.  Stderr because stdout may
         // be closed in some launch contexts (e.g. detached desktop launch).
         Console.Error.WriteLine($"[ClaudeForge] log directory: {PlatformPaths.AppLogsDirectory}");
-        Log.Information("Log directory: {LogDir}", PlatformPaths.AppLogsDirectory);
+        Log.Information("[Program.Init] logDirectory=\"{LogDir}\"", PlatformPaths.AppLogsDirectory);
         try
         {
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
@@ -402,7 +402,7 @@ internal sealed class Program
         string claudeHome = ClaudePaths.ClaudeHome(ClaudeEnvironment.FromProcess());
 
         Console.Error.WriteLine($"[ClaudeForge] Cleaning up *.bak restore sidecars under {claudeHome}…");
-        Log.Information("[Cleanup] Restore-sidecar cleanup invoked via --cleanup-restore-sidecars");
+        Log.Information("[Cleanup.Start] tool=--cleanup-restore-sidecars");
 
         RestoreSidecarCleanup.Result result = RestoreSidecarCleanup.Run(claudeHome, onProgress: count =>
         {
@@ -420,7 +420,9 @@ internal sealed class Program
             $"{result.Failures} failure(s).";
 
         Console.Error.WriteLine($"[ClaudeForge] {summary}");
-        Log.Information("[Cleanup] {Summary}", summary);
+        Log.Information(
+            "[Cleanup.Result] scanned={Scanned} deleted={Deleted} reclaimedMb={ReclaimedMb:F1} failures={Failures}",
+            result.FilesScanned, result.FilesDeleted, mb, result.Failures);
 
         if (result.Failures > 0)
         {
@@ -428,7 +430,7 @@ internal sealed class Program
             foreach (string msg in result.FailureMessages)
             {
                 Console.Error.WriteLine($"  {msg}");
-                Log.Warning("[Cleanup] {Msg}", msg);
+                Log.Warning("[Cleanup.Fail] detail=\"{Msg}\"", msg);
             }
         }
 

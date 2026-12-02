@@ -166,7 +166,7 @@
          a runtime dependency).  IncludeAssets enumerates the asset types the
          generator legitimately needs at build time. -->
     <ItemGroup>
-        <PackageReference Include="Bennewitz.Ninja.AutoVersioning" Version="2026.4.1116">
+        <PackageReference Include="Bennewitz.Ninja.AutoVersioning" Version="2026.4.1124">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
         </PackageReference>

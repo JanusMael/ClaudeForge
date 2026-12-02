@@ -162,9 +162,9 @@ internal static class AppIcon
             string sessionType = Environment.GetEnvironmentVariable("XDG_SESSION_TYPE") ?? "unset";
             string? waylandHint = Environment.GetEnvironmentVariable("WAYLAND_DISPLAY");
             Log.Information(
-                "[AppIcon] Linux session: XDG_SESSION_TYPE={Type} WAYLAND_DISPLAY={Display}; " +
-                "Window.Icon is honoured on X11 only — Wayland needs an installed .desktop " +
-                "file (see docs/LINUX-DESKTOP-INTEGRATION.md)",
+                "[AppIcon.Probe] xdgSessionType={Type} waylandDisplay={Display} " +
+                "detail=\"Window.Icon is honoured on X11 only; Wayland needs an installed .desktop " +
+                "file (see docs/LINUX-DESKTOP-INTEGRATION.md)\"",
                 sessionType,
                 string.IsNullOrEmpty(waylandHint) ? "(unset)" : waylandHint);
         }
@@ -186,16 +186,16 @@ internal static class AppIcon
                     _bitmapInstance = new Bitmap(new MemoryStream(png256));
                     using MemoryStream ms = new(png256);
                     _instance = new WindowIcon(ms);
-                    Log.Information("[AppIcon] Loaded {Size}-byte PNG from {Asset}", png256.Length, LargeUri);
+                    Log.Information("[AppIcon.Load] format=png bytes={Size} asset={Asset}", png256.Length, LargeUri);
                 }
                 else
                 {
-                    Log.Warning("[AppIcon] RenderToPng returned null for {Asset}", LargeUri);
+                    Log.Warning("[AppIcon.Load] step=RenderToPng outcome=Null asset={Asset}", LargeUri);
                 }
             }
             else
             {
-                Log.Warning("[AppIcon] SKSvg.Picture was null for {Asset}", LargeUri);
+                Log.Warning("[AppIcon.Load] step=SKSvg.Picture outcome=Null asset={Asset}", LargeUri);
             }
         }
         catch (Exception ex)
@@ -206,7 +206,7 @@ internal static class AppIcon
             // icon".  Likely the asset load threw silently (Avalonia.Platform's
             // AssetLoader can fail on Linux if the assembly resources weren't
             // bundled correctly under PublishTrimmed).  This log surfaces it.
-            Log.Warning(ex, "[AppIcon] Failed to load large SVG icon");
+            Log.Warning(ex, "[AppIcon.Fail] step=LoadLargeSvg");
         }
 
         // ---- Small SVG (ClaudeForge-small.svg) → 16px Bitmap + 64px WindowIcon ----
@@ -266,7 +266,7 @@ internal static class AppIcon
                                        or IOException)
         {
             // Small asset missing or unreadable — log once, fall through.
-            Log.Debug(ex, "[AppIcon] Small SVG load failed; falling back to large render");
+            Log.Debug(ex, "[AppIcon.Fail] step=LoadSmallSvg action=FallbackToLargeRender");
         }
 
         // Fallback: render the large picture at the small target sizes.
@@ -281,7 +281,7 @@ internal static class AppIcon
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "[AppIcon] Large-fallback small render failed");
+            Log.Warning(ex, "[AppIcon.Fail] step=LargeFallbackSmallRender");
             return (null, null);
         }
     }

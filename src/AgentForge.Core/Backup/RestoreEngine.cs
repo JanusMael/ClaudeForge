@@ -406,7 +406,7 @@ internal static class RestoreEngine
             {
                 // An unreadable configuration file narrows the authorised set; it must never fail
                 // the restore, which still has the other two sources and the home-folder allow.
-                Log.Debug(ex, "[Restore] Could not resolve related projects for authorisation.");
+                Log.Debug(ex, "[Restore.Fail] step=ResolveRelatedProjects purpose=Authorisation");
             }
         }
 
@@ -446,7 +446,7 @@ internal static class RestoreEngine
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Log.Debug(ex, "[Restore] Could not sweep sidecar {Path}", path);
+                Log.Debug(ex, "[Restore.Fail] step=SweepSidecar path=\"{Path}\"", path);
             }
         }
 
