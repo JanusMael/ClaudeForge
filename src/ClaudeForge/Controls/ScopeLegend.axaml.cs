@@ -1,4 +1,4 @@
-using System.Globalization;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Bennewitz.Ninja.ClaudeForge.Converters;
@@ -56,13 +56,14 @@ public partial class ScopeLegend : UserControl
 
     private static ScopeLegendRow Build(ConfigScope scope, string path, string meaning)
     {
-        IBrush? brush = new ScopeToBrushConverter()
-            .Convert(scope, typeof(IBrush), null, CultureInfo.InvariantCulture) as IBrush;
+        // Built once, on the UI thread, with the app's theme at construction, as before the
+        // converter took its theme from a binding.
+        IBrush brush = ScopeToBrushConverter.BrushFor(scope, Application.Current?.ActualThemeVariant);
         return new ScopeLegendRow(
             Name: ScopeToDisplayNameConverter.DisplayFor(scope),
             Path: path,
             Meaning: meaning,
-            BadgeBrush: brush ?? Brushes.Gray);
+            BadgeBrush: brush);
     }
 }
 

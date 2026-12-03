@@ -3754,26 +3754,40 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     /// binding under Avalonia's strict thread-affinity check. Marshal back
     /// to the UI thread when needed.
     /// <para>
-    /// In test contexts (no <see cref="Application.Current"/>) there is no
-    /// running dispatcher to drain a posted action; fall through to a
-    /// synchronous write so existing unit tests that call
-    /// <c>client.SetValue(...)</c> and then immediately assert against
-    /// <c>vm.HasUnsavedChanges</c> still observe the update.
+    /// The hop is <see cref="RunOnUiThread"/>, a dependency a test replaces. It used to ask
+    /// whether <see cref="Application.Current"/> was null, as a stand-in for "nothing pumps the
+    /// dispatcher", and write inline if so; but an application can exist with nobody pumping it
+    /// (a headless test, or after the main loop ends), and the posted write then never runs
+    /// (CodeQuality's <c>BNCQ3005</c>).
     /// </para>
     /// </remarks>
     private void OnSdkClientChanged(object? sender, ClientChangedEventArgs e)
     {
-        // Synchronous when:
-        //   (a) we're on the UI thread (the common case), OR
-        //   (b) Avalonia isn't running — there's no Post pump to drain,
-        //       so a Post would silently drop the update.
-        if (Application.Current is null || Dispatcher.UIThread.CheckAccess())
+        RunOnUiThread(() => HasUnsavedChanges = ComputeHasActualChanges());
+    }
+
+    /// <summary>
+    /// Runs work on the UI thread: inline when already there, posted to Avalonia's dispatcher
+    /// otherwise.
+    /// </summary>
+    /// <remarks>
+    /// ⚠ <b>A test assembly with no Avalonia application replaces this</b> with inline execution
+    /// (<c>ClaudeForge.Tests</c> does, from a module initializer). Nothing pumps the dispatcher
+    /// there, so a posted write would never run, and which thread counts as "the UI thread"
+    /// depends on which one touched the dispatcher first: a test that asserted
+    /// <see cref="HasUnsavedChanges"/> right after a change passed or failed by thread.
+    /// </remarks>
+    internal static Action<Action> RunOnUiThread { get; set; } = RunOnAvaloniaUiThread;
+
+    private static void RunOnAvaloniaUiThread(Action work)
+    {
+        if (Dispatcher.UIThread.CheckAccess())
         {
-            HasUnsavedChanges = ComputeHasActualChanges();
+            work();
         }
         else
         {
-            Dispatcher.UIThread.Post(() => HasUnsavedChanges = ComputeHasActualChanges());
+            Dispatcher.UIThread.Post(work);
         }
     }
 

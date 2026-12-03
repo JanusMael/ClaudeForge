@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 
@@ -14,39 +15,30 @@ namespace Bennewitz.Ninja.ClaudeForge.Converters;
 /// enum value (used by <c>EffectivePropertyRow</c>).
 /// Looks up <c>scope-brush-{id}</c> from application resources; falls back to grey.
 /// </summary>
-public sealed class ScopeToBrushConverter : IValueConverter
+/// <remarks>
+/// A <c>MultiBinding</c> converter: the scope, then the element's <c>ActualThemeVariant</c>. See
+/// <see cref="ThemedBrushLookup"/> for why the theme is bound rather than read.
+/// </remarks>
+public sealed class ScopeToBrushConverter : IMultiValueConverter
 {
     private static readonly IBrush FallbackBrush = new SolidColorBrush(Color.Parse("#9E9E9E"));
 
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture) =>
+        BrushFor(ThemedBrushLookup.ValueFrom(values), ThemedBrushLookup.ThemeFrom(values));
+
+    /// <summary>The badge brush for <paramref name="scope"/> under <paramref name="theme"/>, else grey.</summary>
+    public static IBrush BrushFor(object? scope, ThemeVariant? theme)
     {
-        string? id = value switch
+        string? id = scope switch
         {
             IEditorScope s => s.Id,
             ConfigScope cs => ConfigScopeId(cs),
             var _ => null,
         };
-        if (id is null)
-        {
-            return FallbackBrush;
-        }
 
-        string key = $"scope-brush-{id}";
-        if (Application.Current is { } app)
-        {
-            app.Resources.TryGetResource(key, app.ActualThemeVariant, out object? res);
-            if (res is IBrush brush)
-            {
-                return brush;
-            }
-        }
-
-        return FallbackBrush;
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        throw new NotSupportedException();
+        return id is null
+            ? FallbackBrush
+            : ThemedBrushLookup.Find($"scope-brush-{id}", theme) ?? FallbackBrush;
     }
 
     /// <summary>

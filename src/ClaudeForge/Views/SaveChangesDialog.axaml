@@ -160,8 +160,14 @@
                         <StackPanel Margin="0,0,0,16" Spacing="6">
 
                             <!-- Section header (coloured by scope) -->
-                            <Border Background="{Binding Scope, Converter={StaticResource ScopeToBrush}}"
+                            <Border
                                     CornerRadius="4" Padding="10,4">
+                                <Border.Background>
+                                    <MultiBinding Converter="{StaticResource ScopeToBrush}">
+                                        <Binding Path="Scope" />
+                                        <Binding Path="$self.ActualThemeVariant" />
+                                    </MultiBinding>
+                                </Border.Background>
                                 <TextBlock Text="{Binding Title}"
                                            FontWeight="SemiBold"
                                            FontSize="12"
@@ -275,13 +281,19 @@
                                                                    VerticalAlignment="Center"
                                                                    AutomationProperties.HelpText="{Binding DangerAccessibleText}"
                                                                    ToolTip.Tip="{Binding DangerAccessibleText}" />
-                                                        <Border Background="{Binding Kind, Converter={StaticResource KindToBrush}}"
+                                                        <Border
                                                                 CornerRadius="3"
                                                                 Padding="4,1"
                                                                 HorizontalAlignment="Left"
                                                                 VerticalAlignment="Center"
                                                                 ToolTip.Tip="{Binding KindAccessibleName}"
                                                                 AutomationProperties.Name="{Binding KindAccessibleName}">
+                                                            <Border.Background>
+                                                                <MultiBinding Converter="{StaticResource KindToBrush}">
+                                                                    <Binding Path="Kind" />
+                                                                    <Binding Path="$self.ActualThemeVariant" />
+                                                                </MultiBinding>
+                                                            </Border.Background>
                                                             <TextBlock Text="{Binding KindLabel}"
                                                                        Foreground="White"
                                                                        FontFamily="{DynamicResource AppMonoFontFamily}"
