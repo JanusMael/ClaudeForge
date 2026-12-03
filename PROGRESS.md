@@ -819,7 +819,24 @@ step 3. The items below are kept in order; those marked ✅ are done.
    - **Not yet adopted:** the next CodeQuality (Inspections plan 00013) adds `BNCQ1011` and
      `BNCQ3003`; XamlQuality's session reads four `BNCQ3003` here (`MarkdownBodyView`'s
      `TryFindResource` and the three converters' `TryGetResource`, now in `ThemedBrushLookup`).
-   ▶ **Next:** step 13.
+   ✅ **CodeQuality adoption merged as #197** (`00f890dc`, 2026-12-03).
+   ✅ **Step 13a, Shell takes its scopes from the ladder (2026-12-03, branch
+   `refactor/shell-scopes-from-ladder`):** Shell names no `ConfigScope` static.
+   - `SharedScopeContext()` is deleted, and the remaining constructor starts its available set at
+     the initial scope where it started at Claude's `User`.
+   - `SettingsGroupEditorViewModel`'s convenience overload, given no scope, starts at the
+     workspace's ladder's `DefaultEditableScope` (Claude's: `User`), and throws for a workspace with
+     no documents, which names no ladder.
+   - ClaudeForge's two window contexts and `NavigationTreeBuilder`'s fallback name
+     `ConfigScope.User` themselves.
+   - **The plan's check:** `GoldenFixtureTests.ScopesEachSettingsPageOffers_MatchTheirGolden` passes
+     unchanged, and a search finds no `ConfigScope.` static in `src/AgentForge.AvaloniaUI.Shell`.
+   - **Measured:** Debug build 0 warnings; suite 3,488, 0 failed, 12 skipped. 3 tests added
+     (`ShellScopesFromLadderTests`, on a ladder of the test's own); no other name changed.
+     Canaried: defaulting the overload to `ConfigScope.User` again turned 2 of the 3 red. The
+     surface diff is the deleted constructor alone. Trimmed win-x64 Release publish 0 IL
+     diagnostics; `Smoke-PublishedBinary.ps1` booted it. `package-canary.ps1` 3,488 / 0.
+   ▶ **Next:** step 13b, the null encoding goes.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.
