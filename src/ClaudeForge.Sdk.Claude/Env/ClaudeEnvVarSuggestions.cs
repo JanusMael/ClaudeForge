@@ -27,14 +27,9 @@ public static class ClaudeEnvVarSuggestions
     {
         ArgumentNullException.ThrowIfNull(candidates);
 
-        SortedSet<string> result = new(StringComparer.Ordinal);
-        foreach (EnvVarCandidate candidate in candidates)
-        {
-            if (IsSuggested(candidate))
-            {
-                result.Add(candidate.Name);
-            }
-        }
+        SortedSet<string> result = new(
+            candidates.Where(IsSuggested).Select(static c => c.Name),
+            StringComparer.Ordinal);
 
         return [..result];
     }
