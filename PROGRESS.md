@@ -736,8 +736,57 @@ step 3. The items below are kept in order; those marked ✅ are done.
    - **Not yet adopted:** CodeQuality's next release adds `BNCQ3004`–`3006`. XamlQuality's session
      expects `BNCQ3005` once in `MainWindowViewModel.cs`, and `BNCQ3006` on the three
      `*ToBrushConverter`s.
-   ▶ **Next:** merge #182's replacement once green (Dependabot's own #182 is then closed as
-   superseded), then step 12.
+   ✅ **Merged as #194** (`c5a4650a`, 2026-12-02); Dependabot's #182 closed as superseded.
+   ✅ **Step 12, env candidates and the MSIX tab (2026-12-02, branch
+   `refactor/env-candidates-msix-tab`):** the schema tree collects environment-variable names
+   unfiltered, and ClaudeForge owns the MSIX fix tab.
+   - **Env candidates:** `SchemaNode.EnvVarCandidates` and `SchemaTreeBuilder.ExtractEnvVarCandidates`
+     / `CollectEnvVarCandidates` return `EnvVarCandidate(Name, Source)` records, where they returned
+     names filtered by Claude's prefixes. `Source` says whether a token came from "environment
+     variable" prose or from a `NAME=value` assignment, because Claude's rule treats the two
+     differently. That rule is now `ClaudeEnvVarSuggestions` in `ClaudeForge.Sdk.Claude/Env`: prose
+     tokens containing `ANTHROPIC_` or `CLAUDE`, and every assignment. `MainWindowViewModel` calls
+     `ClaudeEnvVarSuggestions.FromSchema`.
+   - **The MSIX tab:** Shell's page hosts a host-supplied extra tab, `IBackupPageExtraTab` (a
+     deep-link id, `IsShown`, `Refresh`), built by the new optional `BackupPageOptions.ExtraTab`
+     factory from the page and its dialog service. The page keeps the tab's slot (index 2), refuses a
+     deep link to it while it is hidden, and refreshes it from `Refresh`. ClaudeForge's
+     `MsixFixTabViewModel` holds what the page held: the status, the Windows-only visibility, the
+     fix command on the page's busy state and status line, and the `msix-fix` id. `MsixPathProbe`,
+     `MsixStatus` and `MsixFixResult` moved to `ClaudeForge.Sdk.Claude/Platform`, which ends step
+     10's drift. `BackupPageText.ProgressCreatingJunction` left with the tab; the view renders the
+     tab's content through a `DataTemplate` typed to the ClaudeForge view model.
+   - **The plan's check:** `MsixFixTabViewModelTests` plants a probe that needs a fix and asserts
+     the tab is shown exactly when `OperatingSystem.IsWindows()`, so Windows runs assert it shown
+     and CI's Linux and macOS jobs assert it hidden. A page whose host supplies no tab (Shell's
+     tests) has no MSIX tab and does not know the `msix-fix` id.
+     `FromSchema_OverTheBundledSchema_MatchesTheRuleThatLivedInTheTreeBuilder` compares
+     ClaudeForge's suggestions over the bundled schema with `main`'s filter, copied as an oracle.
+     They match.
+   - **Measured:** Debug build 0 warnings; suite 3,485, 0 failed, 12 skipped. `main` at
+     `c5a4650a` gives 3,465 / 0. Canaried: dropping assignments from Claude's rule turned 2
+     `ClaudeEnvVarSuggestionsTests` red; not refreshing the extra tab turned
+     `BackupPageExtraTabTests.PageRefresh_RefreshesTheTab` red, and 4 of 8
+     `MsixFixTabViewModelTests`. The surface diff is exactly the members above. The allow-list
+     loses 48 entries and gains none. Trimmed win-x64 Release publish 0 IL diagnostics;
+     `Smoke-PublishedBinary.ps1` booted it. `package-canary.ps1` 3,485 / 0.
+   - **Test names against `main`:** 4 moved (`MsixPathProbeTests`); 9 renamed with the API
+     (`ExtractSuggestedEnvVarNames_*` and `CollectSuggestedEnvVars_*` to `ExtractEnvVarCandidates_*`
+     and `CollectEnvVarCandidates_*`); `ExtractSuggestedEnvVarNames_ReturnsEmpty_ForGenericTokens`
+     became Core's `ExtractEnvVarCandidates_ReturnsGenericProseTokens_Unfiltered` and Sdk.Claude's
+     `From_DropsGenericProseTokens`; Shell.Tests' copy of `FixMsixAsync_NotOnWindowsOrNoFix_EarlyReturn`
+     was removed (ClaudeForge.Tests' copy stays, through the tab) and its `ShowMsixTab_FalseWhenStatusIsNull`
+     became `ShowExtraTab_FalseWhenTheHostSuppliesNone`. Added: 6 `BackupPageExtraTabTests`,
+     8 `MsixFixTabViewModelTests`, 6 `ClaudeEnvVarSuggestionsTests` and
+     `ExtractEnvVarCandidates_TokenFoundBothWays_IsReturnedOncePerWay`. One outcome,
+     `PackageVersionLockstepTests`, skipped on `main`'s fresh worktree.
+   - **Drift: the tab-change log line names the extra tab by its id**, `tab=msix-fix` where it was
+     `tab=MsixFix`.
+   - **Drift: the MSIX fix's dialog text is still English literals**, as it was in the page; it
+     moved unchanged.
+   ▶ **Next:** merge step 12 once green (`Published Version` red by design: Core and Shell's API
+   changed), release and pin; then adopt CodeQuality 2026.4.1202 (`BNCQ3004`–`3006`, published
+   2026-12-02); then step 13.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

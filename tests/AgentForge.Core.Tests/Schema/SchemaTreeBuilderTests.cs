@@ -7,6 +7,9 @@ namespace Bennewitz.Ninja.AgentForge.Core.Tests.Schema;
 
 public class SchemaTreeBuilderTests
 {
+    private static IReadOnlyList<string> Names(IReadOnlyList<EnvVarCandidate> candidates) =>
+        candidates.Select(c => c.Name).ToList();
+
     // -----------------------------------------------------------------------
     // Helpers
     // -----------------------------------------------------------------------
@@ -313,40 +316,40 @@ public class SchemaTreeBuilderTests
     }
 
     // -----------------------------------------------------------------------
-    // ExtractSuggestedEnvVarNames (static)
+    // ExtractEnvVarCandidates (static)
     // -----------------------------------------------------------------------
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_NoEnvironmentVariableMention_EmptyList()
+    public void ExtractEnvVarCandidates_NoEnvironmentVariableMention_EmptyList()
     {
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(
-            "Set this to the API key for authentication.");
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(
+            "Set this to the API key for authentication."));
         Assert.Empty(result);
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_WithAnthropicApiKey_ReturnsThatToken()
+    public void ExtractEnvVarCandidates_WithAnthropicApiKey_ReturnsThatToken()
     {
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(
-            "Set the environment variable ANTHROPIC_API_KEY to authenticate.");
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(
+            "Set the environment variable ANTHROPIC_API_KEY to authenticate."));
         Assert.Single(result);
         Assert.Equal("ANTHROPIC_API_KEY", result[0]);
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_WithClaudeDebug_ReturnsThatToken()
+    public void ExtractEnvVarCandidates_WithClaudeDebug_ReturnsThatToken()
     {
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(
-            "You can also set the environment variable CLAUDE_DEBUG to enable debug output.");
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(
+            "You can also set the environment variable CLAUDE_DEBUG to enable debug output."));
         Assert.Single(result);
         Assert.Equal("CLAUDE_DEBUG", result[0]);
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_WithEnvironmentVariablePhraseButNoMatchingToken_EmptyList()
+    public void ExtractEnvVarCandidates_WithEnvironmentVariablePhraseButNoMatchingToken_EmptyList()
     {
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(
-            "Use the environment variable to configure this option.");
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(
+            "Use the environment variable to configure this option."));
         Assert.Empty(result);
     }
 

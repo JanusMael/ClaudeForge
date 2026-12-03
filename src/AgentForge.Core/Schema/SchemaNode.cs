@@ -110,11 +110,10 @@ public sealed class SchemaNode
     public bool IsUndocumented { get; init; }
 
     /// <summary>
-    /// Environment-variable names found in this property's description when the
-    /// description mentions "environment variable" and the token begins with or
-    /// contains <c>ANTHROPIC_</c> or <c>CLAUDE</c>.  These vars are surfaced as
-    /// settable suggestions in the Environment editor even when they are not
-    /// currently set anywhere.  Empty for most nodes.
+    /// Environment-variable names this property's description mentions, unfiltered: every
+    /// upper-case token when the description mentions "environment variable", and every
+    /// <c>NAME=value</c> assignment. A product chooses which to suggest; see
+    /// <see cref="EnvVarCandidate"/>. Empty for most nodes.
     /// </summary>
-    public IReadOnlyList<string> SuggestedEnvVars { get; init; } = [];
+    public IReadOnlyList<EnvVarCandidate> EnvVarCandidates { get; init; } = [];
 }

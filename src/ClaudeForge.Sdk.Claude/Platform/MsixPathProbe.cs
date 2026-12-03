@@ -2,7 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.Versioning;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Backup;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 /// <summary>
 /// Windows-only helper that detects MSIX-virtualised Claude Desktop installs and
@@ -102,7 +102,7 @@ public sealed class MsixPathProbe
     }
 
     /// <summary>
-    /// Summary of the current MSIX state for the UI. <see cref="NeedsFix"/> is the
+    /// Summary of the current MSIX state for the UI. <see cref="MsixStatus.NeedsFix"/> is the
     /// signal to show the MSIX tab.
     /// </summary>
     public MsixStatus Probe()

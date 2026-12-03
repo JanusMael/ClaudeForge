@@ -227,11 +227,9 @@ public static partial class SchemaTreeBuilder
             }
         }
 
-        // Scan the raw description for environment-variable hints: if the text
-        // mentions "environment variable" and contains an ALL_CAPS token that
-        // starts with or contains ANTHROPIC_ or CLAUDE, surface those names as
-        // suggestions in the Environment editor.
-        IReadOnlyList<string> suggestedEnvVars = ExtractSuggestedEnvVarNames(description);
+        // Scan the description for environment-variable names. Unfiltered: the product
+        // decides which of them to suggest.
+        IReadOnlyList<EnvVarCandidate> envVarCandidates = ExtractEnvVarCandidates(description);
 
         return new SchemaNode(jsonPath, name)
         {
@@ -254,7 +252,7 @@ public static partial class SchemaTreeBuilder
             IsNew = isNew,
             IsDeprecated = isDeprecated,
             IsUndocumented = isUndocumented,
-            SuggestedEnvVars = suggestedEnvVars,
+            EnvVarCandidates = envVarCandidates,
         };
     }
 
@@ -652,44 +650,48 @@ public static partial class SchemaTreeBuilder
     }
 
     /// <summary>
-    /// Scan <paramref name="description"/> for ALL_CAPS tokens that look like
-    /// environment-variable names when the text also mentions the phrase
-    /// "environment variable".  Only tokens containing <c>ANTHROPIC_</c> or
-    /// <c>CLAUDE</c> (case-sensitive) are returned — this avoids surfacing
-    /// every generic constant like <c>PATH</c>.
+    /// Every environment-variable name <paramref name="description"/> mentions: each upper-case
+    /// token when the text mentions "environment variable", and each token written as an
+    /// assignment (<c>NAME=value</c>) anywhere. Nothing is filtered by name; a token found both
+    /// ways is returned once per way.
     /// </summary>
-    public static IReadOnlyList<string> ExtractSuggestedEnvVarNames(string? description)
+    /// <remarks>
+    /// ⚠ Prose mode returns generic words too (<c>PATH</c>, <c>JSON</c>), deliberately: which of
+    /// them name a product's variables is the product's knowledge, not the schema tree's. Until
+    /// plans/00008 step 12 this method kept only tokens containing Claude's prefixes.
+    /// </remarks>
+    public static IReadOnlyList<EnvVarCandidate> ExtractEnvVarCandidates(string? description)
     {
         if (description == null)
         {
             return [];
         }
 
-        List<string> result = new();
-        HashSet<string> seen = new(StringComparer.Ordinal);
-        // Mode 1 — "environment variable" prose: extract Claude/Anthropic-prefixed vars.
+        List<EnvVarCandidate> result = new();
+        HashSet<string> seenInProse = new(StringComparer.Ordinal);
+        // Mode 1 — "environment variable" prose: every upper-case token.
         if (description.Contains("environment variable", StringComparison.OrdinalIgnoreCase))
         {
             foreach (Match m in UpperCaseTokenRegex.Matches(description))
             {
                 string token = m.Groups[1].Value;
-                if ((token.Contains("ANTHROPIC_") || token.Contains("CLAUDE")) && seen.Add(token))
+                if (seenInProse.Add(token))
                 {
-                    result.Add(token);
+                    result.Add(new EnvVarCandidate(token, EnvVarCandidateSource.EnvironmentVariableProse));
                 }
             }
         }
 
         // Mode 2 — explicit assignment syntax ("Set DISABLE_AUTOUPDATER=1", "MAX_THINKING_TOKENS=8000"):
-        // extract any upper-case token that appears immediately before '=' in the description.
-        // This catches Claude-adjacent variables (DISABLE_*, MAX_*, API_*) that are documented
-        // without the "environment variable" phrase.
+        // any upper-case token with an underscore immediately before '='. This catches variables
+        // documented without the "environment variable" phrase.
+        HashSet<string> seenAssigned = new(StringComparer.Ordinal);
         foreach (Match m in EnvAssignmentRegex.Matches(description))
         {
             string token = m.Groups[1].Value;
-            if (token.Contains('_') && seen.Add(token))
+            if (token.Contains('_') && seenAssigned.Add(token))
             {
-                result.Add(token);
+                result.Add(new EnvVarCandidate(token, EnvVarCandidateSource.Assignment));
             }
         }
 
@@ -697,34 +699,58 @@ public static partial class SchemaTreeBuilder
     }
 
     /// <summary>
-    /// Recursively collect every environment-variable name suggested by any
-    /// <see cref="SchemaNode.SuggestedEnvVars"/> list in the tree rooted at
-    /// <paramref name="nodes"/>.  Returns a de-duplicated, sorted list.
+    /// Recursively collect every <see cref="SchemaNode.EnvVarCandidates"/> entry in the tree rooted
+    /// at <paramref name="nodes"/>. De-duplicated, and sorted by name and then source.
     /// </summary>
-    public static IReadOnlyList<string> CollectSuggestedEnvVars(IEnumerable<SchemaNode> nodes)
+    public static IReadOnlyList<EnvVarCandidate> CollectEnvVarCandidates(IEnumerable<SchemaNode> nodes)
     {
-        SortedSet<string> result = new(StringComparer.Ordinal);
-        CollectSuggestedEnvVarsCore(nodes, result);
+        SortedSet<EnvVarCandidate> result = new(EnvVarCandidateOrder.Instance);
+        CollectEnvVarCandidatesCore(nodes, result);
         return [..result];
     }
 
-    private static void CollectSuggestedEnvVarsCore(IEnumerable<SchemaNode> nodes, SortedSet<string> result)
+    private static void CollectEnvVarCandidatesCore(IEnumerable<SchemaNode> nodes, SortedSet<EnvVarCandidate> result)
     {
         foreach (SchemaNode node in nodes)
         {
-            foreach (string v in node.SuggestedEnvVars)
+            foreach (EnvVarCandidate candidate in node.EnvVarCandidates)
             {
-                result.Add(v);
+                result.Add(candidate);
             }
 
-            CollectSuggestedEnvVarsCore(node.Properties, result);
+            CollectEnvVarCandidatesCore(node.Properties, result);
             if (node.ItemsSchema is not null)
             {
-                CollectSuggestedEnvVarsCore([node.ItemsSchema], result);
+                CollectEnvVarCandidatesCore([node.ItemsSchema], result);
             }
         }
     }
 
+    private sealed class EnvVarCandidateOrder : IComparer<EnvVarCandidate>
+    {
+        public static readonly EnvVarCandidateOrder Instance = new();
+
+        public int Compare(EnvVarCandidate? x, EnvVarCandidate? y)
+        {
+            if (ReferenceEquals(x, y))
+            {
+                return 0;
+            }
+
+            if (x is null)
+            {
+                return -1;
+            }
+
+            if (y is null)
+            {
+                return 1;
+            }
+
+            int byName = string.CompareOrdinal(x.Name, y.Name);
+            return byName != 0 ? byName : x.Source.CompareTo(y.Source);
+        }
+    }
     // ── Private companion records ──────────────────────────────────────────────
 
     private sealed record PropertySubschema(string Name, JsonSchemaNode Node);

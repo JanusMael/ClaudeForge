@@ -208,6 +208,27 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
         SelectableProducts = new ObservableCollection<BackupProductViewModel>(
             options.Products.Select(p => new BackupProductViewModel(p, CheckboxLabelFor(p), isSelected: true)));
         _keepLast = 7;
+        ExtraTab = options.ExtraTab?.Invoke(this, dialogService);
+        if (ExtraTab is not null)
+        {
+            ExtraTab.PropertyChanged += OnExtraTabPropertyChanged;
+        }
+    }
+
+    /// <summary>
+    /// The host's tab after Backup and Restore, or <c>null</c>. ClaudeForge's is the Windows MSIX fix.
+    /// </summary>
+    public IBackupPageExtraTab? ExtraTab { get; }
+
+    /// <summary>True when the host supplied an extra tab and it says it is shown.</summary>
+    public bool ShowExtraTab => ExtraTab?.IsShown == true;
+
+    private void OnExtraTabPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName is null or nameof(IBackupPageExtraTab.IsShown))
+        {
+            OnPropertyChanged(nameof(ShowExtraTab));
+        }
     }
 
     private readonly BackupPageOptions _options;
@@ -269,7 +290,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     [ObservableProperty] private int _keepLast;
 
     /// <summary>
-    /// True while a backup, restore, or MSIX-fix operation is running.
+    /// True while a backup, restore, or an extra tab's operation is running.
     /// The check-and-set in each async command is effectively atomic because Avalonia
     /// <c>[RelayCommand]</c>-bound operations execute on the UI thread — no SemaphoreSlim
     /// needed. The bool pattern matches the codebase-wide convention.
@@ -288,15 +309,15 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     [ObservableProperty] private bool _isRevealInFileManagerSupported = true;
     [ObservableProperty] private string? _statusMessage;
 
-    // Which tab (Backup / Restore / MSIX Fix) is shown. VM-driven so the change is
-    // observable + logged, not view-only. 0=Backup, 1=Restore, 2=MSIX Fix. The MSIX
-    // tab is Windows-only (IsVisible=ShowMsixTab) but keeps its Items slot, so the
+    // Which tab (Backup / Restore / the host's extra tab) is shown. VM-driven so the change is
+    // observable + logged, not view-only. 0=Backup, 1=Restore, 2=ExtraTab. The extra tab is
+    // shown only when it says so (IsVisible=ShowExtraTab) but keeps its Items slot, so the
     // index mapping is stable whether or not it is shown.
     [ObservableProperty] private int _selectedTabIndex;
 
     partial void OnSelectedTabIndexChanged(int value)
     {
-        string tab = value switch { 0 => "Backup", 1 => "Restore", 2 => "MsixFix", _ => "?" };
+        string tab = value switch { 0 => "Backup", 1 => "Restore", 2 => ExtraTab?.TabId ?? "?", _ => "?" };
         Log.Information("[Backup.Tab] index={Index} tab={Tab}", value, tab);
     }
 
@@ -330,23 +351,13 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     /// <summary>True when the user has never run a backup; drives the descriptive hint in the banner.</summary>
     public bool HasNeverBackedUp => LastBackupUtc is null;
 
-    /// <summary>Current MSIX status (Windows-only). Null on other platforms.</summary>
-    [ObservableProperty] private MsixStatus? _msixStatus;
-
-    public bool ShowMsixTab => OperatingSystem.IsWindows() && MsixStatus?.NeedsFix == true;
-
-    partial void OnMsixStatusChanged(MsixStatus? value)
-    {
-        OnPropertyChanged(nameof(ShowMsixTab));
-    }
-
     // -----------------------------------------------------------------------
     //  Initialisation — called by the host after construction
     // -----------------------------------------------------------------------
 
     /// <summary>
     /// Populates the Restore list, applies the remembered credential preference, and
-    /// probes MSIX state. Safe to call multiple times (idempotent).
+    /// refreshes the host's extra tab. Safe to call multiple times (idempotent).
     /// </summary>
     public void Refresh()
     {
@@ -362,7 +373,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
         OnPropertyChanged(nameof(HasRestoreDirectory));
 
         RebuildBackupList();
-        MsixStatus = OperatingSystem.IsWindows() ? MsixPathProbe.Instance.Probe() : null;
+        ExtraTab?.Refresh();
         OnPropertyChanged(nameof(LastBackupLabel));
     }
 
@@ -1179,54 +1190,6 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
         }
     }
 
-    [RelayCommand]
-    private async Task FixMsixAsync()
-    {
-        if (!OperatingSystem.IsWindows() || IsBusy)
-        {
-            return;
-        }
-
-        if (MsixStatus?.NeedsFix != true)
-        {
-            return;
-        }
-
-        DialogMessage msixMsg = DialogMessage.Builder()
-                                             .Text("Create an NTFS junction from ").Path(MsixStatus.StandardPath)
-                                             .Text(" to ").Path(MsixStatus.VirtualisedPath).Text("?\n\n")
-                                             .Text(
-                                                 "If a real folder already exists at the standard path, its contents will be ")
-                                             .Text(
-                                                 "merged into the MSIX path (MSIX wins on conflict) and then removed. ")
-                                             .Text("This does not require admin rights.")
-                                             .Build();
-        bool? confirm = await _dialogService.ShowConfirmAsync(
-            "Create MSIX junction?", msixMsg,
-            confirmLabel: "Create junction");
-        if (confirm != true)
-        {
-            return;
-        }
-
-        IsBusy = true;
-        ProgressMessage = _text.ProgressCreatingJunction;
-        try
-        {
-            // Not registered with _operationCts on purpose: the junction merges a real folder into
-            // the MSIX path and then removes it, and a cancel between the two would leave it
-            // half-merged. The token was a default before plans/00010 made it required.
-            MsixFixResult result = await MsixPathProbe.Instance.CreateJunctionAsync(CancellationToken.None);
-            StatusMessage = result.Message;
-            MsixStatus = MsixPathProbe.Instance.Probe();
-        }
-        finally
-        {
-            IsBusy = false;
-            ProgressMessage = null;
-        }
-    }
-
     partial void OnIncludeCredentialsChanged(bool value)
     {
         // Guard suppresses firing during Refresh() seeding (before _initialized = true).
@@ -1410,16 +1373,25 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     /// <inheritdoc cref="TabBackupId"/>
     public const string TabRestoreId = "restore";
 
-    /// <inheritdoc cref="TabBackupId"/>
-    public const string TabMsixFixId = "msix-fix";
+    /// <summary>The extra tab's slot. Stable whether or not the tab is shown.</summary>
+    private const int ExtraTabIndex = 2;
 
-    private static int? TabIndexFor(string? tabId)
+    private int? TabIndexFor(string? tabId)
     {
-        return tabId?.ToLowerInvariant() switch
+        if (tabId is null)
+        {
+            return null;
+        }
+
+        if (ExtraTab is not null && string.Equals(tabId, ExtraTab.TabId, StringComparison.OrdinalIgnoreCase))
+        {
+            return ExtraTabIndex;
+        }
+
+        return tabId.ToLowerInvariant() switch
         {
             TabBackupId => 0,
             TabRestoreId => 1,
-            TabMsixFixId => 2,
             var _ => null,
         };
     }
@@ -1432,7 +1404,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             SelectedTabIndex switch
             {
                 1 => TabRestoreId,
-                2 => TabMsixFixId,
+                ExtraTabIndex when ExtraTab is not null => ExtraTab.TabId,
                 var _ => TabBackupId,
             },
         ];
@@ -1459,10 +1431,10 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             return Task.FromResult(false);
         }
 
-        // The MSIX tab is Windows-only. It keeps its Items slot either way, so the
-        // index is always valid; selecting a hidden tab would just show nothing,
-        // which is worse than staying put and reporting the miss.
-        if (index == 2 && !ShowMsixTab)
+        // The extra tab keeps its Items slot whether or not it is shown, so the index is always
+        // valid; selecting a hidden tab would just show nothing, which is worse than staying put
+        // and reporting the miss.
+        if (index == ExtraTabIndex && !ShowExtraTab)
         {
             Log.Information("[DeepLink.Navigate] tab={Tab} outcome=NotShownOnPlatform", segments[0]);
             return Task.FromResult(false);

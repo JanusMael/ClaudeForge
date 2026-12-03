@@ -1,5 +1,6 @@
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
+using Bennewitz.Ninja.AppServices.Abstractions;
 
 namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup;
 
@@ -74,4 +75,16 @@ public sealed record BackupPageOptions
     /// host with no translated label — visibly English rather than wrong.
     /// </remarks>
     public required Func<ProductDescriptor, string> ProductCheckboxLabel { get; init; }
+
+    /// <summary>
+    /// Builds the host's extra tab for a page, or <c>null</c> for a page with only Backup and Restore.
+    /// </summary>
+    /// <remarks>
+    /// The one member that is not <c>required</c>: having no extra tab is a complete answer, not a
+    /// default borrowed from another product. A factory rather than an instance, because the tab
+    /// needs the page it sits on (for <see cref="BackupRestoreViewModel.IsBusy"/> and the status
+    /// line) and the page's dialog service, and the page does not exist until it is constructed.
+    /// It is called once, from the page's constructor.
+    /// </remarks>
+    public Func<BackupRestoreViewModel, IDialogService, IBackupPageExtraTab>? ExtraTab { get; init; }
 }

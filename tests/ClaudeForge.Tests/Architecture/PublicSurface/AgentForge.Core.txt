@@ -126,41 +126,6 @@ class Bennewitz.Ninja.AgentForge.Core.Backup.JsonRedactor
     const System.String RedactedMarker
     static System.Boolean IsSensitiveKey(System.String key)
     static System.String Redact(System.String json)
-class Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult>
-    .ctor(System.Boolean Succeeded, System.String Message)
-    Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult other)
-    System.Boolean Equals(System.Object obj)
-    System.Boolean Succeeded { get;init; }
-    System.Int32 GetHashCode()
-    System.String Message { get;init; }
-    System.String ToString()
-    System.Void Deconstruct(out System.Boolean Succeeded, out System.String Message)
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult left, Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult left, Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult right)
-class Bennewitz.Ninja.AgentForge.Core.Backup.MsixPathProbe [sealed]
-    .ctor()
-    Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus Probe()
-    System.String FindVirtualisedPath()
-    System.Threading.Tasks.Task<Bennewitz.Ninja.AgentForge.Core.Backup.MsixFixResult> CreateJunctionAsync(System.Threading.CancellationToken ct)
-    static Bennewitz.Ninja.AgentForge.Core.Backup.MsixPathProbe Instance
-    static System.Boolean IsReparsePoint(System.String path)
-    static System.String StandardAppDataPath { get; }
-class Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus>
-    .ctor(System.Boolean HasMsixInstall, System.String VirtualisedPath, System.String StandardPath, System.Boolean IsJunctioned, System.Boolean NeedsFix)
-    Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus <Clone>$()
-    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus other)
-    System.Boolean Equals(System.Object obj)
-    System.Boolean HasMsixInstall { get;init; }
-    System.Boolean IsJunctioned { get;init; }
-    System.Boolean NeedsFix { get;init; }
-    System.Int32 GetHashCode()
-    System.String StandardPath { get;init; }
-    System.String ToString()
-    System.String VirtualisedPath { get;init; }
-    System.Void Deconstruct(out System.Boolean HasMsixInstall, out System.String VirtualisedPath, out System.String StandardPath, out System.Boolean IsJunctioned, out System.Boolean NeedsFix)
-    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus left, Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus right)
-    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus left, Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus right)
 class Bennewitz.Ninja.AgentForge.Core.Backup.RealBackupFileSystem [sealed] implements Bennewitz.Ninja.AgentForge.Core.Backup.IBackupFileSystem
     .ctor()
     System.Boolean DirectoryExists(System.String path)
@@ -314,6 +279,21 @@ class Bennewitz.Ninja.AgentForge.Core.Platform.RuntimePlatformInfo [sealed] impl
     System.String PlatformId { get; }
     System.StringComparison PathComparison { get; }
     static Bennewitz.Ninja.AgentForge.Core.Platform.IPlatformInfo Instance { get; }
+class Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate>
+    .ctor(System.String Name, Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidateSource Source)
+    Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate <Clone>$()
+    Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidateSource Source { get;init; }
+    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate other)
+    System.Boolean Equals(System.Object obj)
+    System.Int32 GetHashCode()
+    System.String Name { get;init; }
+    System.String ToString()
+    System.Void Deconstruct(out System.String Name, out Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidateSource Source)
+    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate left, Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate right)
+    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate left, Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate right)
+enum Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidateSource : System.Int32
+    Assignment = 1
+    EnvironmentVariableProse = 0
 class Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo>
     .ctor(System.String Type, System.String Description, System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.HookFieldInfo> Fields)
     Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo <Clone>$()
@@ -367,10 +347,10 @@ class Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode [sealed]
     System.Boolean IsRequired { get;init; }
     System.Boolean IsUndocumented { get;init; }
     System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> EnumValueDescriptions { get;init; }
+    System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate> EnvVarCandidates { get;init; }
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> Properties { get;init; }
     System.Collections.Generic.IReadOnlyList<System.String> EnumValues { get;init; }
     System.Collections.Generic.IReadOnlyList<System.String> Examples { get;init; }
-    System.Collections.Generic.IReadOnlyList<System.String> SuggestedEnvVars { get;init; }
     System.Nullable<System.Double> Maximum { get;init; }
     System.Nullable<System.Double> Minimum { get;init; }
     System.String DefaultValue { get;init; }
@@ -450,11 +430,11 @@ class Bennewitz.Ninja.AgentForge.Core.Schema.SchemaTreeBuilder
     static Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode BuildNode(System.String jsonPath, System.String name, Json.Schema.JsonSchemaNode schemaNode, System.Collections.Generic.ISet<System.String> knownPaths, System.Boolean flagAllAsNew, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> enumDescriptionsByPath = null)
     static System.Collections.Generic.IEnumerable<System.String> CollectPaths(System.Collections.Generic.IEnumerable<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> nodes)
     static System.Collections.Generic.IReadOnlyDictionary<System.String, System.String> CollectDescriptions(System.Collections.Generic.IEnumerable<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> nodes)
+    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate> CollectEnvVarCandidates(System.Collections.Generic.IEnumerable<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> nodes)
+    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.EnvVarCandidate> ExtractEnvVarCandidates(System.String description)
     static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> BuildTopLevel(Json.Schema.JsonSchemaNode rootNode)
     static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> BuildTopLevel(Json.Schema.JsonSchemaNode rootNode, System.Collections.Generic.ISet<System.String> knownPaths)
     static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> BuildTopLevel(Json.Schema.JsonSchemaNode rootNode, System.Collections.Generic.ISet<System.String> knownPaths, System.Boolean flagAllAsNew, System.Collections.Generic.IReadOnlyDictionary<System.String, System.Collections.Generic.IReadOnlyDictionary<System.String, System.String>> enumDescriptionsByPath = null)
-    static System.Collections.Generic.IReadOnlyList<System.String> CollectSuggestedEnvVars(System.Collections.Generic.IEnumerable<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaNode> nodes)
-    static System.Collections.Generic.IReadOnlyList<System.String> ExtractSuggestedEnvVarNames(System.String description)
 class Bennewitz.Ninja.AgentForge.Core.Schema.SchemaUnavailableException [sealed] : System.Exception implements System.Runtime.Serialization.ISerializable
     .ctor(System.String url, System.String cacheFileName)
     System.String CacheFileName { get; }

@@ -3,6 +3,7 @@
              xmlns:vm="using:Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup"
              xmlns:conv="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters"
              xmlns:core="using:Bennewitz.Ninja.AgentForge.Core.Backup"
+             xmlns:cfvm="using:Bennewitz.Ninja.ClaudeForge.ViewModels"
              xmlns:ctrl="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Controls"
              xmlns:behaviors="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Behaviors"
              xmlns:loc="clr-namespace:Bennewitz.Ninja.ClaudeForge.Localization"
@@ -519,36 +520,44 @@
                 </DockPanel>
             </TabItem>
 
-            <!-- =========================== MSIX FIX TAB (Windows-only, conditional) =========================== -->
+            <!-- =========================== MSIX FIX TAB (Windows-only, conditional) ===========================
+                 The page's extra tab, supplied by ClaudeBackupPage.Options as an MsixFixTabViewModel
+                 (plans/00008 step 12). The page decides visibility; the template renders the content. -->
             <TabItem Header="{x:Static loc:Strings.TabMsixFix}"
-                     IsVisible="{Binding ShowMsixTab}"
+                     IsVisible="{Binding ShowExtraTab}"
         AutomationProperties.Name="{x:Static loc:Strings.TabMsixFix}">
-                <StackPanel Margin="16" Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
-                    <TextBlock Text="{x:Static loc:Strings.HeadingMsixFix}"
-                               FontSize="15" FontWeight="SemiBold" />
-                    <TextBlock TextWrapping="Wrap"
-                               Text="{x:Static loc:Strings.TextMsixDesc}" />
+                <ContentControl Content="{Binding ExtraTab}">
+                    <ContentControl.ContentTemplate>
+                        <DataTemplate x:DataType="cfvm:MsixFixTabViewModel">
+                            <StackPanel Margin="16" Spacing="12" MaxWidth="640" HorizontalAlignment="Left">
+                                <TextBlock Text="{x:Static loc:Strings.HeadingMsixFix}"
+                                           FontSize="15" FontWeight="SemiBold" />
+                                <TextBlock TextWrapping="Wrap"
+                                           Text="{x:Static loc:Strings.TextMsixDesc}" />
 
-                    <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
-                            BorderThickness="1" CornerRadius="3" Padding="10">
-                        <StackPanel Spacing="4">
-                            <TextBlock Text="{x:Static loc:Strings.LabelMsixVirtualisedPath}" FontWeight="SemiBold" />
-                            <TextBlock Text="{Binding MsixStatus.VirtualisedPath}"
-                                       FontFamily="{DynamicResource AppMonoFontFamily}" />
-                            <TextBlock Text="{x:Static loc:Strings.LabelMsixStandardPath}" FontWeight="SemiBold"
-                                       Margin="0,6,0,0" />
-                            <TextBlock Text="{Binding MsixStatus.StandardPath}"
-                                       FontFamily="{DynamicResource AppMonoFontFamily}" />
-                        </StackPanel>
-                    </Border>
+                                <Border BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}"
+                                        BorderThickness="1" CornerRadius="3" Padding="10">
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Text="{x:Static loc:Strings.LabelMsixVirtualisedPath}" FontWeight="SemiBold" />
+                                        <TextBlock Text="{Binding MsixStatus.VirtualisedPath}"
+                                                   FontFamily="{DynamicResource AppMonoFontFamily}" />
+                                        <TextBlock Text="{x:Static loc:Strings.LabelMsixStandardPath}" FontWeight="SemiBold"
+                                                   Margin="0,6,0,0" />
+                                        <TextBlock Text="{Binding MsixStatus.StandardPath}"
+                                                   FontFamily="{DynamicResource AppMonoFontFamily}" />
+                                    </StackPanel>
+                                </Border>
 
-                    <Button Content="{x:Static loc:Strings.ButtonCreateJunction}"
-                            AutomationProperties.Name="{x:Static loc:Strings.ButtonCreateJunction}"
-                            Command="{Binding FixMsixCommand}"
-                            IsEnabled="{Binding !IsBusy}"
-                            HorizontalAlignment="Left"
-                            Padding="16,6" />
-                </StackPanel>
+                                <Button Content="{x:Static loc:Strings.ButtonCreateJunction}"
+                                        AutomationProperties.Name="{x:Static loc:Strings.ButtonCreateJunction}"
+                                        Command="{Binding FixMsixCommand}"
+                                        IsEnabled="{Binding !IsBusy}"
+                                        HorizontalAlignment="Left"
+                                        Padding="16,6" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentControl.ContentTemplate>
+                </ContentControl>
             </TabItem>
 
         </TabControl>

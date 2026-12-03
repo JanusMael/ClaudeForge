@@ -1,6 +1,6 @@
-using Bennewitz.Ninja.AgentForge.Core.Backup;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
-namespace Bennewitz.Ninja.AgentForge.Core.Tests.Backup;
+namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Platform;
 
 /// <summary>
 /// Lightweight platform-gate + basic behaviour tests for <see cref="MsixPathProbe"/>.

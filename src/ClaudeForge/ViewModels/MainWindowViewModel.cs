@@ -4827,7 +4827,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // does NOT mention in any description — still surface as suggestions
         // for users who navigate to the Environment page expecting to find
         // them there as a peer of the existing CLAUDE_CODE_*  suggestions.
-        IReadOnlyList<string> schemaSuggested = SchemaTreeBuilder.CollectSuggestedEnvVars(ccNodes);
+        IReadOnlyList<string> schemaSuggested = ClaudeEnvVarSuggestions.FromSchema(ccNodes);
         IReadOnlyList<string> suggestedEnvVars = MergeSuggestedEnvVars(schemaSuggested, EnvVarKey.AllWellKnown);
         NavigationTree.Add(new NavigationNodeViewModel(NavTitleEnvironment, "🌐", NavDescEnvironment)
         {

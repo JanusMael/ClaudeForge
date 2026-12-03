@@ -723,9 +723,13 @@ public sealed class BackupRestoreViewModelTests
     [Fact]
     public void ShowMsixTab_FalseWhenStatusIsNull()
     {
+        // ClaudeForge's options supply the MSIX fix as the page's extra tab; before its first
+        // refresh it has no status, so it is hidden on every platform.
         BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
-        Assert.False(vm.ShowMsixTab,
-            "MsixStatus is null by default → ShowMsixTab must be false on every platform.");
+        MsixFixTabViewModel tab = Assert.IsType<MsixFixTabViewModel>(vm.ExtraTab);
+        Assert.Null(tab.MsixStatus);
+        Assert.False(vm.ShowExtraTab,
+            "MsixStatus is null by default → the MSIX tab must be hidden on every platform.");
     }
 
     // ── ShareBackupAsync — null-safety + happy-path delegation ────────────
@@ -825,8 +829,9 @@ public sealed class BackupRestoreViewModelTests
         // without touching IsBusy.
         StubDialogService dialog = new();
         BackupRestoreViewModel vm = new(dialog, BackupPageTestOptions.Create());
+        MsixFixTabViewModel tab = Assert.IsType<MsixFixTabViewModel>(vm.ExtraTab);
 
-        await vm.FixMsixCommand.ExecuteAsync(null);
+        await tab.FixMsixCommand.ExecuteAsync(null);
 
         MessageAssert.Equal(0, dialog.ConfirmCalls,
             "FixMsix must NOT show a confirm dialog when MsixStatus.NeedsFix is unset.");
@@ -1617,7 +1622,7 @@ public sealed class BackupRestoreViewModelTests
         }
     }
 
-    private sealed class StubDialogService : IDialogService
+    internal sealed class StubDialogService : IDialogService
     {
         public bool ConfirmReturns { get; set; }
         public int ConfirmCalls { get; private set; }

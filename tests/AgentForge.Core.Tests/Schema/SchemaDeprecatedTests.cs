@@ -17,6 +17,9 @@ namespace Bennewitz.Ninja.AgentForge.Core.Tests.Schema;
 /// </remarks>
 public sealed class SchemaDeprecatedTests
 {
+    private static IReadOnlyList<string> Names(IReadOnlyList<EnvVarCandidate> candidates) =>
+        candidates.Select(c => c.Name).ToList();
+
     [Fact]
     public void ExplicitDeprecatedKeyword_Wins_OverDescriptionHeuristic()
     {
@@ -129,68 +132,82 @@ public sealed class SchemaDeprecatedTests
             "The sentence after the marker must be preserved in full.");
     }
 
-    // ── SuggestedEnvVars ──────────────────────────────────────────────────────
+    // ── EnvVarCandidates ──────────────────────────────────────────────────────
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_FindsClaudeAndAnthropicTokens()
+    public void ExtractEnvVarCandidates_FindsClaudeAndAnthropicTokens()
     {
         // Simulates the real `env` property description.
         const string desc = "Configure environment variables for the session.\n" +
                             "CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS controls the timeout.\n" +
                             "ANTHROPIC_API_KEY is the API key.";
 
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(desc);
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(desc));
 
         Assert.Contains("CLAUDE_CODE_PLUGIN_GIT_TIMEOUT_MS", result.ToList());
         Assert.Contains("ANTHROPIC_API_KEY", result.ToList());
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_ReturnsEmpty_WhenNoEnvVarPhrase()
+    public void ExtractEnvVarCandidates_ReturnsEmpty_WhenNoEnvVarPhrase()
     {
         // Without "environment variable" in the text, no suggestions should be returned.
         const string desc = "CLAUDE_CODE_TIMEOUT_MS controls something.";
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(desc);
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(desc));
         MessageAssert.Equal(0, result.Count,
             "Tokens should only be extracted when description mentions 'environment variable'.");
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_ReturnsEmpty_ForGenericTokens()
+    public void ExtractEnvVarCandidates_ReturnsGenericProseTokens_Unfiltered()
     {
-        // Tokens named without an explicit "=" assignment and without ANTHROPIC_/CLAUDE
-        // are not returned — prevents surfacing every generic constant like NODE_ENV.
+        // The tree no longer knows any product's prefixes, so every upper-case token in
+        // "environment variable" prose is a candidate. Dropping PATH and friends is the product's
+        // job: ClaudeEnvVarSuggestionsTests pins Claude's rule.
         const string desc = "Set environment variables like PATH, HOME, NODE_ENV.";
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(desc);
-        MessageAssert.Equal(0, result.Count,
-            "Generic tokens without ANTHROPIC_/CLAUDE or assignment syntax should not be suggested.");
+        IReadOnlyList<EnvVarCandidate> result = SchemaTreeBuilder.ExtractEnvVarCandidates(desc);
+        Assert.Equal(["PATH", "HOME", "NODE_ENV"], result.Select(c => c.Name));
+        Assert.All(result, c => Assert.Equal(EnvVarCandidateSource.EnvironmentVariableProse, c.Source));
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_ExtractsFromAssignmentSyntax_WithoutEnvVarPhrase()
+    public void ExtractEnvVarCandidates_TokenFoundBothWays_IsReturnedOncePerWay()
+    {
+        const string desc = "The environment variable NEUTRAL_LIMIT caps it; set NEUTRAL_LIMIT=5.";
+        IReadOnlyList<EnvVarCandidate> result = SchemaTreeBuilder.ExtractEnvVarCandidates(desc);
+        Assert.Equal(
+            [
+                new EnvVarCandidate("NEUTRAL_LIMIT", EnvVarCandidateSource.EnvironmentVariableProse),
+                new EnvVarCandidate("NEUTRAL_LIMIT", EnvVarCandidateSource.Assignment),
+            ],
+            result);
+    }
+
+    [Fact]
+    public void ExtractEnvVarCandidates_ExtractsFromAssignmentSyntax_WithoutEnvVarPhrase()
     {
         // Variables documented as "Set NAME=value" (e.g. from Claude Code's updater channel
         // description: "Set DISABLE_AUTOUPDATER=1 to disable updates entirely.") must be
         // extracted even when the description does not contain "environment variable".
         const string desc = "Set DISABLE_AUTOUPDATER=1 to disable updates entirely.";
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(desc);
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(desc));
         MessageAssert.Equal(1, result.Count,
             "Assignment-syntax env var should be extracted.");
         Assert.Equal("DISABLE_AUTOUPDATER", result[0]);
     }
 
     [Fact]
-    public void ExtractSuggestedEnvVarNames_ExtractsMultipleAssignmentVars()
+    public void ExtractEnvVarCandidates_ExtractsMultipleAssignmentVars()
     {
         // Multiple "NAME=value" assignments in one description should all be extracted.
         const string desc = "Set MAX_THINKING_TOKENS=8000 or API_TIMEOUT_MS=30000 to tune behavior.";
-        IReadOnlyList<string> result = SchemaTreeBuilder.ExtractSuggestedEnvVarNames(desc);
+        IReadOnlyList<string> result = Names(SchemaTreeBuilder.ExtractEnvVarCandidates(desc));
         Assert.True(result.Contains("MAX_THINKING_TOKENS"), "MAX_THINKING_TOKENS should be extracted.");
         Assert.True(result.Contains("API_TIMEOUT_MS"), "API_TIMEOUT_MS should be extracted.");
     }
 
     [Fact]
-    public void CollectSuggestedEnvVars_Deduplicates_AcrossNodes()
+    public void CollectEnvVarCandidates_Deduplicates_AcrossNodes()
     {
         const string schemaJson = """
                                   {
@@ -211,7 +228,7 @@ public sealed class SchemaDeprecatedTests
         BuildOptions opts = new() { SchemaRegistry = new Json.Schema.SchemaRegistry() };
         JsonSchema schema = JsonSchema.FromText(schemaJson, opts);
         IReadOnlyList<SchemaNode> top = SchemaTreeBuilder.BuildTopLevel(schema.Root!);
-        IReadOnlyList<string> all = SchemaTreeBuilder.CollectSuggestedEnvVars(top);
+        IReadOnlyList<string> all = SchemaTreeBuilder.CollectEnvVarCandidates(top).Select(c => c.Name).ToList();
 
         // CLAUDE_CODE_X appears in both nodes — should only be in the result once.
         MessageAssert.Equal(1, all.Count(v => v == "CLAUDE_CODE_X"),

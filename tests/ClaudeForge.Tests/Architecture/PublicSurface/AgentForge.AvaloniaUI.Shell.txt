@@ -64,6 +64,7 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions [seal
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor> Products { get;init; }
     System.Collections.Generic.IReadOnlyList<System.String> AgentProcessNames { get;init; }
     System.Func<Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor, System.String> ProductCheckboxLabel { get;init; }
+    System.Func<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRestoreViewModel, Bennewitz.Ninja.AppServices.Abstractions.IDialogService, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.IBackupPageExtraTab> ExtraTab { get;init; }
     System.Int32 GetHashCode()
     System.String CredentialsPathDisplay { get;init; }
     System.String ToString()
@@ -101,7 +102,6 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageText [sealed]
     System.String LabelLastBackupJustNow { get;init; }
     System.String LabelLastBackupMinutesFmt { get;init; }
     System.String LabelLastBackupNever { get;init; }
-    System.String ProgressCreatingJunction { get;init; }
     System.String ProgressPreparing { get;init; }
     System.String ProgressRestoring { get;init; }
     System.String ProgressStarting { get;init; }
@@ -136,12 +136,11 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupProductViewModel 
 class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRestoreViewModel : CommunityToolkit.Mvvm.ComponentModel.ObservableObject implements Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation.IDeepNavigable, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation.INavigablePage, System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging, System.IDisposable
     .ctor(Bennewitz.Ninja.AppServices.Abstractions.IDialogService dialogService, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions options, Bennewitz.Ninja.AppServices.Abstractions.IShareService shareService = null)
     Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel SelectedBackup { get;set; }
+    Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.IBackupPageExtraTab ExtraTab { get; }
     Bennewitz.Ninja.AgentForge.Core.Backup.BackupMode Mode { get;set; }
-    Bennewitz.Ninja.AgentForge.Core.Backup.MsixStatus MsixStatus { get;set; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand BackupCommand { get; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand BrowseBackupDirectoryCommand { get; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand BrowseRestoreDirectoryCommand { get; }
-    CommunityToolkit.Mvvm.Input.IAsyncRelayCommand FixMsixCommand { get; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel> DeleteCommand { get; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel> OpenFileLocationCommand { get; }
     CommunityToolkit.Mvvm.Input.IAsyncRelayCommand<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel> RestoreCommand { get; }
@@ -155,7 +154,7 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRestoreViewModel 
     System.Boolean IncludeCredentials { get;set; }
     System.Boolean IsBusy { get;set; }
     System.Boolean IsRevealInFileManagerSupported { get;set; }
-    System.Boolean ShowMsixTab { get; }
+    System.Boolean ShowExtraTab { get; }
     System.Boolean ShowSecretsWarning { get; }
     System.Collections.Generic.IReadOnlyList<System.String> CaptureDeepPath()
     System.Collections.ObjectModel.ObservableCollection<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupProductViewModel> SelectableProducts { get; }
@@ -185,7 +184,6 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRestoreViewModel 
     System.Void ReapplyTab(System.Collections.Generic.IReadOnlyList<System.String> segments)
     System.Void Refresh()
     const System.String TabBackupId
-    const System.String TabMsixFixId
     const System.String TabRestoreId
     event System.EventHandler PersistentStateChanged
 class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel [sealed] : CommunityToolkit.Mvvm.ComponentModel.ObservableObject implements System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
@@ -201,6 +199,10 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRowViewModel [sea
     System.String DisplayName { get; }
     System.String DisplayPlatform { get; }
     System.String DisplaySize { get; }
+interface Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.IBackupPageExtraTab implements System.ComponentModel.INotifyPropertyChanged
+    System.Boolean IsShown { get; }
+    System.String TabId { get; }
+    System.Void Refresh()
 class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Danger.DangerRule [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Danger.DangerRule>
     .ctor()
     Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Danger.DangerRule <Clone>$()

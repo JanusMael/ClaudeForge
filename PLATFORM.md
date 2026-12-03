@@ -120,7 +120,7 @@ with a worse error message:
 | `ClaudeDesktopVersionProbe` (registry, AppX manifest, MSIX file paths) | The Windows registry literally does not exist on Linux/macOS; `Microsoft.Win32.Registry` throws `PlatformNotSupportedException`. |
 | `MsixPathProbe` (NTFS junction creation, MSIX virtualised paths) | MSIX is a Windows feature. NTFS junctions need `mklink` which is Windows-only. |
 | `EnvironmentEditorViewModel` (Machine / User env-var scope writes) | `EnvironmentVariableTarget.Machine` and `.User` are no-ops on Unix. |
-| `BackupRestoreViewModel.MsixFixCommand` | Surfaces a Windows-specific PowerShell remediation step. |
+| `MsixFixTabViewModel.FixMsixCommand` (ClaudeForge; the shell page hosts it as its extra tab) | Surfaces a Windows-specific remediation step. |
 | `ShellLauncher` actual `Process.Start` invocations | osascript on Windows or explorer.exe on Linux genuinely cannot run. |
 
 The `IPlatformInfo` XML doc enumerates this so call-site authors know
