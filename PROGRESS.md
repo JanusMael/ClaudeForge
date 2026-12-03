@@ -791,8 +791,35 @@ step 3. The items below are kept in order; those marked ✅ are done.
    as `packages-v2026.4.1203`** (run `47021610436`; five of five on the feed; package mode 3,485 / 0) and pinned. ⓘ
    Tagged on 2026-12-02 under the next day's name, with the maintainer's approval: the tag fixes
    `BuildTimestamp`, so 1203 is now spent.
-   ▶ **Next:** adopt CodeQuality 2026.4.1202 (`BNCQ3004`–`3006`, published 2026-12-02); then
-   step 13.
+   ✅ **Pin merged as #196** (`facce4da`, 2026-12-02).
+   ✅ **CodeQuality 2026.4.1202 adopted (2026-12-03, branch `build/codequality-2026.4.1202`).** It
+   adds `BNCQ3004`–`3006`, on by default; this repository had the four XamlQuality's session
+   predicted, all fixed and none suppressed:
+   - **`BNCQ3006` ×3** (`ScopeToBrushConverter`, `ChangeKindToBrushConverter`,
+     `CommonActionKindToBrushConverter` read `Application.ActualThemeVariant`, which throws off the
+     UI thread). Each is now an `IMultiValueConverter` taking the value and then the element's
+     `ActualThemeVariant`, and its lookup is a static `BrushFor(value, theme)` over a new
+     `ThemedBrushLookup`. The nine AXAML sites bind `<MultiBinding>` with
+     `$self.ActualThemeVariant` as the second value, so a badge now re-resolves when the theme
+     changes; before, it resolved once. `ScopeLegend`, which is not a converter, still reads the
+     app's theme once when it is built.
+   - **`BNCQ3005` ×1** (`MainWindowViewModel.OnSdkClientChanged` wrote inline when
+     `Application.Current` was null). The UI-thread hop is now `MainWindowViewModel.RunOnUiThread`,
+     a static dependency defaulting to "inline on the UI thread, else `Dispatcher.UIThread.Post`".
+     `ClaudeForge.Tests`, which starts no Avalonia application, installs inline execution from a
+     module initializer (`InlineUiThread`). Deciding by `CheckAccess()` alone was tried first and
+     failed `HasUnsavedChangesRecheckTests.SetThenRevertSameValue_ClearsHasUnsavedChanges`: with
+     no application, which thread counts as the UI thread depends on which test touched the
+     dispatcher first, and nothing drains a post.
+   - **Measured:** Debug build 0 warnings; suite 3,485, 0 failed, 12 skipped, the same tests as
+     `main`. Canaried: without the module initializer, that test fails (1 of 5, twice). The headless
+     `ChangeKindThemedLookupTests` pass the variant as the second value. Trimmed win-x64 Release
+     publish 0 IL diagnostics; `Smoke-PublishedBinary.ps1` booted it, and its log has no binding
+     errors.
+   - **Not yet adopted:** the next CodeQuality (Inspections plan 00013) adds `BNCQ1011` and
+     `BNCQ3003`; XamlQuality's session reads four `BNCQ3003` here (`MarkdownBodyView`'s
+     `TryFindResource` and the three converters' `TryGetResource`, now in `ThemedBrushLookup`).
+   ▶ **Next:** step 13.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

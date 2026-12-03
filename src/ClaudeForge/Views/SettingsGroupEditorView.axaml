@@ -28,10 +28,16 @@
             SelectionBoxItemTemplate (closed-pill selected display).
         -->
         <DataTemplate x:Key="ScopeChicletTemplate" x:DataType="core:ConfigScope">
-            <Border Background="{Binding ., Converter={StaticResource ScopeToBrush}}"
+            <Border
                     CornerRadius="4" Padding="8,2"
                     HorizontalAlignment="Left" VerticalAlignment="Center"
                     ToolTip.Tip="{Binding ., Converter={StaticResource ScopeToTooltip}}">
+                <Border.Background>
+                    <MultiBinding Converter="{StaticResource ScopeToBrush}">
+                        <Binding Path="." />
+                        <Binding Path="$self.ActualThemeVariant" />
+                    </MultiBinding>
+                </Border.Background>
                 <TextBlock Text="{Binding ., Converter={StaticResource ScopeToName}}"
                            Foreground="White" FontWeight="Bold" FontSize="11" />
             </Border>

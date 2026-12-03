@@ -2,6 +2,7 @@
 using Avalonia;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
+using Avalonia.Styling;
 using Bennewitz.Ninja.AgentForge.Sdk.Diagnostics;
 
 namespace Bennewitz.Ninja.ClaudeForge.Converters;
@@ -41,7 +42,7 @@ namespace Bennewitz.Ninja.ClaudeForge.Converters;
 /// <c>FormattedText</c> already falls back to the bare key for an unknown kind.
 /// </para>
 /// </remarks>
-public sealed class ChangeKindToBrushConverter : IValueConverter
+public sealed class ChangeKindToBrushConverter : IMultiValueConverter
 {
     /// <summary>Resource key for <paramref name="kind"/>.</summary>
     /// <remarks>
@@ -66,26 +67,18 @@ public sealed class ChangeKindToBrushConverter : IValueConverter
         var _ => ModifiedFallback,
     };
 
-    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    public object Convert(IList<object?> values, Type targetType, object? parameter, CultureInfo culture) =>
+        BrushFor(ThemedBrushLookup.ValueFrom(values), ThemedBrushLookup.ThemeFrom(values));
+
+    /// <summary>The pill brush for <paramref name="value"/> under <paramref name="theme"/>.</summary>
+    /// <remarks>
+    /// Not via the library's BrushHelper: that helper is <c>internal</c> to ScopedEditors.AvaloniaUI,
+    /// and widening a library's surface for one caller is the wrong trade. The variant is required —
+    /// passing none finds nothing, because these keys live under ThemeDictionaries.
+    /// </remarks>
+    public static IBrush BrushFor(object? value, ThemeVariant? theme)
     {
         ChangeKind kind = value is ChangeKind k ? k : ChangeKind.Modified;
-
-        // Inline rather than via the library's BrushHelper: that helper is `internal` to
-        // ScopedEditors.AvaloniaUI, and widening a library's surface for one caller is the wrong
-        // trade. ActualThemeVariant is the themed lookup — passing no variant finds nothing,
-        // because these keys live under ThemeDictionaries.
-        if (Application.Current is { } app
-            && app.Resources.TryGetResource(KeyFor(kind), app.ActualThemeVariant, out object? res)
-            && res is IBrush brush)
-        {
-            return brush;
-        }
-
-        return FallbackFor(kind);
-    }
-
-    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture)
-    {
-        throw new NotSupportedException();
+        return ThemedBrushLookup.Find(KeyFor(kind), theme) ?? FallbackFor(kind);
     }
 }

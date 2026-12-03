@@ -81,12 +81,17 @@
                             </Button>
                         </StackPanel>
                         <Border DockPanel.Dock="Left"
-                                Background="{Binding Kind, Converter={StaticResource ActionKindToBrush}}"
                                 CornerRadius="4"
                                 Padding="6,1"
                                 Margin="0,0,8,0"
                                 VerticalAlignment="Center"
                                 ToolTip.Tip="{Binding Kind, Converter={StaticResource ActionKindToTooltip}}">
+                            <Border.Background>
+                                <MultiBinding Converter="{StaticResource ActionKindToBrush}">
+                                    <Binding Path="Kind" />
+                                    <Binding Path="$self.ActualThemeVariant" />
+                                </MultiBinding>
+                            </Border.Background>
                             <TextBlock Text="{Binding Kind, Converter={StaticResource ActionKindToLabel}}"
                                        Foreground="White"
                                        FontSize="10"

@@ -65,7 +65,7 @@ public sealed class ChangeKindThemedLookupTests
                 foreach (ChangeKind kind in Enum.GetValues<ChangeKind>())
                 {
                     object result = converter.Convert(
-                        kind, typeof(IBrush), null, CultureInfo.InvariantCulture);
+                        [kind, variant], typeof(IBrush), null, CultureInfo.InvariantCulture);
 
                     Color actual = ((ISolidColorBrush)result).Color;
 
@@ -74,7 +74,7 @@ public sealed class ChangeKindThemedLookupTests
                         + $"{ChangeKindToBrushConverter.KeyFor(kind)} ({expected}) but got "
                         + $"{actual}. A themed key looked up without a variant resolves to nothing "
                         + "and the converter's fallback takes over — check that it passes "
-                        + "app.ActualThemeVariant to TryGetResource.");
+                        + "the bound variant to TryGetResource.");
                 }
             }
         }
@@ -107,11 +107,11 @@ public sealed class ChangeKindThemedLookupTests
 
             app.RequestedThemeVariant = ThemeVariant.Light;
             Color light = ((ISolidColorBrush)converter.Convert(
-                ChangeKind.Modified, typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
+                [ChangeKind.Modified, app.ActualThemeVariant], typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
 
             app.RequestedThemeVariant = ThemeVariant.Dark;
             Color dark = ((ISolidColorBrush)converter.Convert(
-                ChangeKind.Modified, typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
+                [ChangeKind.Modified, app.ActualThemeVariant], typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
 
             MessageAssert.NotEqual(light, dark,
                 "the same change kind resolved to the same colour in both variants, so the lookup "

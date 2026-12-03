@@ -80,9 +80,15 @@
                                      is unchanged.  Compiled bindings stay in effect because
                                      IEditorScope is concrete enough for the binding compiler. -->
                                 <DataTemplate x:DataType="abs:IEditorScope">
-                                    <Border Background="{Binding Converter={StaticResource ScopeToBrush}}"
+                                    <Border
                                             CornerRadius="4" Padding="6,2"
                                             ToolTip.Tip="{Binding Converter={StaticResource ScopeToTooltip}}">
+                                        <Border.Background>
+                                            <MultiBinding Converter="{StaticResource ScopeToBrush}">
+                                                <Binding Path="." />
+                                                <Binding Path="$self.ActualThemeVariant" />
+                                            </MultiBinding>
+                                        </Border.Background>
                                         <TextBlock Text="{Binding Converter={StaticResource ScopeToName}}"
                                                    FontSize="10" Foreground="White" FontWeight="Bold" />
                                     </Border>
@@ -174,10 +180,15 @@
                          and the inner TextBlock (covers the text area) so the entire
                          coloured chiclet triggers the tooltip on hover. -->
                     <Border IsVisible="{Binding EffectiveScope, Converter={x:Static ObjectConverters.IsNotNull}}"
-                            Background="{Binding EffectiveScope, Converter={StaticResource ScopeToBrush}}"
                             CornerRadius="4" Padding="6,2"
                             VerticalAlignment="Center"
                             ToolTip.Tip="{Binding EffectiveScope, Converter={StaticResource ScopeToTooltip}}">
+                        <Border.Background>
+                            <MultiBinding Converter="{StaticResource ScopeToBrush}">
+                                <Binding Path="EffectiveScope" />
+                                <Binding Path="$self.ActualThemeVariant" />
+                            </MultiBinding>
+                        </Border.Background>
                         <TextBlock Text="{Binding EffectiveScope, Converter={StaticResource ScopeToName}}"
                                    FontSize="10" Foreground="White" FontWeight="Bold"
                                    ToolTip.Tip="{Binding EffectiveScope, Converter={StaticResource ScopeToTooltip}}" />
@@ -1104,10 +1115,16 @@
             <StackPanel Orientation="Horizontal" Spacing="6"
                         Margin="0,4,0,0"
                         IsVisible="{Binding HasInheritedFromOtherScope}">
-                <Border Background="{Binding InheritedFromScope, Converter={StaticResource ScopeToBrush}}"
+                <Border
                         CornerRadius="4" Padding="6,2"
                         VerticalAlignment="Center"
                         ToolTip.Tip="{Binding InheritedFromScope, Converter={StaticResource ScopeToTooltip}}">
+                    <Border.Background>
+                        <MultiBinding Converter="{StaticResource ScopeToBrush}">
+                            <Binding Path="InheritedFromScope" />
+                            <Binding Path="$self.ActualThemeVariant" />
+                        </MultiBinding>
+                    </Border.Background>
                     <TextBlock Text="{Binding InheritedFromScope, Converter={StaticResource ScopeToName}}"
                                FontSize="10" Foreground="White" FontWeight="Bold"
                                ToolTip.Tip="{Binding InheritedFromScope, Converter={StaticResource ScopeToTooltip}}" />
