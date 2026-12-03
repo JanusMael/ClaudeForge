@@ -216,7 +216,7 @@ public partial class SettingsGroupEditorViewModelTests
         // Both Project and User must be in AvailableScopes before the scope change:
         // the guard in OnEditingScopeChanged rejects scopes not in the available set
         // (to defend against Avalonia binding artefacts during DataContext switches).
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
         ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Project];
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace, ctx,new TestEditorFactory(), TestSettingsGroupText.Create());
 
@@ -428,7 +428,7 @@ public partial class SettingsGroupEditorViewModelTests
             (ConfigScope.User, """{"model":"u"}"""),
             (ConfigScope.Project, """{"model":"p"}"""));
 
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
         SettingsGroupEditorViewModel vm1 = new("G1", nodes, workspace, ctx,new TestEditorFactory(), TestSettingsGroupText.Create());
         SettingsGroupEditorViewModel vm2 = new("G2", nodes, workspace, ctx,new TestEditorFactory(), TestSettingsGroupText.Create());
 
@@ -451,7 +451,7 @@ public partial class SettingsGroupEditorViewModelTests
             (ConfigScope.User, """{"model":"u"}"""),
             (ConfigScope.Local, """{"model":"l"}"""));
 
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
         // Reflect real-world state: AvailableScopes must include Local before the
         // user can select it (set by UpdateScopeContextScopes when a project is open).
         ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Local];
@@ -497,7 +497,7 @@ public partial class SettingsGroupEditorViewModelTests
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, """{"model":"u"}"""));
 
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
         ctx.AvailableScopes = [ConfigScope.User]; // Desktop: single scope
 
         SettingsGroupEditorViewModel vm = new("MCP Servers", nodes, workspace, ctx,new TestEditorFactory(), TestSettingsGroupText.Create());
@@ -524,7 +524,7 @@ public partial class SettingsGroupEditorViewModelTests
             (ConfigScope.User, """{"model":"u"}"""),
             (ConfigScope.Local, """{"model":"l"}"""));
 
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
         ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Local];
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace, ctx,new TestEditorFactory(), TestSettingsGroupText.Create());
@@ -594,7 +594,7 @@ public partial class SettingsGroupEditorViewModelTests
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
-        SharedScopeContext ctx = new();
+        SharedScopeContext ctx = new(ConfigScope.User);
 
         SettingsGroupEditorViewModel vm = new(
             "General", nodes, workspace, ctx, new TestEditorFactory(), TestSettingsGroupText.Create(),

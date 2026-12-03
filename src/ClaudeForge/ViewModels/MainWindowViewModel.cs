@@ -350,8 +350,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // dropdown on any Claude Code (or Desktop) page propagates to all other
     // pages in that section.  The contexts survive workspace reloads so the
     // user's selected scope is preserved across file-watcher reloads.
-    private readonly SharedScopeContext _ccScopeContext = new();
-    private readonly SharedScopeContext _dtScopeContext = new();
+    private readonly SharedScopeContext _ccScopeContext = new(ConfigScope.User);
+    private readonly SharedScopeContext _dtScopeContext = new(ConfigScope.User);
 
     // Per-header expand/collapse state, persisted to ClaudeForge-gui-state.json
     private readonly Dictionary<string, bool> _navHeaderExpanded;

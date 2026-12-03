@@ -217,7 +217,7 @@ public static class NavigationTreeBuilder
         DefaultEditorFactory factory,
         ClaudeConfigClientBase? sdkClient)
     {
-        SharedScopeContext context = sharedScope ?? new SharedScopeContext();
+        SharedScopeContext context = sharedScope ?? new SharedScopeContext(ConfigScope.User);
         SettingsGroupEditorViewModel vm = new(
             page.Title,
             page.Nodes,

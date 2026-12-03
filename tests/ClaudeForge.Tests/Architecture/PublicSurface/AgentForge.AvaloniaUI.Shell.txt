@@ -648,7 +648,6 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SettingsGroupText [se
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SettingsGroupText left, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SettingsGroupText right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SettingsGroupText left, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SettingsGroupText right)
 class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings.SharedScopeContext [sealed] : CommunityToolkit.Mvvm.ComponentModel.ObservableObject implements System.ComponentModel.INotifyPropertyChanged, System.ComponentModel.INotifyPropertyChanging
-    .ctor()
     .ctor(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope initialScope)
     Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope EditingScope { get;set; }
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope> AvailableScopes { get;set; }

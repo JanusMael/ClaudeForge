@@ -151,6 +151,12 @@ public partial class SettingsGroupEditorViewModel
     /// need cross-page scope synchronisation.  Creates a private
     /// <see cref="SharedScopeContext"/> scoped to this VM only.
     /// </summary>
+    /// <param name="initialScope">
+    /// The scope to start editing at. When omitted, the default editable scope of the ladder the
+    /// workspace's documents belong to (<see cref="ScopeLadder.DefaultEditableScope"/>), which for
+    /// Claude is <c>User</c>; it was <c>ConfigScope.User</c> named directly until plans/00008 step
+    /// 13a. A workspace with no documents names no ladder, so the scope is then required.
+    /// </param>
     public SettingsGroupEditorViewModel(
         string groupName,
         IReadOnlyList<SchemaNode> schemaNodes,
@@ -160,9 +166,18 @@ public partial class SettingsGroupEditorViewModel
         ConfigScope? initialScope = null,
         Func<Task<string?>>? browseDialog = null)
         : this(groupName, schemaNodes, workspace,
-            new SharedScopeContext(initialScope ?? ConfigScope.User),
+            new SharedScopeContext(initialScope ?? DefaultEditableScopeOf(workspace)),
             factory, text, browseDialog)
     {
+    }
+
+    private static ConfigScope DefaultEditableScopeOf(SettingsWorkspace workspace)
+    {
+        ArgumentNullException.ThrowIfNull(workspace);
+        return workspace.Documents.Count > 0
+            ? workspace.Documents[0].Scope.Ladder.DefaultEditableScope
+            : throw new ArgumentException(
+                "A workspace with no documents names no scope ladder; pass initialScope.", nameof(workspace));
     }
 
     public string GroupName { get; }

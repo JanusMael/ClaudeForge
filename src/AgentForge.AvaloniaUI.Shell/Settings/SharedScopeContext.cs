@@ -21,29 +21,25 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 /// </summary>
 public sealed partial class SharedScopeContext : ObservableObject
 {
-    /// <summary>Start editing at <see cref="ConfigScope.User"/>.</summary>
+    /// <summary>Start editing at <paramref name="initialScope"/>, offering only it until the host widens the set.</summary>
     /// <remarks>
-    /// An overload rather than a defaulted parameter: <see cref="ConfigScope"/> is a
-    /// struct as of Phase 3, so <c>= ConfigScope.User</c> is not a compile-time constant.
+    /// ⛔ <b>No parameterless constructor.</b> It started at <c>ConfigScope.User</c>, which is Claude's
+    /// lowest rung named from product-neutral code; plans/00008 step 13a deleted it. A host takes
+    /// the scope from its client's ladder (<c>ScopeLadder.DefaultEditableScope</c>), or names its
+    /// own product's scope.
     /// </remarks>
-    public SharedScopeContext()
-        : this(ConfigScope.User)
-    {
-    }
-
     public SharedScopeContext(ConfigScope initialScope)
     {
         _editingScope = initialScope;
-        _availableScopes = [ConfigScope.User]; // safe minimum; updated by the host
+        _availableScopes = [initialScope]; // safe minimum; updated by the host
     }
 
     [ObservableProperty] private ConfigScope _editingScope;
 
     /// <summary>
     /// The set of scopes that the user may choose from in the editing-scope dropdown.
-    /// Defaults to <c>[User]</c> and is expanded to include <c>Project</c> and
-    /// <c>Local</c> by the host when those documents are loaded
-    /// (i.e. when a project folder is open).
+    /// Starts as the initial scope alone and is widened by the host as documents load
+    /// (for Claude, <c>Project</c> and <c>Local</c> when a project folder is open).
     /// </summary>
     [ObservableProperty] private IReadOnlyList<ConfigScope> _availableScopes;
 }
