@@ -318,20 +318,20 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
 
         try
         {
-            Log.Information("[About] Share log requested: {LogPath}", logPath);
+            Log.Information("[About.Command] action=ShareLog logPath=\"{LogPath}\"", logPath);
             ShareOutcome outcome = await _shareService.ShareFileAsync("ClaudeForge Log", logPath, cancellationToken);
-            Log.Information("[About] Share log outcome: {Outcome}", outcome);
+            Log.Information("[About.Share] target=Log outcome={Outcome}", outcome.ToString());
             ReportShareOutcome(outcome);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The command's own token: a cancel is the user's decision, not a fault.
-            Log.Information("[About] Share log cancelled");
+            Log.Information("[About.Share] target=Log outcome=Cancelled");
             ReportShareOutcome(ShareOutcome.Cancelled);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[About] Share log failed for {LogPath}", logPath);
+            Log.Error(ex, "[About.Fail] action=ShareLog logPath=\"{LogPath}\"", logPath);
             ReportShareOutcome(ShareOutcome.Failed);
         }
     }
@@ -533,7 +533,7 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
                                        or ArgumentException
                                        or NotSupportedException)
         {
-            Log.Warning(ex, "[AboutEditor] AppendToWindowsUserPath failed for {Directory}", directory);
+            Log.Warning(ex, "[AboutEditor.Fail] step=AppendToWindowsUserPath directory=\"{Directory}\"", directory);
             return Strings.TextAddToPathFailed;
         }
     }
@@ -592,7 +592,7 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
             // future ClaudeForge uninstall can clean up if we add that flow).
             string addition = $"\n# Added by ClaudeForge — Claude Code install path\n{exportLine}\n";
             File.AppendAllText(rcPath, addition);
-            Log.Information("[AboutEditor] Appended PATH export to {RcPath}", rcPath);
+            Log.Information("[AboutEditor.Save] step=AppendPathExport rcPath=\"{RcPath}\"", rcPath);
             return Strings.TextAddToPathAdded;
         }
         catch (Exception ex) when (ex is IOException
@@ -600,7 +600,7 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
                                        or SecurityException
                                        or ArgumentException)
         {
-            Log.Warning(ex, "[AboutEditor] AppendToUnixShellRcFile failed for {RcPath}", rcPath);
+            Log.Warning(ex, "[AboutEditor.Fail] step=AppendToUnixShellRcFile rcPath=\"{RcPath}\"", rcPath);
             return Strings.TextAddToPathFailed;
         }
     }
@@ -727,7 +727,7 @@ public partial class AboutEditorViewModel : ObservableObject, INavigablePage
         catch (Exception ex)
         {
             // Surface the failure rather than silently leaving both fields null.
-            Log.Error(ex, "[About] LoadVersionsAsync failed — version probe could not complete");
+            Log.Error(ex, "[About.Fail] step=LoadVersionsAsync result=VersionProbeIncomplete");
             ClaudeCodeVersion ??= $"(probe error: {ex.Message})";
             ClaudeDesktopVersion ??= null;
         }

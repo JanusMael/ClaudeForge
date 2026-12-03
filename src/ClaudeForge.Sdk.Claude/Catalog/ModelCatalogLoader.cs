@@ -52,7 +52,7 @@ public static class ModelCatalogLoader
         byte[]? bytes = TryReadMerged();
         if (bytes is null)
         {
-            Log.Warning("[ModelCatalog] Bundled {File} not found; using empty catalog.", CatalogFile);
+            Log.Warning("[ModelCatalog.Load] file={File} source=Bundled outcome=NotFound action=UseEmptyCatalog", CatalogFile);
             return ModelCatalog.Empty;
         }
 
@@ -66,7 +66,7 @@ public static class ModelCatalogLoader
             // JsonException = malformed JSON; ArgumentException = a structurally-valid
             // doc that still violates a domain invariant (e.g. duplicate effort id ->
             // ToDictionary throws). Both must honor the "never throws" contract.
-            Log.Warning(ex, "[ModelCatalog] {File} could not be loaded; using empty catalog.", CatalogFile);
+            Log.Warning(ex, "[ModelCatalog.Load] file={File} outcome=Failed action=UseEmptyCatalog", CatalogFile);
             return ModelCatalog.Empty;
         }
     }
@@ -100,7 +100,7 @@ public static class ModelCatalogLoader
         }
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
-            Log.Warning(ex, "[ModelCatalog] Overlay {Overlay} could not be applied; using base unchanged.", OverlayFile);
+            Log.Warning(ex, "[ModelCatalog.Apply] overlay={Overlay} outcome=Failed action=UseBaseUnchanged", OverlayFile);
             return baseBytes;
         }
     }

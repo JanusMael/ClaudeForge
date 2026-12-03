@@ -19,7 +19,7 @@
 
       - ClaudeForge logs through AvaloniaDiagnostics' bucketed rolling sink, so
         its files are `app-<yyyyMMdd>-<HH>.txt`, and Program.cs writes the literal
-        "Starting ClaudeForge".
+        "[Program.Start] app=ClaudeForge".
       - OpenCodeForge configures Serilog directly with `opencodeforge-.log` +
         RollingInterval.Day, and its startup line is "Starting {App}" resolved
         from Strings.AppTitle.
@@ -70,7 +70,7 @@ $script:PublishAppTable = @(
         Name            = 'ClaudeForge'
         ProjectPath     = 'src/ClaudeForge/ClaudeForge.csproj'
         AssemblyName    = 'ClaudeForge'
-        StartupLogToken = 'Starting ClaudeForge'
+        StartupLogToken = '[Program.Start] app=ClaudeForge'
         LogFilePattern  = 'app-*.txt'
         TagPrefix       = ''
         WingetPackageId = 'Bennewitz.Ninja.ClaudeForge'

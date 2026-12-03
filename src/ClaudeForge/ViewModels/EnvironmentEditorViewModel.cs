@@ -372,7 +372,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
         // A variable's name does not say whether its value is a secret, so the value never reaches
         // the rolling log, which travels with bug reports. Its length says whether it was cleared.
         Log.Information("[Environment.UserEdit] action=SaveEdit name=\"{Name}\" scope={Scope} newValue={Value} length={Length}",
-            SelectedEntry.Name, EditingScope, SensitiveKeys.RedactedMarker, EditValue?.Length ?? 0);
+            SelectedEntry.Name, EditingScope.ToString(), SensitiveKeys.RedactedMarker, EditValue?.Length ?? 0);
         if (!ApplyValue(SelectedEntry.Name, EditValue ?? string.Empty))
         {
             return;
@@ -399,7 +399,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
         }
 
         Log.Information("[Environment.UserEdit] action=Remove name=\"{Name}\" scope={Scope}",
-            SelectedEntry.Name, EditingScope);
+            SelectedEntry.Name, EditingScope.ToString());
         if (!ApplyValue(SelectedEntry.Name, null))
         {
             return;
@@ -429,13 +429,13 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
         if (!IsValidEnvKey(name))
         {
             // Should not reach here (CanAddNew guards this), but log defensively.
-            Log.Warning("[Environment] Blocked attempt to add env var with invalid key {Key}", name);
+            Log.Warning("[Environment.UserEdit] action=Add key=\"{Key}\" result=Blocked reason=InvalidKey", name);
             StatusMessage = string.Format(Strings.StatusEnvKeyInvalidFmt, name);
             return;
         }
 
         Log.Information("[Environment.UserEdit] action=Add name=\"{Name}\" scope={Scope}",
-            name, EditingScope);
+            name, EditingScope.ToString());
         if (!ApplyValue(name, string.Empty))
         {
             return;
@@ -687,7 +687,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
                 }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException)
                 {
-                    Log.Error(ex, "[Environment] Access denied writing env var {Name} (target=User)", name);
+                    Log.Error(ex, "[Environment.Fail] action=Write name=\"{Name}\" target=User reason=AccessDenied", name);
                     StatusMessage = string.Format(Strings.StatusEnvAccessDeniedFmt, name, ex.Message);
                     return false;
                 }
@@ -700,7 +700,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
                 }
                 catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException)
                 {
-                    Log.Error(ex, "[Environment] Access denied writing env var {Name} (target=Machine)", name);
+                    Log.Error(ex, "[Environment.Fail] action=Write name=\"{Name}\" target=Machine reason=AccessDenied", name);
                     StatusMessage = string.Format(Strings.StatusEnvAccessDeniedFmt, name, ex.Message);
                     return false;
                 }
@@ -762,7 +762,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Environment] Failed to write environment variable {Name}", name);
+            Log.Error(ex, "[Environment.Fail] action=Write name=\"{Name}\"", name);
             StatusMessage = string.Format(Strings.StatusCannotWriteEnvFmt, ex.Message);
         }
     }

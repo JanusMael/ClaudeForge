@@ -196,7 +196,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is not OutOfMemoryException)
         {
-            Log.Error(ex, "[WindowState] Saving the window geometry threw; this save is skipped.");
+            Log.Error(ex, "[WindowState.Save] target=WindowGeometry outcome=Threw result=Skipped");
         }
     }
 
@@ -224,7 +224,7 @@ public partial class MainWindow : Window
         // visible — user opens → makes edits → saves (or cancels) → quits.
         if (DataContext is MainWindowViewModel vm)
         {
-            Log.Information("[App.Shutdown] Main window closing — hasUnsavedChanges={Unsaved}",
+            Log.Information("[App.Shutdown] event=MainWindowClosing hasUnsavedChanges={Unsaved}",
                 vm.HasUnsavedChanges);
 
             // Record the in-page position (active tab / open item) BEFORE the save.
@@ -239,7 +239,7 @@ public partial class MainWindow : Window
         {
             // No VM bound (e.g. early-shutdown crash path) — still mark the
             // boundary, just without the unsaved-changes signal.
-            Log.Information("[App.Shutdown] Main window closing (no VM bound)");
+            Log.Information("[App.Shutdown] event=MainWindowClosing viewModel=None");
         }
     }
 
@@ -387,7 +387,7 @@ public partial class MainWindow : Window
         UnsavedChangesChoice choice = await dialogService.ShowUnsavedChangesAsync(
             Strings.TitleUnsavedChangesOnClose, prompt);
 
-        Log.Information("[App.Close] Unsaved-changes prompt choice: {Choice}", choice);
+        Log.Information("[App.Close] prompt=UnsavedChanges choice={Choice}", choice.ToString());
 
         switch (choice)
         {

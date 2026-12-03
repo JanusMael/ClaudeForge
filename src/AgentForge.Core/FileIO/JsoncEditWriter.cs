@@ -50,24 +50,23 @@ public sealed class JsoncEditWriter : IConfigWriter
 
         if (baselineRoot is null)
         {
-            Log.Debug("[Jsonc] No baseline for this document; re-serializing rather than "
-                      + "assuming nothing changed.");
+            Log.Debug("[Jsonc.Skip] reason=NoBaseline action=Reserialize");
             return _fallback.Render(originalText, baselineRoot, root, headerComment);
         }
 
         JsoncDocument document = JsoncDocument.Parse(originalText);
         if (!document.IsEditable)
         {
-            Log.Warning("[Jsonc] Original text did not parse cleanly ({Errors}); re-serializing. "
-                        + "Comments and formatting in this file will be lost.",
+            Log.Warning("[Jsonc.Parse] outcome=Errors errors=\"{Errors}\" action=Reserialize "
+                        + "detail=\"comments and formatting in this file will be lost\"",
                         string.Join("; ", document.Errors));
             return _fallback.Render(originalText, baselineRoot, root, headerComment);
         }
 
         if (document.Root is not null && document.Root.Kind != JsoncValueKind.Object)
         {
-            Log.Warning("[Jsonc] Original root is {Kind}, not an object; re-serializing.",
-                        document.Root.Kind);
+            Log.Warning("[Jsonc.Parse] rootKind={Kind} outcome=NotAnObject action=Reserialize",
+                        document.Root.Kind.ToString());
             return _fallback.Render(originalText, baselineRoot, root, headerComment);
         }
 

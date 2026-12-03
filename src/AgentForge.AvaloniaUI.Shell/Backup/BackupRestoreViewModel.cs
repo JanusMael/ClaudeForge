@@ -432,7 +432,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            Log.Warning(ex, "[Backup] Cannot read restore directory {Dir}", restoreDirectory);
+            Log.Warning(ex, "[Backup.Fail] operation=ReadRestoreDirectory dir=\"{Dir}\"", restoreDirectory);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 StatusMessage = $"Cannot read restore directory: {ex.Message}";
@@ -492,7 +492,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             return;
         }
 
-        Log.Information("[Backup.UserEdit] BackupDirectory={Path}", value);
+        Log.Information("[Backup.UserEdit] backupDirectory=\"{Path}\"", value);
         PersistentStateChanged?.Invoke(this, EventArgs.Empty);
     }
 
@@ -503,7 +503,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             return;
         }
 
-        Log.Information("[Backup.UserEdit] RestoreDirectory={Path}", value);
+        Log.Information("[Backup.UserEdit] restoreDirectory=\"{Path}\"", value);
         PersistentStateChanged?.Invoke(this, EventArgs.Empty);
         RebuildBackupList();
     }
@@ -633,7 +633,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                Log.Error(ex, "[Backup] Cannot create backup directory {Dir}", BackupDirectory);
+                Log.Error(ex, "[Backup.Fail] operation=CreateBackupDirectory dir=\"{Dir}\"", BackupDirectory);
                 StatusMessage = null;
                 DialogMessage errMsg = DialogMessage.Builder()
                                                     .Text("Cannot create backup folder ")
@@ -860,11 +860,11 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
                 if (result.FileFailures is { Count: > 0 } fileFailures)
                 {
                     Log.Warning(
-                        "[Restore] {Count} file(s) could not be restored from {Archive} (locked or inaccessible):",
+                        "[Restore.Fail] failedFiles={Count} archive=\"{Archive}\" reason=LockedOrInaccessible",
                         fileFailures.Count, row.Entry.FileName);
                     foreach (string f in fileFailures)
                     {
-                        Log.Warning("[Restore]   {File}", f);
+                        Log.Warning("[Restore.Fail] file=\"{File}\"", f);
                     }
 
                     const int maxShown = 10;
@@ -883,11 +883,11 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
 
                 if (result.ValidationWarnings is { Count: > 0 } warnings)
                 {
-                    Log.Warning("[Restore] {Count} schema issue(s) found in restored configs (backup: {Archive}):",
+                    Log.Warning("[Restore.Validate] schemaIssues={Count} archive=\"{Archive}\"",
                         warnings.Count, row.Entry.FileName);
                     foreach (string w in warnings)
                     {
-                        Log.Warning("[Restore]   {Issue}", w);
+                        Log.Warning("[Restore.Validate] issue=\"{Issue}\"", w);
                     }
                 }
 
@@ -899,7 +899,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
                     }
                     catch (Exception ex)
                     {
-                        Log.Error(ex, "[Restore] OnRestoreCompleted callback threw an exception");
+                        Log.Error(ex, "[Restore.Fail] operation=OnRestoreCompletedCallback");
                     }
                 }
             }
@@ -1097,23 +1097,23 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
 
         try
         {
-            Log.Information("[Backup] Share requested for {Archive}", row.Entry.FileName);
+            Log.Information("[Backup.Share] archive=\"{Archive}\" outcome=Requested", row.Entry.FileName);
             ShareOutcome outcome = await _shareService.ShareFileAsync(
                 row.DisplayName, row.Entry.ArchivePath, cancellationToken);
-            Log.Information("[Backup] Share outcome for {Archive}: {Outcome}",
-                row.Entry.FileName, outcome);
+            Log.Information("[Backup.Share] archive=\"{Archive}\" outcome={Outcome}",
+                row.Entry.FileName, outcome.ToString());
             ReportShareOutcome(outcome);
         }
         catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
         {
             // The token is the command's own: cancelling it is the user's decision, not a fault.
             // An implementation may throw rather than return Cancelled; both mean the same thing.
-            Log.Information("[Backup] Share cancelled for {Archive}", row.Entry.FileName);
+            Log.Information("[Backup.Share] archive=\"{Archive}\" outcome=Cancelled", row.Entry.FileName);
             ReportShareOutcome(ShareOutcome.Cancelled);
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Backup] Share failed for {Archive}", row.Entry.FileName);
+            Log.Error(ex, "[Backup.Share] archive=\"{Archive}\" outcome=Failed", row.Entry.FileName);
             ReportShareOutcome(ShareOutcome.Failed);
         }
     }
@@ -1166,15 +1166,15 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             // menu item rather than report an error the user can do nothing about. The previous
             // API returned void, so this case was indistinguishable from success.
             case LaunchStatus.Unsupported:
-                Log.Information("[Backup] Reveal in file manager is unsupported here: {Detail}", result.Detail);
+                Log.Information("[Backup.Reveal] outcome=Unsupported detail=\"{Detail}\"", result.Detail);
                 IsRevealInFileManagerSupported = false;
                 break;
 
             // NotFound (the archive was deleted underneath the list), Denied and Failed: logged,
             // as before the reshape surfaced them. The old void call reported nothing at all.
             default:
-                Log.Warning("[Backup] Reveal in file manager for {Archive}: {Status} {Detail}",
-                    row.Entry.FileName, result.Status, result.Detail);
+                Log.Warning("[Backup.Reveal] archive=\"{Archive}\" status={Status} detail=\"{Detail}\"",
+                    row.Entry.FileName, result.Status.ToString(), result.Detail);
                 break;
         }
     }
@@ -1235,7 +1235,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             return;
         }
 
-        Log.Information("[Backup.UserEdit] IncludeCredentials={Value}", value);
+        Log.Information("[Backup.UserEdit] includeCredentials={Value}", value);
         CredentialsPreference = value;
         PersistentStateChanged?.Invoke(this, EventArgs.Empty);
     }
@@ -1464,7 +1464,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
         // which is worse than staying put and reporting the miss.
         if (index == 2 && !ShowMsixTab)
         {
-            Log.Information("[DeepLink] backup tab '{Tab}' is not shown on this platform", segments[0]);
+            Log.Information("[DeepLink.Navigate] tab={Tab} outcome=NotShownOnPlatform", segments[0]);
             return Task.FromResult(false);
         }
 

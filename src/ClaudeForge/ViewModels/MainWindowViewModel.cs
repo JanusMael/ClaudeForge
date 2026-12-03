@@ -1111,9 +1111,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return null;
         }
 
-        Log.Warning("[Config] --writer legacy selected: saves will re-serialize the whole "
-                    + "document, discarding comments, blank lines, and indentation style. "
-                    + "This hatch exists for one release only.");
+        Log.Warning("[Config.Init] writer=legacy flag=--writer detail=\"saves will re-serialize the whole "
+                    + "document, discarding comments, blank lines, and indentation style; "
+                    + "this hatch exists for one release only\"");
         return new LegacySerializingWriter();
     }
 
@@ -1259,7 +1259,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        Log.Information("[App.Command] action=NewProfile (toolbar) name=\"{Name}\"", name);
+        Log.Information("[App.Command] action=NewProfile source=Toolbar name=\"{Name}\"", name);
 
         // Validate: reserved names, invalid path chars, duplicates
         if (name.Equals(GlobalProfileSentinel, StringComparison.OrdinalIgnoreCase) ||
@@ -1340,7 +1340,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             return;
         }
 
-        Log.Information("[App.Command] action=DeleteProfile (toolbar) name=\"{Name}\"", name);
+        Log.Information("[App.Command] action=DeleteProfile source=Toolbar name=\"{Name}\"", name);
 
         // Build the confirm prose around a Bold(name) span so the profile being
         // deleted reads as the focal point, not buried inline. Uses the
@@ -1496,7 +1496,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _cachedState.CheckForUpdatesOnLaunch = value;
         SaveWindowState();
         Log.Information(
-            "[UpdateCheck] User changed CheckForUpdatesOnLaunch to {Value}",
+            "[UpdateCheck.UserEdit] setting=CheckForUpdatesOnLaunch newValue={Value}",
             value);
     }
 
@@ -1583,7 +1583,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 // but don't propagate; the banner just stays hidden.
                 Log.Information(
                     ex,
-                    "[UpdateCheck] Unhandled exception during launch-time check; banner stays hidden");
+                    "[UpdateCheck.Fail] phase=Launch outcome=UnhandledException banner=Hidden");
             }
         });
     }
@@ -1665,7 +1665,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 Log.Information(
                     ex,
-                    "[UpdateCheck] Unhandled exception in the periodic re-check loop; loop ends, banner unchanged");
+                    "[UpdateCheck.Fail] phase=PeriodicRecheck outcome=UnhandledException loop=Ended banner=Unchanged");
             }
         });
     }
@@ -1833,7 +1833,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Initialize] Failed to load workspaces");
+            Log.Error(ex, "[Initialize.Fail] operation=LoadWorkspaces");
             SetStatusFailure(string.Format(Strings.StatusErrorFmt, SanitiseExceptionForStatus(ex)));
         }
         finally
@@ -1866,7 +1866,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanSave))]
     private Task SaveAsync()
     {
-        Log.Information("[App.Command] action=Save (user clicked Save / pressed Ctrl+S)");
+        Log.Information("[App.Command] action=Save trigger=\"Save button or Ctrl+S\"");
         return SaveCoreAsync(isRestoreContext: false);
     }
 
@@ -1904,7 +1904,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // keep the early-return so the contract holds at the source.
         if (IsLoading)
         {
-            Log.Debug("[Save] Skipped: workspace reload in progress");
+            Log.Debug("[Save.Skip] reason=ReloadInProgress");
             return;
         }
 
@@ -1955,10 +1955,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             IReadOnlyList<SchemaValidationError> schemaErrors = await ValidatePendingChangesAsync();
             if (schemaErrors.Count > 0)
             {
-                Log.Warning("[Schema] {Count} validation error(s) found before save", schemaErrors.Count);
+                Log.Warning("[Schema.Validate] phase=PreSave errorCount={Count}", schemaErrors.Count);
                 foreach (SchemaValidationError err in schemaErrors)
                 {
-                    Log.Warning("[Schema]   {File} | {Path}: {Message}",
+                    Log.Warning("[Schema.Validate] file=\"{File}\" path=\"{Path}\" message=\"{Message}\"",
                         Path.GetFileName(err.FilePath), err.DisplayPath, err.Message);
                 }
 
@@ -1984,12 +1984,12 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 // Binary destructive yes/no — both Cancel and X abort.
                 if (saveAnyway != true)
                 {
-                    Log.Information("[Schema] User cancelled save after seeing {Count} validation error(s)",
+                    Log.Information("[Schema.UserEdit] action=CancelSave errorCount={Count}",
                         schemaErrors.Count);
                     return;
                 }
 
-                Log.Warning("[Schema] User chose 'Save anyway' despite {Count} validation error(s)",
+                Log.Warning("[Schema.UserEdit] action=SaveAnyway errorCount={Count}",
                     schemaErrors.Count);
             }
 
@@ -2009,7 +2009,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             // so the next iteration of the bug reproducer can pinpoint which
             // branch fired.
             Log.Information(
-                "[Save] dialog gate: summaryNull={SummaryNull} sectionCount={SectionCount} showFlag={ShowFlag} hasUnsaved={HasUnsaved}",
+                "[Save.Diag] gate=Dialog summaryNull={SummaryNull} sectionCount={SectionCount} showFlag={ShowFlag} hasUnsaved={HasUnsaved}",
                 summaryVm is null,
                 summaryVm?.Sections.Count ?? 0,
                 ShowSaveChangesDialog,
@@ -2034,10 +2034,10 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (summaryVm == null && HasUnsavedChanges)
             {
                 Log.Warning(
-                    "[Save] SDK reports unsaved changes but SaveDialogBuilder produced no sections — " +
-                    "falling back to a generic confirmation dialog.  This indicates a divergence between " +
+                    "[Save.Diag] outcome=NoSections action=FallbackDialog detail=\"SDK reports unsaved changes " +
+                    "but SaveDialogBuilder produced no sections; divergence between " +
                     "SettingsDocument.HasActualChanges and JsonDiff.Compute that future maintenance " +
-                    "should investigate; the dialog gate log line above carries the diagnostic context");
+                    "should investigate; the dialog gate log line above carries the diagnostic context\"");
                 bool? fallbackOk = await DialogServiceForViewAccess.ShowConfirmAsync(
                     title: Strings.DialogTitleSaveChanges,
                     message: DialogMessage.Plain(Strings.TextSaveSilentSaveSafetyNet),
@@ -2047,7 +2047,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 // Permanent: record the user's choice on the silent-save fallback
                 // so post-mortem debugging can correlate disappeared-edit reports
                 // with the user's confirm/cancel action.
-                Log.Information("[Save] Fallback-dialog choice: {Choice}",
+                Log.Information("[Save.UserEdit] dialog=Fallback choice=\"{Choice}\"",
                     fallbackOk switch
                     {
                         true => "Confirm (proceed with save)",
@@ -2077,8 +2077,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 // chose".  Section count is included so a quick scan reveals
                 // whether the dialog was empty (silent-save fallback path) or
                 // populated.
-                Log.Information("[Save] {Mode}-dialog choice: {Choice} (sections={Sections}, showAgain={ShowAgain})",
-                    summaryVm.Mode,
+                Log.Information("[Save.UserEdit] dialog={Mode} choice=\"{Choice}\" sections={Sections} showAgain={ShowAgain}",
+                    summaryVm.Mode.ToString(),
                     confirmed
                         ? summaryVm.Mode == SaveDialogMode.Restore
                             ? "Confirm (proceed with restore)"
@@ -2158,7 +2158,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "[Save] Writing settings to disk failed");
+                Log.Error(ex, "[Save.Fail] operation=WriteToDisk");
                 SetStatusFailure(string.Format(Strings.StatusSaveFailedFmt, SanitiseExceptionForStatus(ex)));
             }
             finally
@@ -2220,11 +2220,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             try
             {
                 File.Copy(filePath, backup);
-                Log.Information("[Save] Created pre-ClaudeForge backup: {Backup}", backup);
+                Log.Information("[Save.Backup] kind=PreClaudeForge outcome=Created backup=\"{Backup}\"", backup);
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "[Save] Could not create -b4Forge backup for {File}", filePath);
+                Log.Warning(ex, "[Save.Backup] kind=b4Forge outcome=Failed file=\"{File}\"", filePath);
             }
         }
     }
@@ -2300,7 +2300,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private async Task ClearAppDataAsync()
     {
-        Log.Information("[App.Command] action=ClearAppData (user clicked, confirmation pending)");
+        Log.Information("[App.Command] action=ClearAppData confirmation=Pending");
         bool? confirmed = await DialogServiceForViewAccess.ShowConfirmAsync(
             Strings.TitleClearAppDataConfirm,
             DialogMessage.Plain(Strings.TextClearAppDataConfirm),
@@ -2323,7 +2323,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         string path = WindowStateService.Delete(_env);
         string logsDir = PlatformPaths.AppLogsDirectory;
         Log.Information(
-            "[ClearAppData] deleted persisted UI state at {Path}; purging {LogDir} and exiting",
+            "[ClearAppData.Apply] deletedUiState=\"{Path}\" purgingLogDirectory=\"{LogDir}\" next=Exit",
             path, logsDir);
 
         // Also purge rolling log files written by this app
@@ -2392,7 +2392,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void FocusSearch()
     {
-        Log.Information("[App.Command] action=FocusSearch (Ctrl+F)");
+        Log.Information("[App.Command] action=FocusSearch shortcut=Ctrl+F");
         SearchFocusRequestId++;
     }
 
@@ -2499,7 +2499,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "[Reload] Failed to reload workspaces");
+                Log.Error(ex, "[Reload.Fail] operation=ReloadWorkspaces");
                 if (!_reloadPending)
                 {
                     SetStatusFailure(string.Format(Strings.StatusReloadFailedFmt, SanitiseExceptionForStatus(ex)));
@@ -2545,7 +2545,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[OpenProject] Failed to open project folder {Folder}", folder);
+            Log.Error(ex, "[OpenProject.Fail] folder=\"{Folder}\"", folder);
             SetStatusFailure(string.Format(Strings.StatusOpenProjectFailedFmt, SanitiseExceptionForStatus(ex, folder)));
         }
         finally
@@ -2716,7 +2716,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // we're inside that bounce — the user didn't ask for a reload.
         if (_suppressProfileChangeReload)
         {
-            Log.Debug("[Profiles] Suppressed reload-from-profile-change during in-flight reload (value={Value})",
+            Log.Debug("[Profiles.Skip] action=ReloadFromProfileChange reason=ReloadInFlight value=\"{Value}\"",
                 value);
             return;
         }
@@ -2851,7 +2851,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             {
                 // Capture runs on the way out of a page and on the reload path; a
                 // misbehaving editor must never block navigation or a reload.
-                Log.Warning(ex, "[DeepLink] CaptureDeepPath failed for node={Node}", node.NodeId);
+                Log.Warning(ex, "[DeepLink.Fail] operation=CaptureDeepPath node={Node}", node.NodeId);
                 below = [];
                 transient = null;
             }
@@ -2859,7 +2859,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         List<string> segments = [.. NodePathSegments(node), .. below];
         _lastDeepPath = NavDeepPath.Format(segments);
-        Log.Debug("[DeepLink] captured path={Path}", _lastDeepPath);
+        Log.Debug("[DeepLink.State] captured=true path={Path}", _lastDeepPath);
         return transient;
     }
 
@@ -2937,7 +2937,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             if (!string.IsNullOrWhiteSpace(path))
             {
-                Log.Information("[DeepLink] path={Path} rejected: {Error}", path, error);
+                Log.Information("[DeepLink.Navigate] path={Path} outcome=Rejected error=\"{Error}\"", path, error);
                 if (announceFailure)
                 {
                     RaiseDeepLinkWarning(path!);
@@ -2950,7 +2950,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         NavDeepPathResolution resolution = NavDeepPath.Resolve(segments, NavigationTree);
         if (!resolution.Resolved)
         {
-            Log.Information("[DeepLink] path={Path} mode={Mode} resolved=false", path, mode);
+            Log.Information("[DeepLink.Navigate] path={Path} mode={Mode} resolved=false", path, mode.ToString());
             if (announceFailure)
             {
                 RaiseDeepLinkWarning(path!);
@@ -2967,8 +2967,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             announceFailure ? path : null);
 
         Log.Information(
-            "[DeepLink] path={Path} mode={Mode} resolved=true node={Node} below={Below}",
-            path, mode, resolution.Node!.NodeId, resolution.RemainingSegments.Count);
+            "[DeepLink.Navigate] path={Path} mode={Mode} resolved=true node={Node} below={Below}",
+            path, mode.ToString(), resolution.Node!.NodeId, resolution.RemainingSegments.Count);
 
         // Selecting the node is what triggers the apply. Guard against the node
         // already being selected (the reload path re-selects the same title), in
@@ -3016,7 +3016,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (pending.Segments.Count > 0 && pending.AnnouncePath is { } unusable)
             {
                 Log.Information(
-                    "[DeepLink] {Node} is not deep-navigable; {Count} segment(s) dropped",
+                    "[DeepLink.Navigate] node={Node} outcome=NotDeepNavigable droppedSegments={Count}",
                     node.NodeId, pending.Segments.Count);
                 RaiseDeepLinkWarning(unusable);
             }
@@ -3055,8 +3055,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 pending.Segments, pending.Mode, pending.TransientState, CancellationToken.None);
 
             Log.Information(
-                "[DeepLink] restore applied={Applied} mode={Mode} below={Below}",
-                ok, pending.Mode, string.Join('/', pending.Segments));
+                "[DeepLink.Apply] applied={Applied} mode={Mode} below=\"{Below}\"",
+                ok, pending.Mode.ToString(), string.Join('/', pending.Segments));
 
             // The common real-world miss: page and tab resolved, the item did not.
             // TryQueueDeepRestore returned true long before this, so this is the
@@ -3088,7 +3088,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         {
             // Fire-and-forget: an unobserved throw here would take the process
             // down on an unhandled task exception.
-            Log.Warning(ex, "[DeepLink] restore failed");
+            Log.Warning(ex, "[DeepLink.Fail] operation=Restore");
         }
     }
 
@@ -3104,13 +3104,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         if (perms is null)
         {
-            Log.Information("[DeepLink] Permissions editor not found; cannot expand Advanced accordion.");
+            Log.Information("[DeepLink.Skip] action=ExpandPermissionsAdvanced reason=PermissionsEditorNotFound");
             return;
         }
 
         perms.IsAdvancedExpanded = true;
         Dispatcher.UIThread.Post(() => perms.IsAdvancedExpanded = true, DispatcherPriority.Loaded);
-        Log.Information("[DeepLink] Requested permissions Advanced accordion expansion.");
+        Log.Information("[DeepLink.Apply] action=ExpandPermissionsAdvanced outcome=Requested");
     }
 
     /// <summary>
@@ -3430,7 +3430,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Export] Failed to export settings to {Destination}", destination);
+            Log.Error(ex, "[Export.Fail] destination=\"{Destination}\"", destination);
             SetStatusFailure(string.Format(Strings.StatusExportFailedFmt, SanitiseExceptionForStatus(ex, destination)));
         }
     }
@@ -3666,7 +3666,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "[BackupStateSave] Failed to persist backup state");
+                Log.Warning(ex, "[BackupStateSave.Fail] operation=PersistBackupState");
             }
         }, ct);
     }
@@ -4033,7 +4033,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                           ?? dtFiles.FirstOrDefault(f => f.Exists)?.FilePath
                           ?? "settings.json";
             Log.Warning(ex,
-                "[Reload] Parse / IO failure on {File}; existing in-memory workspace preserved",
+                "[Reload.Fail] file=\"{File}\" outcome=ParseOrIoFailure workspace=Preserved",
                 path);
             SetStatusFailure(string.Format(
                 Strings.StatusReloadFailedFmt,
@@ -4061,7 +4061,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         if (unparseable is not null)
         {
             Log.Warning(
-                "[Reload] {File} could not be parsed ({Reason}); existing in-memory workspace preserved",
+                "[Reload.Parse] file=\"{File}\" outcome=Unparseable reason=\"{Reason}\" workspace=Preserved",
                 unparseable.FilePath, unparseable.LoadFailure);
             SetStatusFailure(string.Format(
                 Strings.StatusReloadFailedFmt,
@@ -4145,13 +4145,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (SchemaErrors.Count > 0)
             {
                 Log.Information(
-                    "[Schema] Post-reload validation found {Count} issue(s); banner shown",
+                    "[Schema.Validate] phase=PostReload issueCount={Count} banner=Shown",
                     SchemaErrors.Count);
             }
         }
         catch (Exception ex)
         {
-            Log.Warning(ex, "[Schema] Post-reload validation threw; banner suppressed");
+            Log.Warning(ex, "[Schema.Fail] phase=PostReload operation=Validate banner=Suppressed");
             SchemaErrors = [];
         }
 
@@ -4211,7 +4211,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // Log the notice's intended message (the same Title + Header the dialog would
         // have shown) so the information is preserved, without interrupting startup.
         Log.Warning(
-            "[Schema] {NoticeTitle} {NoticeHeader} Affected settings: {Paths}",
+            "[Schema.Diag] notice=\"{NoticeTitle}\" header=\"{NoticeHeader}\" affectedSettings=\"{Paths}\"",
             UnsupportedShapeText.NoticeTitle,
             UnsupportedShapeText.NoticeHeader,
             paths);
@@ -4496,7 +4496,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                     : (IReadOnlyList<NavigationGroup>)Array.Empty<NavigationGroup>()));
         editorBuildSw.Stop();
         Log.Debug(
-            "[Startup] Settings editors built off the UI thread in {ElapsedMs}ms",
+            "[Startup.Init] step=BuildSettingsEditors thread=Background elapsedMs={ElapsedMs}",
             editorBuildSw.ElapsedMilliseconds);
 
         // --- Claude Code section ---
@@ -4521,7 +4521,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         else
         {
-            Log.Warning("[NavigationTree] Claude Code SDK or workspace is null; rendering empty section");
+            Log.Warning("[NavigationTree.Skip] section=ClaudeCode reason=SdkOrWorkspaceNull outcome=EmptySection");
         }
 
         // H-2: persistent About VM (lazy-init once, reuse across reloads).
@@ -4569,7 +4569,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
         else
         {
-            Log.Warning("[NavigationTree] Claude Desktop SDK or workspace is null; rendering empty section");
+            Log.Warning("[NavigationTree.Skip] section=ClaudeDesktop reason=SdkOrWorkspaceNull outcome=EmptySection");
         }
 
         // H-2: persistent About VM (lazy-init once, reuse across reloads).
@@ -4734,7 +4734,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
 
         Log.Information(
-            "[Profiles] After load: {Count} unified entries discovered (CLI: {CliCount}, Desktop: {DesktopCount})",
+            "[Profiles.Discover] phase=AfterLoad unifiedCount={Count} cliCount={CliCount} desktopCount={DesktopCount}",
             AvailableProfileEntries.Count,
             ClaudePaths.DiscoverProfiles(_env).Count,
             ClaudePaths.DiscoverDesktopProfiles().Count);
@@ -5076,7 +5076,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (Volatile.Read(ref _saveInProgressCount) > 0)
             {
                 EnqueueWatcherEvent(filePath, "self-write, reload suppressed (save in progress)");
-                Log.Debug("[FileWatcher] Suppressed reload for {File} (save in progress)",
+                Log.Debug("[FileWatcher.Skip] action=Reload file=\"{File}\" reason=SaveInProgress",
                     Path.GetFileName(filePath));
                 return;
             }
@@ -5090,7 +5090,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
             if (IsWithinSelfWriteSuppressionWindow())
             {
                 EnqueueWatcherEvent(filePath, "self-write, reload suppressed (post-save window)");
-                Log.Debug("[FileWatcher] Suppressed reload for {File} (within post-save window)",
+                Log.Debug("[FileWatcher.Skip] action=Reload file=\"{File}\" reason=PostSaveWindow",
                     Path.GetFileName(filePath));
                 return;
             }

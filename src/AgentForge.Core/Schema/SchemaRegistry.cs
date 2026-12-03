@@ -561,7 +561,7 @@ public sealed class SchemaRegistry : IDisposable
 
                 if (result.NotModified && diskHit)
                 {
-                    Log.Information("[Schema] {File} unchanged upstream; using the cached copy", cacheFileName);
+                    Log.Information("[Schema.Fetch] file={File} outcome=NotModified action=UseCached", cacheFileName);
                     return Adopt(url, cacheFileName, diskArtifact, diskSidecar);
                 }
 
@@ -569,7 +569,7 @@ public sealed class SchemaRegistry : IDisposable
                 {
                     JsonSchema fetched = Materialise(body, product, SchemaSource.Fetched, out byte[] merged);
                     _memoryCache[url] = fetched;
-                    Log.Information("[Schema] {File} loaded from {Url}", cacheFileName, url);
+                    Log.Information("[Schema.Fetch] file={File} url={Url} outcome=Loaded", cacheFileName, url);
 
                     if (_disk is not null)
                     {
@@ -602,39 +602,39 @@ public sealed class SchemaRegistry : IDisposable
                 // 304 with nothing cached to adopt — the server says "unchanged" about a copy we
                 // do not have. Rare (a cleared cache mid-session), and it falls through to the
                 // offline rules rather than being treated as success.
-                Log.Warning("[Schema] {Url} answered 304 but no cached copy is readable", url);
+                Log.Warning("[Schema.Fetch] url={Url} status=304 outcome=NoReadableCache", url);
             }
             catch (Exception ex) when (ex is HttpRequestException or IOException)
             {
                 // Connectivity-shaped: assume the whole process is offline and stop probing.
                 _networkUnavailable = true;
-                Log.Information(ex, "[Schema] Network unavailable; using bundled schemas for this session");
+                Log.Information(ex, "[Schema.Fetch] outcome=NetworkUnavailable action=UseBundled scope=Session");
             }
             catch (OperationCanceledException) when (!ct.IsCancellationRequested)
             {
                 // Our own FetchTimeout fired, not the caller's cancellation. Same conclusion.
                 _networkUnavailable = true;
                 Log.Information(
-                    "[Schema] Fetch of {Url} exceeded {Timeout}; using bundled schemas for this session",
+                    "[Schema.Fetch] url={Url} outcome=Timeout timeout={Timeout} action=UseBundled scope=Session",
                     url, FetchTimeout);
             }
             catch (JsonException ex)
             {
                 // Reachable but serving nonsense. NOT a connectivity failure, so the latch
                 // stays open — another schema on another host may still be fine.
-                Log.Warning(ex, "[Schema] {Url} returned content that is not valid JSON", url);
+                Log.Warning(ex, "[Schema.Fetch] url={Url} outcome=InvalidJson", url);
             }
             catch (UnstrippableSchemaRefException ex)
             {
                 // The served copy carries an external $ref the line-based strip cannot remove.
                 // Fall back to bundled, which is known-stripped. Not a connectivity failure.
-                Log.Warning(ex, "[Schema] {Url} carries an unstrippable external $ref; using bundled", url);
+                Log.Warning(ex, "[Schema.Fetch] url={Url} outcome=UnstrippableExternalRef action=UseBundled", url);
             }
         }
         else if (url.StartsWith("http://", StringComparison.OrdinalIgnoreCase))
         {
             Log.Warning(
-                "[Schema] Refused to fetch over plain HTTP: {Url}. Use https:// or bundled://",
+                "[Schema.Fetch] url={Url} outcome=RefusedPlainHttp detail=\"use https:// or bundled://\"",
                 url);
         }
 
@@ -656,7 +656,7 @@ public sealed class SchemaRegistry : IDisposable
                 // is offline. Doing so would hand back an OLDER schema than the one already
                 // resolved on this machine, and nothing on screen would say so.
                 Log.Information(
-                    "[Schema] Offline; using the copy fetched {When:u} for {File}",
+                    "[Schema.Cache] outcome=Offline action=UseFetchedCopy fetchedUtc=\"{When:u}\" file={File}",
                     diskSidecar.FetchedUtc, cacheFileName);
                 return Adopt(url, cacheFileName, diskArtifact, diskSidecar);
             }
@@ -672,7 +672,7 @@ public sealed class SchemaRegistry : IDisposable
             }
 
             Log.Information(
-                "[Schema] This build ships different bundled bytes for {File}; refreshing the cache",
+                "[Schema.Cache] file={File} outcome=BundledBytesChanged action=Refresh",
                 cacheFileName);
         }
 
@@ -1116,7 +1116,7 @@ public sealed class SchemaRegistry : IDisposable
         catch (Exception ex) when (ex is JsonException or InvalidOperationException)
         {
             Log.Warning(ex,
-                "[Schema] Overlay {Overlay} could not be applied to {Base}; using base unchanged",
+                "[Schema.Apply] overlay={Overlay} base={Base} outcome=Failed action=UseBaseUnchanged",
                 OverlayFileNameFor(cacheFileName), cacheFileName);
             return baseBytes;
         }

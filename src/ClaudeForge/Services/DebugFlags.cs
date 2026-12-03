@@ -450,13 +450,13 @@ public static class DebugFlags
     {
         foreach (string warning in _deferredWarnings)
         {
-            Log.Information("{Warning}", warning);
+            Log.Information("[DebugFlags.Init] message=\"{Warning}\"", warning);
         }
 
         string[] active = ListActive().ToArray();
         if (active.Length > 0)
         {
-            Log.Information("[DebugFlags] active: {Flags}", string.Join(", ", active));
+            Log.Information("[DebugFlags.Init] active=\"{Flags}\"", string.Join(", ", active));
         }
     }
 

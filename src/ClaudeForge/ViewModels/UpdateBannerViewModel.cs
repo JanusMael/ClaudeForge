@@ -142,7 +142,7 @@ public partial class UpdateBannerViewModel : ObservableObject
         if (state.DismissedUpdateVersions.Contains(result.LatestTagName))
         {
             Log.Information(
-                "[UpdateCheck] {Tag} is in the dismissed list; banner suppressed.",
+                "[UpdateCheck.Skip] tag={Tag} reason=Dismissed result=BannerSuppressed",
                 result.LatestTagName);
             IsVisible = false;
             return;
@@ -180,7 +180,7 @@ public partial class UpdateBannerViewModel : ObservableObject
             state.DismissedUpdateVersions.Add(tag);
             WindowStateService.Save(_env, state);
             Log.Information(
-                "[UpdateCheck] User dismissed update banner for {Tag}; persisted.",
+                "[UpdateCheck.UserEdit] action=DismissBanner tag={Tag} persisted=true",
                 tag);
         }
 

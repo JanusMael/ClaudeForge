@@ -143,7 +143,7 @@ public sealed partial class SearchViewModel : ObservableObject, IDisposable
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, "[Search] Background search task failed");
+                Log.Warning(ex, "[Search.Fail] operation=BackgroundSearch");
             }
         }, ct);
     }

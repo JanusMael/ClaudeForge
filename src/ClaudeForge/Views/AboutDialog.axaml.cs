@@ -290,7 +290,7 @@ public partial class AboutDialog : Window, INotifyPropertyChanged
             // Defensive: SchemaRefresher walls off the failures it can name, but an
             // unhandled escape must show as a failure rather than leave the row stuck on
             // "Checking…" forever — which is indistinguishable from a hung network.
-            Log.Error(ex, "[SchemaCheck] Manual schema check threw unexpectedly.");
+            Log.Error(ex, "[SchemaCheck.Fail] trigger=Manual outcome=Threw");
             result = string.Format(
                 CultureInfo.CurrentCulture, Strings.SchemaCheckFailedFmt, ex.GetType().Name);
         }
@@ -340,7 +340,7 @@ public partial class AboutDialog : Window, INotifyPropertyChanged
             // returns NoUpdate on every network failure), but a totally
             // unhandled escape lands here — show the failure message
             // rather than crashing the dialog.
-            Log.Information(ex, "[UpdateCheck] Manual check threw unexpectedly.");
+            Log.Information(ex, "[UpdateCheck.Fail] trigger=Manual outcome=Threw");
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 UpdateCheckResultText = Strings.LabelCheckForUpdatesFailed;

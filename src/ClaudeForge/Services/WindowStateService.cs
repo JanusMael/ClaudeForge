@@ -62,7 +62,7 @@ public static class WindowStateService
         // `LoadCount` counter is the contract; the log line is best-effort.
         try
         {
-            Log.Debug("[WindowState] Load() called (count={Count})", n);
+            Log.Debug("[WindowState.Load] count={Count}", n);
         }
         catch (Exception)
         {

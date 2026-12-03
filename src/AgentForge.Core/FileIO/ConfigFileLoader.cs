@@ -108,8 +108,8 @@ public static class ConfigFileLoader
                 // placeholder into memory and the next save overwrote the user's real
                 // settings. SetLoadFailure below is what makes the difference observable
                 // without making this method throw (see SettingsDocument.LoadFailure).
-                Log.Warning(ex, "[Config] {Path} could not be parsed; loading it as empty. "
-                                + "A subsequent save will overwrite the file's current contents.",
+                Log.Warning(ex, "[Config.Parse] path=\"{Path}\" outcome=Unparseable action=LoadAsEmpty "
+                                + "detail=\"a subsequent save will overwrite the file's current contents\"",
                             file.FilePath);
                 root = new JsonObject();
                 originalText = null;
@@ -257,7 +257,7 @@ public static class ConfigFileLoader
             }
             catch (Exception ex) when (attempt < MoveRetryDelays.Length && IsTransientReplaceFailure(ex, target))
             {
-                Log.Warning("[Save] Replacing {Target} failed ({Error}); retry {Attempt} of {Max} in {DelayMs} ms",
+                Log.Warning("[Save.Retry] target=\"{Target}\" error=\"{Error}\" attempt={Attempt} max={Max} delayMs={DelayMs}",
                     target, ex.Message, attempt + 1, MoveRetryDelays.Length,
                     MoveRetryDelays[attempt].TotalMilliseconds);
                 await Task.Delay(MoveRetryDelays[attempt], ct).ConfigureAwait(false);

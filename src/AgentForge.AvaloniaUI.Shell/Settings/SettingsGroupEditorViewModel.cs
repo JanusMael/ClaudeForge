@@ -771,7 +771,7 @@ public partial class SettingsGroupEditorViewModel
                     // uniformly. App-bridge ToValue() routes through the legacy
                     // ToJsonValue override; migrated leaves return currency directly.
                     JsonNode? value = JsonCurrency.ToJsonNode(editor.ToValue());
-                    Log.Information("[Editor.Flush] writing path '{Path}' scope={Scope} value={Value}",
+                    Log.Information("[Editor.Flush] action=Write path={Path} scope={Scope} value=\"{Value}\"",
                         editor.Path,
                         EditingScope,
                         FormatValueForAuditLog(value, editor.Path));
@@ -781,7 +781,7 @@ public partial class SettingsGroupEditorViewModel
                 {
                     // Same broad-catch rationale as OnEditorPropertyChanged —
                     // any write failure should be a copyable error message, not a crash.
-                    Log.Error(ex, "[Editor] ApplyToWorkspace failed for {Path}", editor.Path);
+                    Log.Error(ex, "[Editor.Fail] operation=ApplyToWorkspace path={Path}", editor.Path);
                     EditorError = ex.Message;
                 }
             }
@@ -1111,7 +1111,7 @@ public partial class SettingsGroupEditorViewModel
                             // compound values (whose nested keys might contain secrets
                             // we can't classify from the top-level path alone) are
                             // summarised to a size hint instead of inlining their JSON.
-                            Log.Information("[Editor.UserEdit] path={Path} scope={Scope} value={Value}",
+                            Log.Information("[Editor.UserEdit] path={Path} scope={Scope} value=\"{Value}\"",
                                 editor.Path,
                                 EditingScope,
                                 FormatValueForAuditLog(value, editor.Path));
@@ -1125,7 +1125,7 @@ public partial class SettingsGroupEditorViewModel
                             // OnResetToInherited() which clears Value.  At this point ToValue()
                             // still returns the stale pre-reset value, so we must NOT call it.
                             // Always remove the key so the document reverts to inheriting.
-                            Log.Information("[Editor.UserEdit] path={Path} scope={Scope} value=(reset to inherited)",
+                            Log.Information("[Editor.UserEdit] path={Path} scope={Scope} action=ResetToInherited",
                                 editor.Path, EditingScope);
                             WriteEditorValue(editor.Path, value: null, EditingScope);
                             EditorError = null;
@@ -1144,7 +1144,7 @@ public partial class SettingsGroupEditorViewModel
                     // editor.ToValue() implementations, Changed-event subscribers,
                     // and explicit scope guards can all throw different types — any
                     // failure here should be a copyable error message, not a crash.
-                    Log.Error(ex, "[Editor] Property change write failed for {Path}", editor.Path);
+                    Log.Error(ex, "[Editor.Fail] operation=PropertyChangeWrite path={Path}", editor.Path);
                     EditorError = ex.Message;
 
                     // Roll back: mark the editor clean so it doesn't appear to be saved.
@@ -1492,7 +1492,7 @@ public partial class SettingsGroupEditorViewModel
         if (!found)
         {
             Log.Information(
-                "[DeepLink] group={Group} has no tab '{Tab}'; staying on {Selected}",
+                "[DeepLink.Navigate] group={Group} tab={Tab} outcome=TabNotFound selected={Selected}",
                 GroupName, tabId, SelectedTab?.Id ?? "(none)");
         }
 

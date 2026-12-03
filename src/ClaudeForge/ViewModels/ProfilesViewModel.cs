@@ -207,7 +207,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Could not create profile {Name}", name);
+            Log.Error(ex, "[Profiles.Fail] action=NewCli name=\"{Name}\"", name);
             StatusMessage = null;
             await _dialogService.ShowAlertAsync("Error",
                 DialogMessage.Plain($"Could not create profile: {ex.Message}"),
@@ -278,7 +278,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Apply failed for {Name}", name);
+            Log.Error(ex, "[Profiles.Fail] action=ApplyCli name=\"{Name}\"", name);
             StatusMessage = null;
             await _dialogService.ShowAlertAsync("Apply Failed",
                 DialogMessage.Plain(ex.Message), DialogCategory.Error);
@@ -339,7 +339,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Sync failed for {Name}", name);
+            Log.Error(ex, "[Profiles.Fail] action=SyncCli name=\"{Name}\"", name);
             StatusMessage = null;
             await _dialogService.ShowAlertAsync("Sync Failed",
                 DialogMessage.Plain(ex.Message), DialogCategory.Error);
@@ -421,7 +421,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Could not delete profile {Name}", name);
+            Log.Error(ex, "[Profiles.Fail] action=DeleteCli name=\"{Name}\"", name);
             await _dialogService.ShowAlertAsync("Error",
                 DialogMessage.Plain($"Could not delete profile: {ex.Message}"),
                 DialogCategory.Error);
@@ -485,7 +485,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Export failed for {Name}", name);
+            Log.Error(ex, "[Profiles.Fail] action=ExportCli name=\"{Name}\"", name);
             await _dialogService.ShowAlertAsync(
                 Strings.DialogTitleExportProfileFailed,
                 DialogMessage.Plain(ex.Message),
@@ -533,7 +533,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[Profiles] Import failed");
+            Log.Error(ex, "[Profiles.Fail] action=ImportCli");
             await _dialogService.ShowAlertAsync(
                 Strings.DialogTitleImportProfileFailed,
                 DialogMessage.Plain(ex.Message),
@@ -613,7 +613,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[DesktopProfiles] Could not create profile {Name}", name);
+            Log.Error(ex, "[DesktopProfiles.Fail] action=NewDesktop name=\"{Name}\"", name);
             DesktopStatusMessage = null;
             await _dialogService.ShowAlertAsync("Error",
                 DialogMessage.Plain($"Could not create Desktop profile: {ex.Message}"),
@@ -677,7 +677,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[DesktopProfiles] Apply failed for {Name}", name);
+            Log.Error(ex, "[DesktopProfiles.Fail] action=ApplyDesktop name=\"{Name}\"", name);
             DesktopStatusMessage = null;
             await _dialogService.ShowAlertAsync("Apply Failed",
                 DialogMessage.Plain(ex.Message), DialogCategory.Error);
@@ -734,7 +734,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[DesktopProfiles] Sync failed for {Name}", name);
+            Log.Error(ex, "[DesktopProfiles.Fail] action=SyncDesktop name=\"{Name}\"", name);
             DesktopStatusMessage = null;
             await _dialogService.ShowAlertAsync("Sync Failed",
                 DialogMessage.Plain(ex.Message), DialogCategory.Error);
@@ -810,7 +810,7 @@ public partial class ProfilesViewModel : ObservableObject, INavigablePage
         }
         catch (Exception ex)
         {
-            Log.Error(ex, "[DesktopProfiles] Could not delete profile {Name}", name);
+            Log.Error(ex, "[DesktopProfiles.Fail] action=DeleteDesktop name=\"{Name}\"", name);
             await _dialogService.ShowAlertAsync("Error",
                 DialogMessage.Plain($"Could not delete Desktop profile: {ex.Message}"),
                 DialogCategory.Error);

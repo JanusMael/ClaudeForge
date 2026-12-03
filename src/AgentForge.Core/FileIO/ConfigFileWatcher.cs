@@ -200,7 +200,7 @@ public sealed class ConfigFileWatcher : IDisposable
 
     private void LogCallbackFailure(Exception ex, string filePath, string watcherEvent) =>
         Logger.Error(ex,
-            "[Watcher] Handling {Event} for {Path} threw; this change is not reported, and the watcher keeps running.",
+            "[Watcher.Fail] event={Event} path=\"{Path}\" outcome=ChangeNotReported watcher=StillRunning",
             watcherEvent, filePath);
 
     /// <summary>The watcher on <paramref name="filePath"/>, for a test to raise its <c>Error</c> as the kernel would.</summary>
@@ -231,9 +231,9 @@ public sealed class ConfigFileWatcher : IDisposable
         }
 
         Logger.Warning(reason,
-            "[Watcher] {Path} cannot be watched any more, so it is checked every {Interval} instead. "
-            + "On Linux this is usually every inotify watch the user may have being in use "
-            + "(fs.inotify.max_user_watches).",
+            "[Watcher.Fail] path=\"{Path}\" outcome=Unwatchable action=Poll interval={Interval} "
+            + "detail=\"on Linux this is usually every inotify watch the user may have being in use "
+            + "(fs.inotify.max_user_watches)\"",
             filePath, PollInterval);
     }
 

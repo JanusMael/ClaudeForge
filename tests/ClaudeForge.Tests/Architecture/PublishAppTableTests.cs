@@ -42,7 +42,7 @@ public sealed class PublishAppTableTests
     /// the structured arguments that follow are irrelevant to what a log-file scan can match.
     /// </summary>
     private static readonly Regex StartupLogRegex = new(
-        @"Log\.Information\(\s*""(?<template>Starting [^""]*)""",
+        @"Log\.Information\(\s*""(?<template>\[Program\.Start\] [^""]*)""",
         RegexOptions.Compiled);
 
     /// <summary>A <c>{Placeholder}</c> inside a Serilog message template.</summary>
@@ -228,7 +228,8 @@ public sealed class PublishAppTableTests
     /// <para>
     /// ⚠ <b>The two apps write that line differently, and that is why this resolves placeholders
     /// rather than comparing literals.</b> ClaudeForge writes the name inline
-    /// (<c>"Starting ClaudeForge v{Version}"</c>); OpenCodeForge writes
+    /// (<c>"[Program.Start] app=ClaudeForge version={Version}"</c>, before BNCQ1012
+    /// <c>"Starting ClaudeForge v{Version}"</c>); OpenCodeForge writes
     /// <c>"Starting {App} v{Version}"</c> and passes <c>Strings.AppTitle</c>. A literal
     /// comparison would either reject the second app or be weakened until it accepted anything.
     /// </para>
@@ -256,7 +257,7 @@ public sealed class PublishAppTableTests
             Match startup = StartupLogRegex.Match(File.ReadAllText(programPath));
             Assert.True(
                 startup.Success,
-                $"{row.Name}: no `Log.Information(\"Starting …\")` call found in Program.cs. Either "
+                $"{row.Name}: no `Log.Information(\"[Program.Start] …\")` call found in Program.cs. Either "
                 + "the app stopped logging a startup line — which makes the smoke gate unable to "
                 + "pass for any token — or it now writes it somewhere this check does not look.");
 

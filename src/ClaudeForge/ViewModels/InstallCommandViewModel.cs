@@ -94,7 +94,7 @@ public sealed partial class InstallCommandViewModel : ObservableObject
             launched = result.Status is LaunchStatus.Succeeded or LaunchStatus.Cancelled;
             if (!launched)
             {
-                Log.Information("[Install] Run did not launch: {Status} ({Detail})", result.Status, result.Detail);
+                Log.Information("[Install.Command] action=Run launched=false status={Status} detail=\"{Detail}\"", result.Status.ToString(), result.Detail);
             }
         }
         catch (Exception ex) when (ex is Win32Exception

@@ -36,11 +36,11 @@ internal static class LaunchResultLog
                 return;
 
             case LaunchStatus.Unsupported:
-                Log.Information("{Context}: unsupported on this platform ({Detail})", context, result.Detail);
+                Log.Information("[Launch.Result] context=\"{Context}\" status=Unsupported detail=\"{Detail}\"", context, result.Detail);
                 return;
 
             default:
-                Log.Warning("{Context}: {Status} ({Detail})", context, result.Status, result.Detail);
+                Log.Warning("[Launch.Result] context=\"{Context}\" status={Status} detail=\"{Detail}\"", context, result.Status.ToString(), result.Detail);
                 return;
         }
     }
