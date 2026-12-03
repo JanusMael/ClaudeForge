@@ -165,9 +165,6 @@ public sealed record BackupPageText
 
     // ── Progress ───────────────────────────────────────────────────────────
 
-    /// <summary>Creating a directory junction during restore (Windows).</summary>
-    public required string ProgressCreatingJunction { get; init; }
-
     /// <summary>Preparing to archive.</summary>
     public required string ProgressPreparing { get; init; }
 

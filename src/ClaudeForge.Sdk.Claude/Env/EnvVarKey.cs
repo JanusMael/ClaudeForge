@@ -70,7 +70,7 @@ public static class EnvVarKey
     /// would not appear on the Environment page until the user typed
     /// a value into the matching Essentials-page card, since the
     /// schema-driven extraction in
-    /// <c>SchemaTreeBuilder.CollectSuggestedEnvVars</c> only finds env
+    /// <c>ClaudeEnvVarSuggestions.FromSchema</c> only finds env
     /// vars that are mentioned by name in property descriptions.
     /// </remarks>
     public static IReadOnlyList<string> AllWellKnown { get; } =

@@ -709,11 +709,12 @@ public sealed class BackupRestoreViewModelTests
     }
 
     [Fact]
-    public void ShowMsixTab_FalseWhenStatusIsNull()
+    public void ShowExtraTab_FalseWhenTheHostSuppliesNone()
     {
         BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
-        Assert.False(vm.ShowMsixTab,
-            "MsixStatus is null by default → ShowMsixTab must be false on every platform.");
+        Assert.Null(vm.ExtraTab);
+        Assert.False(vm.ShowExtraTab,
+            "A host with no extra tab shows only Backup and Restore, on every platform.");
     }
 
     // ── ShareBackupAsync — null-safety + happy-path delegation ────────────
@@ -802,23 +803,6 @@ public sealed class BackupRestoreViewModelTests
         BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
         vm.OpenFileLocationCommand.Execute(null);
         // Pass = no NullReferenceException trying to deref row.Entry.
-    }
-
-    [Fact]
-    public async Task FixMsixAsync_NotOnWindowsOrNoFix_EarlyReturn()
-    {
-        // FixMsixAsync guards on (!OperatingSystem.IsWindows() || IsBusy)
-        // and on MsixStatus?.NeedsFix != true.  When no MsixStatus is set
-        // the second guard fires immediately and the command returns
-        // without touching IsBusy.
-        StubDialogService dialog = new();
-        BackupRestoreViewModel vm = new(dialog, BackupPageTestOptions.Create());
-
-        await vm.FixMsixCommand.ExecuteAsync(null);
-
-        MessageAssert.Equal(0, dialog.ConfirmCalls,
-            "FixMsix must NOT show a confirm dialog when MsixStatus.NeedsFix is unset.");
-        Assert.False(vm.IsBusy);
     }
 
     [Fact]
@@ -1618,7 +1602,7 @@ public sealed class BackupRestoreViewModelTests
         }
     }
 
-    private sealed class StubDialogService : IDialogService
+    internal sealed class StubDialogService : IDialogService
     {
         public bool ConfirmReturns { get; set; }
         public int ConfirmCalls { get; private set; }

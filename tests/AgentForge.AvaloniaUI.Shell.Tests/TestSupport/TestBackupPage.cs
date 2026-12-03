@@ -108,7 +108,6 @@ internal static class TestBackupPage
             LabelLastBackupJustNow = "LabelLastBackupJustNow",
             LabelLastBackupMinutesFmt = "LabelLastBackupMinutesFmt {0}",
             LabelLastBackupNever = "LabelLastBackupNever",
-            ProgressCreatingJunction = "ProgressCreatingJunction",
             ProgressPreparing = "ProgressPreparing",
             ProgressRestoring = "ProgressRestoring",
             ProgressStarting = "ProgressStarting",

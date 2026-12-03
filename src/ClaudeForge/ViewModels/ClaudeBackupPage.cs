@@ -89,6 +89,10 @@ internal static class ClaudeBackupPage
             return product.DisplayName;
         },
 
+        // Claude Desktop's Windows MSIX fix, shown only on Windows when it has something to fix.
+        // The page's own tab until plans/00008 step 12.
+        ExtraTab = static (page, dialogs) => new MsixFixTabViewModel(page, dialogs),
+
         Text = new BackupPageText
         {
             // Keyed by ArchiveFolder, which is what BackupEngine writes into manifest.clients.
@@ -150,7 +154,6 @@ internal static class ClaudeBackupPage
             LabelLastBackupMinutesFmt = Strings.LabelLastBackupMinutesFmt,
             LabelLastBackupNever = Strings.LabelLastBackupNever,
 
-            ProgressCreatingJunction = Strings.ProgressCreatingJunction,
             ProgressPreparing = Strings.ProgressPreparing,
             ProgressRestoring = Strings.ProgressRestoring,
             ProgressStarting = Strings.ProgressStarting,

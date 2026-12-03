@@ -2,29 +2,10 @@
 # Written by ProductNeutralityTests.WriteAllowList; columns are kind, key, count.
 shape	AgentForge.Core	Bennewitz.Ninja.AgentForge.Core.Settings.ScopeLadder::.cctor new ScopeLadder	1
 shape	AgentForge.Sdk	Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCatalog::.cctor new FootprintCatalog	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	"Create MSIX junction?", msixMsg,	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	"merged into the MSIX path (MSIX wins on conflict) and then removed. ")	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	.Path(_options.CredentialsPathDisplay)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	.Text(" to ").Path(MsixStatus.VirtualisedPath).Text("?\n\n")	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	.Text("Create an NTFS junction from ").Path(MsixStatus.StandardPath)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	2 => TabMsixFixId,	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	CheckForRunningClaudeProcesses();	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	DialogMessage msixMsg = DialogMessage.Builder()	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	MsixFixResult result = await MsixPathProbe.Instance.CreateJunctionAsync(CancellationToken.None);	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	MsixStatus = MsixPathProbe.Instance.Probe();	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	MsixStatus = OperatingSystem.IsWindows() ? MsixPathProbe.Instance.Probe() : null;	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	OnPropertyChanged(nameof(ShowMsixTab));	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	TabMsixFixId => 2,	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	[ObservableProperty] private MsixStatus? _msixStatus;	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	if (MsixStatus?.NeedsFix != true)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	if (index == 2 && !ShowMsixTab)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	partial void OnMsixStatusChanged(MsixStatus? value)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	private async Task FixMsixAsync()	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	private void CheckForRunningClaudeProcesses()	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	public bool ShowMsixTab => OperatingSystem.IsWindows() && MsixStatus?.NeedsFix == true;	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	public const string TabMsixFixId = "msix-fix";	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	return Path.GetFileName(item).Equals(".credentials.json", StringComparison.OrdinalIgnoreCase)	1
-words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	string tab = value switch { 0 => "Backup", 1 => "Restore", 2 => "MsixFix", _ => "?" };	1
 words	src/AgentForge.Core/Backup/BackupEngine.cs	ClaudeForgeSanitizationError: reason,	1
 words	src/AgentForge.Core/Backup/BackupJsonContext.cs	string ClaudeForgeSanitizationError,	1
 words	src/AgentForge.Core/Backup/ExportManifest.cs	LegacyIncludesClaudeCode.HasValue || LegacyIncludesClaudeDesktop.HasValue;	1
@@ -36,40 +17,11 @@ words	src/AgentForge.Core/Backup/ExportManifest.cs	internal static readonly stri
 words	src/AgentForge.Core/Backup/ExportManifest.cs	internal static readonly string LegacyClaudeDesktopFolder = "";	1
 words	src/AgentForge.Core/Backup/ExportManifest.cs	public bool? LegacyIncludesClaudeCode { get; set; }	1
 words	src/AgentForge.Core/Backup/ExportManifest.cs	public bool? LegacyIncludesClaudeDesktop { get; set; }	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	"Claude");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	$"Could not merge contents from {std} into {msix}: {ex.Message}");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	$"Junction created: {std} → {msix}. Restart Claude Desktop for the change to take effect.");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	Arguments = $"/c mklink /J \"{std}\" \"{msix}\"",	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	HasMsixInstall: virtualised != null,	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	MergeContents(std, msix);	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	MsixStatus status = Probe();	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	bool HasMsixInstall,	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	if (!status.HasMsixInstall)	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	if (HasCmdMetachars(std) || HasCmdMetachars(msix))	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public MsixStatus Probe()	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public async Task<MsixFixResult> CreateJunctionAsync(CancellationToken ct)	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public sealed class MsixPathProbe	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public sealed record MsixFixResult(bool Succeeded, string Message);	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public sealed record MsixStatus(	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	public static readonly MsixPathProbe Instance = new();	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(false,	4
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(false, "Could not launch cmd.exe to create the junction.");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(false, "MSIX fix is only applicable on Windows.");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(false, "No MSIX Claude Desktop install detected.");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(false, $"Failed to invoke mklink: {ex.Message}");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(true,	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixFixResult(true, "A junction is already in place — nothing to do.");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixStatus(	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	return new MsixStatus(false, null, StandardAppDataPath, false, false);	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	string candidate = Path.Combine(match, "LocalCache", "Roaming", "Claude");	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	string msix = status.VirtualisedPath!;	1
-words	src/AgentForge.Core/Backup/MsixPathProbe.cs	string? match = Directory.EnumerateDirectories(packages, "Claude_*", SearchOption.TopDirectoryOnly)	1
 words	src/AgentForge.Core/Backup/RestoreEngine.cs	$"ClaudeRestore-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Path.GetRandomFileName()[..4]}");	1
 words	src/AgentForge.Core/Backup/RestoreSidecarCleanup.cs	public static Result Run(string claudeHome, Action<int>? onProgress = null)	1
 words	src/AgentForge.Core/Backup/RestoreSidecarCleanup.cs	string home = claudeHome;	1
 words	src/AgentForge.Core/Backup/TextRedactor.cs	[GeneratedRegex(@"sk-ant-[A-Za-z0-9_\-]{40,}")]	1
 words	src/AgentForge.Core/Backup/TextRedactor.cs	private static partial Regex AnthropicKeyRegex();	1
 words	src/AgentForge.Core/Backup/TextRedactor.cs	s = AnthropicKeyRegex().Replace(s, JsonRedactor.RedactedMarker);	1
-words	src/AgentForge.Core/Schema/SchemaTreeBuilder.cs	if ((token.Contains("ANTHROPIC_") || token.Contains("CLAUDE")) && seen.Add(token))	1
 words	src/AgentForge.Core/Settings/ScopeLadder.cs	"claude",	1
 words	src/AgentForge.Core/Updates/GithubReleaseChecker.cs	public const string DefaultRepository = "JanusMael/ClaudeForge";	1
