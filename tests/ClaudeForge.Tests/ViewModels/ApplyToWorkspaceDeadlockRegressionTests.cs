@@ -65,7 +65,7 @@ public sealed class ApplyToWorkspaceDeadlockRegressionTests
         // intermediate RebuildEditors call — that would replace `editorBefore`
         // with a fresh instance.
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         // Capture the editor instance BEFORE the write.
@@ -101,7 +101,7 @@ public sealed class ApplyToWorkspaceDeadlockRegressionTests
             MakeNode("b", "b"),
             MakeNode("c", "c"),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         foreach (StringEditor? editor in vm.Editors.Cast<StringEditor>())

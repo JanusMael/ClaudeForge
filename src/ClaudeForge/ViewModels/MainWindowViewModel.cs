@@ -350,8 +350,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     // dropdown on any Claude Code (or Desktop) page propagates to all other
     // pages in that section.  The contexts survive workspace reloads so the
     // user's selected scope is preserved across file-watcher reloads.
-    private readonly SharedScopeContext _ccScopeContext = new(ConfigScope.User);
-    private readonly SharedScopeContext _dtScopeContext = new(ConfigScope.User);
+    private readonly SharedScopeContext _ccScopeContext = new(ClaudeConfigScopes.User);
+    private readonly SharedScopeContext _dtScopeContext = new(ClaudeConfigScopes.User);
 
     // Per-header expand/collapse state, persisted to ClaudeForge-gui-state.json
     private readonly Dictionary<string, bool> _navHeaderExpanded;
@@ -3692,21 +3692,21 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     {
         // Source from the SDK client's EditableScopes (4.3.7 step 7).
         // Pre-load fallback: at least User so the ComboBox has a sensible default.
-        _ccScopeContext.AvailableScopes = ClaudeCodeSdk?.EditableScopes ?? [ConfigScope.User];
-        _dtScopeContext.AvailableScopes = [ConfigScope.User]; // Desktop is always User-only
+        _ccScopeContext.AvailableScopes = ClaudeCodeSdk?.EditableScopes ?? [ClaudeConfigScopes.User];
+        _dtScopeContext.AvailableScopes = [ClaudeConfigScopes.User]; // Desktop is always User-only
 
         // If the previously selected scope is no longer available (e.g. a project was
         // closed), fall back to User so the UI doesn't retain a stale selection.
         if (!_ccScopeContext.AvailableScopes.Contains(_ccScopeContext.EditingScope))
         {
-            _ccScopeContext.EditingScope = ConfigScope.User;
+            _ccScopeContext.EditingScope = ClaudeConfigScopes.User;
         }
 
         // Desktop is always single-scope (User only).  Unconditionally snap the
         // editing scope back to User on every reload so any stale value that crept
         // in (e.g. via an Avalonia binding artefact during a DataContext switch)
         // is cleared before the nav tree is rebuilt.
-        _dtScopeContext.EditingScope = ConfigScope.User;
+        _dtScopeContext.EditingScope = ClaudeConfigScopes.User;
     }
 
     /// <summary>
@@ -4099,11 +4099,11 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         ClaudeCodeSdk?.Dispose();
         ClaudeCodeSdk = ClaudeCodeClient.FromExistingWorkspace(
-            _env, ccCandidate, ConfigScope.User, _schemaRegistry, writer);
+            _env, ccCandidate, ClaudeConfigScopes.User, _schemaRegistry, writer);
 
         ClaudeDesktopSdk?.Dispose();
         ClaudeDesktopSdk = ClaudeDesktopClient.FromExistingWorkspace(
-            dtCandidate, ConfigScope.User, _schemaRegistry, writer);
+            dtCandidate, ClaudeConfigScopes.User, _schemaRegistry, writer);
 
         // Recompute the install-guidance banner.
         //

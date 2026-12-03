@@ -16,6 +16,7 @@ using Bennewitz.Ninja.AppServices.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Serilog;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 // Alias the SDK so the SDK client type and Changed event args don't clash
 // with anything else in this file. Mirrors the editor migrations from 4.3.6.
@@ -723,7 +724,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
         try
         {
             LayeredValue layered = _client!.GetLayeredValueSnapshot("env");
-            JsonObject? existing = layered.GetValueAt(ConfigScope.User) as JsonObject;
+            JsonObject? existing = layered.GetValueAt(ClaudeConfigScopes.User) as JsonObject;
 
             JsonObject updated = new();
             if (existing != null)
@@ -748,11 +749,11 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
             {
                 if (updated.Count == 0)
                 {
-                    _client.RemoveValue("env", ConfigScope.User);
+                    _client.RemoveValue("env", ClaudeConfigScopes.User);
                 }
                 else
                 {
-                    _client.SetValue("env", updated, ConfigScope.User);
+                    _client.SetValue("env", updated, ClaudeConfigScopes.User);
                 }
             }
             finally

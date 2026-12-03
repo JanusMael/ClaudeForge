@@ -23,12 +23,13 @@ Source: `ConfigScope.cs`.
 **It is a `readonly record struct`, not an `enum`** (Phase 3). Three consequences
 that the compiler will not always warn you about:
 
-- **`default(ConfigScope)` is `Managed`**, exactly as the enum's `default` was. This
-  is why the struct is backed by a single ordinal rather than a record of
-  `(Id, Priority, DisplayName, IsReadOnly)`: a dozen editors declare
-  `private ConfigScope _lastScope;` with no initialiser and depend on it. The
-  richer shape compiles, passes 2,791 of 2,792 tests, and silently changes what
-  those fields mean.
+- **A `default(ConfigScope)` is not a scope** (since plans/00008 step 13b). It names no
+  ladder, so `Ladder`, `Id`, `DisplayName` and `IsReadOnly` throw and `ToString()` returns
+  `ConfigScope.NoScopeText`. It was `Managed` until then, exactly as the enum's `default`
+  was, and a dozen editors declared `private ConfigScope _lastScope;` with no initialiser and
+  depended on it; Phase 3 measured that a shape changing what those fields meant passed
+  2,791 of 2,792 tests. They now say what they start at, and `NoDefaultScopeOrCategoryTests`
+  bans default-producing expressions in `src/`.
 - **`ToString()` is consumed as data.** Three AXAML converters resolve brushes, tooltips
   and labels through the name, and `ConfigScopeAdapter` takes `Id` from `ConfigScope.Id` and
   upper-cases `DisplayName` for the chiclets. It must keep returning `"Managed"` /
@@ -37,14 +38,19 @@ that the compiler will not always warn you about:
   compile-time constant. Use an overload (or `ConfigScope?` plus a coalesce when other
   optional parameters follow), and `when` guards instead of constant patterns.
 
-`ConfigScope.All` replaces `Enum.GetValues<ConfigScope>()` and preserves declaration
+A ladder's `All` replaces `Enum.GetValues<ConfigScope>()` and preserves declaration
 order, which is visible: the scope legend and the property editor's per-scope rows
 render in it. `ConfigScope.IsReadOnly` marks the policy-controlled rungs — **use it
 instead of comparing against `Managed`** in product-neutral code, because another
 product's ladder may have more than one (OpenCode has managed *and* macOS MDM).
 
-All of the above is pinned by `tests/AgentForge.Core.Tests/Settings/ConfigScopeTests.cs`;
-every assertion there exists because its failure is otherwise silent.
+⛔ **Core names no scope** (since plans/00008 step 13c). The table above is Claude's ladder,
+and it and its four scopes live in `ClaudeForge.Sdk.Claude` as `ClaudeConfigScopes`.
+Claude's names, ordinals, ids and order are pinned by
+`tests/ClaudeForge.Sdk.Claude.Tests/Settings/ConfigScopeTests.cs`; the type's own behaviour —
+default, equality, ordering — by `tests/AgentForge.Core.Tests/Settings/ConfigScopeTests.cs`, on
+the neutral test product's ladder. Every assertion in either exists because its failure is
+otherwise silent.
 
 ### 1.1 `ScopeLadder` — the ladder is the product's, not this assembly's (Phase 4f)
 
@@ -62,26 +68,20 @@ supplies `IMergePolicy`. A ladder is an ordered list of `ScopeRung(Name, IsReadO
 other way round inverts precedence everywhere with no other symptom (reversing Claude's
 fails **26** tests).
 
-⚠ **Three things not to "simplify":**
+⚠ **Two things not to "simplify":**
 
-- **`ScopeLadder.Default` IS Claude's ladder, and a scope built from it stores `null`** for
-  its ladder field. That is what keeps `default(ConfigScope) == Managed` under plain struct
-  equality, and what keeps the four `ConfigScope` statics equal to the scopes a Claude client
-  hands out. Roughly 1,100 test sites name `ConfigScope.User`; without the null encoding they
-  would all compare unequal to the client's own `User`.
-- **`ClaudeConfigClientBase.Scopes` returns `ScopeLadder.Default`, not a fresh instance.**
-  Ladder identity is by instance, so a private copy of the same four rungs produces scopes
-  that compare unequal to everything else. A product holds **one** ladder and hands it out.
-- **`_isDefault` is a field, not `ReferenceEquals(this, Default)`.** `Default`'s own
-  constructor builds its scope list, and at that moment the `Default` property is still
-  `null` — so the reference test is false during exactly the one construction that needs it
-  true, and `ConfigScope.All`'s scopes end up unequal to `ConfigScope.Managed`. Two
-  `ConfigScopeTests` catch the broken form; ⚠ `ConfigScopeAdapterTests` does **not**, because its
-  cache is built from `ConfigScope.All` and stays self-consistent while being wrong.
+- **A product holds ONE ladder instance and hands it out.** Ladder identity is by instance, so
+  a private copy of the same rungs produces scopes that compare unequal to everything else.
+  `ClaudeConfigClientBase.Scopes` returns `ClaudeConfigScopes.Ladder` for that reason, and the
+  neutral test product's `NeutralTestProduct.Ladder` is likewise a single static instance.
+- **Every scope carries its ladder.** Until plans/00008 step 13b a scope on Claude's default
+  ladder stored `null`, so that `default(ConfigScope)` equalled `Managed`; that encoding is
+  gone, and a default scope names no ladder and throws.
 
 Scope questions in product-neutral code go to the ladder (`Scopes.DefaultEditableScope`),
-never to a named scope. Claude-specific code — the discoverer, the scope legend, the
-converters — may still name `ConfigScope.Managed` freely.
+never to a named scope — and since step 13c this assembly has no named scope to reach for.
+Claude-specific code — the discoverer, the scope legend, the converters — names
+`ClaudeConfigScopes.Managed` and its siblings freely.
 
 ⓘ **`ConfigFileDiscoverer` is Claude's now** (`ClaudeForge.Sdk.Claude/FileIO`, plans/00008
 step 11), so the ten places it names a scope are Claude code naming Claude's scopes. Each product
@@ -97,18 +97,12 @@ This section used to document a hard invariant: `_cache` was an array indexed by
 `(int)scope`, so its entries had to appear in `ConfigScope` numeric order, and getting
 it wrong made `For(ConfigScope.User)` silently return another scope's wrapper.
 
-**That invariant no longer exists.** `_cache` is now a dictionary built from
-`ConfigScope.All`, so a scope cannot be mis-mapped by reordering, and a scope added to
-the ladder is wrapped automatically instead of falling off the end of a hand-maintained
-array:
+**That invariant no longer exists.** `_cache` is now a dictionary populated on demand from
+whatever scope is asked for, so a scope cannot be mis-mapped by reordering, and a scope from
+any product's ladder is wrapped instead of falling off the end of a hand-maintained array.
 
-```csharp
-private static readonly Dictionary<ConfigScope, ConfigScopeAdapter> _cache =
-    ConfigScope.All.ToDictionary(scope => scope, scope => new ConfigScopeAdapter(scope));
-```
-
-`ToLibraryPriority` likewise derives from `ConfigScope.All.Count - 1` rather than the
-literal `3`, so extending the ladder no longer pushes every priority off by one.
+`ToLibraryPriority` likewise derives from the scope's own ladder (`scope.Ladder.All.Count - 1 - scope.Ordinal`)
+rather than the literal `3`, so extending the ladder no longer pushes every priority off by one.
 
 Nothing here needs to stay in step with anything else by hand. Kept as a section only
 because the invariant was load-bearing for long enough that its absence is worth stating
@@ -209,7 +203,7 @@ behaviour and one of the two products depends on it.
 document that contains the key. `LayeredValue.Entries` therefore CAN
 legitimately contain multiple entries at the same `Scope` — most commonly
 when `~/.claude/managed-settings.d/` contains several drop-in files, each
-producing its own `SettingsDocument` at `ConfigScope.Managed`.
+producing its own `SettingsDocument` at Claude's `Managed` (`ClaudeConfigScopes.Managed`).
 
 **Implication for callers that filter by scope**: you must `.Distinct()` the
 projection or the user sees duplicate scope-indicator chiclets in the editor

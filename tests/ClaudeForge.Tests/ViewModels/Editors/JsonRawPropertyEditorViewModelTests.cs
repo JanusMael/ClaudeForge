@@ -35,8 +35,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Initial_NoLayeredEntry_TextEmpty_NotModified()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         Assert.Equal(string.Empty, vm.Text);
         Assert.False(vm.IsModified);
@@ -47,10 +47,10 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void LoadFromLayered_HydratesPrettyJson_FromScopeValue()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
         JsonObject obj = new() { ["sonnet"] = "anthropic.claude-3.5-sonnet" };
 
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         OrdinalAssert.Contains("sonnet", vm.Text);
         OrdinalAssert.Contains("anthropic.claude-3.5-sonnet", vm.Text);
@@ -63,8 +63,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Edit_ValidJson_ParsesAndMarksModified()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.Text = """{"a":"b"}""";
 
@@ -79,8 +79,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Edit_InvalidJson_SetsParseError_AndToJsonValueRefuses()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         // Garbage text: schema banner WAS getting "test" written; this
         // editor must refuse instead.
@@ -95,8 +95,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Edit_InvalidThenValid_RecoversAndWrites()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.Text = "not-json{";
         Assert.NotNull(vm.ParseError);
@@ -111,9 +111,9 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Clear_RevertsToInherited()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
         JsonObject obj = new() { ["a"] = "b" };
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.True(vm.IsModified);
 
@@ -127,8 +127,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void WhitespaceOnly_TreatedAsCleared()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.Text = "   \n   \t  ";
 
@@ -145,9 +145,9 @@ public class JsonRawPropertyEditorViewModelTests
         // JSON blob when they hit Reset after editing.  The fix restores
         // the at-load JSON via LoadFromLayered.  See
         // McpServerListEditorViewModelTests for the rationale.
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
         JsonObject obj = new() { ["a"] = "b" };
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         Assert.True(vm.Text.Contains("\"a\""), "precondition: load populated Text");
         Assert.True(vm.IsModified);
 
@@ -165,7 +165,7 @@ public class JsonRawPropertyEditorViewModelTests
     public void ResetCommand_WithoutPriorLoad_FallsBackToClear()
     {
         // Edge case: Reset before LoadFromLayered ran.
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
         vm.IsModified = true;
         vm.Text = """{"x":1}""";
 
@@ -184,15 +184,15 @@ public class JsonRawPropertyEditorViewModelTests
         // scalar (like the user's "modelOverrides": "test" repro), the editor
         // should still hydrate without crashing — it just shows the scalar
         // JSON for the user to edit.
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        ScopeEntry entry = new(ConfigScope.User, JsonValue.Create("test"), "/fake");
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        ScopeEntry entry = new(ClaudeConfigScopes.User, JsonValue.Create("test"), "/fake");
         LayeredValue layered = new("modelOverrides", [entry])
         {
             EffectiveValue = JsonValue.Create("test"),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         OrdinalAssert.Contains("test", vm.Text);
         Assert.True(vm.IsModified);
@@ -218,8 +218,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Format_ReindentsCompactJson_KeepingItValid()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.Text = """{"a":1,"b":{"c":2}}""";
 
         vm.FormatCommand.Execute(null);
@@ -232,8 +232,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Format_InvalidJson_IsNoOp_LeavesParseError()
     {
-        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ComplexSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.Text = "not-json{";
 
         vm.FormatCommand.Execute(null);
@@ -245,8 +245,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Structure_WrongRootKind_WarnsButDoesNotBlockWrite()
     {
-        JsonRawPropertyEditorViewModel vm = new(ArraySchema(), ConfigScope.User);
-        vm.LoadFromLayered(Empty("sandbox.enabledPlatforms"), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ArraySchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty("sandbox.enabledPlatforms"), ClaudeConfigScopes.User);
 
         // Schema wants an array; the user typed an object.
         vm.Text = """{"a":1}""";
@@ -261,8 +261,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Structure_MissingRequiredProperty_Warns()
     {
-        JsonRawPropertyEditorViewModel vm = new(ObjectSchemaWithRequired(), ConfigScope.User);
-        vm.LoadFromLayered(Empty("theming"), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ObjectSchemaWithRequired(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty("theming"), ClaudeConfigScopes.User);
 
         vm.Text = "{}"; // missing the required "base"
 
@@ -274,8 +274,8 @@ public class JsonRawPropertyEditorViewModelTests
     [Fact]
     public void Structure_ValidShape_ClearsWarning()
     {
-        JsonRawPropertyEditorViewModel vm = new(ObjectSchemaWithRequired(), ConfigScope.User);
-        vm.LoadFromLayered(Empty("theming"), ConfigScope.User);
+        JsonRawPropertyEditorViewModel vm = new(ObjectSchemaWithRequired(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(Empty("theming"), ClaudeConfigScopes.User);
 
         vm.Text = "{}";
         MessageAssert.NotNull(vm.SchemaError, "precondition: empty object is missing required 'base'");

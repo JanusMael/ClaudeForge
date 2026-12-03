@@ -41,7 +41,7 @@ public sealed class HookUnknownEventValidationTests
 
     private static SettingsWorkspace WorkspaceWithUnknownEvent(string eventName)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
 
         JsonObject hookEntry = new()
@@ -54,7 +54,7 @@ public sealed class HookUnknownEventValidationTests
             }),
         };
         JsonObject hooks = new() { [eventName] = new JsonArray(hookEntry) };
-        ws.SetValue("hooks", hooks, ConfigScope.User);
+        ws.SetValue("hooks", hooks, ClaudeConfigScopes.User);
         return ws;
     }
 

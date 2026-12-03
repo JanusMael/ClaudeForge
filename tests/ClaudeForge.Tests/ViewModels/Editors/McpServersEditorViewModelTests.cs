@@ -31,7 +31,7 @@ public class McpServersEditorViewModelTests
     [Fact]
     public void AddServer_AddsToCollection()
     {
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
         vm.NewServerName = "my-server";
         vm.AddServerCommand.Execute(null);
 
@@ -43,7 +43,7 @@ public class McpServersEditorViewModelTests
     [Fact]
     public void AddServer_NoDuplicateNames()
     {
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
         vm.NewServerName = "dup";
         vm.AddServerCommand.Execute(null);
         vm.NewServerName = "dup";
@@ -55,7 +55,7 @@ public class McpServersEditorViewModelTests
     [Fact]
     public void RemoveServer_RemovesAndUpdateSelection()
     {
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
         vm.NewServerName = "a";
         vm.AddServerCommand.Execute(null);
         vm.NewServerName = "b";
@@ -81,8 +81,8 @@ public class McpServersEditorViewModelTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Servers);
         Assert.Equal("context7", vm.Servers[0].Name);
@@ -93,7 +93,7 @@ public class McpServersEditorViewModelTests
     [Fact]
     public void ToJsonValue_RoundTrips()
     {
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
         vm.NewServerName = "myserver";
         vm.AddServerCommand.Execute(null);
         McpServerEntry srv = vm.Servers[0];
@@ -137,15 +137,15 @@ public class McpServersEditorViewModelTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         McpServerEntry beta = vm.Servers.First(s => s.Name == "beta");
         vm.SelectedServer = beta;
         Assert.Equal("beta", vm.SelectedServer?.Name);
 
         // Save flow runs → workspace.Changed → RebuildEditors → LoadFromLayered.
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.NotNull(vm.SelectedServer);
         MessageAssert.Equal("beta", vm.SelectedServer!.Name,
@@ -172,8 +172,8 @@ public class McpServersEditorViewModelTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         MessageAssert.Equal("alpha", vm.SelectedServer?.Name,
             "First load with no prior selection should pick the first server.");
@@ -199,8 +199,8 @@ public class McpServersEditorViewModelTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, initial), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, initial), ClaudeConfigScopes.User);
         vm.SelectedServer = vm.Servers.First(s => s.Name == "beta");
 
         // beta is gone after external edit.
@@ -212,7 +212,7 @@ public class McpServersEditorViewModelTests
                 ["command"] = "alpha-cmd",
             },
         };
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, afterRemoval), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, afterRemoval), ClaudeConfigScopes.User);
 
         MessageAssert.Equal("alpha", vm.SelectedServer?.Name,
             "When the prior server is gone, selection should fall back to first available, not stay null.");
@@ -221,7 +221,7 @@ public class McpServersEditorViewModelTests
     [Fact]
     public void Reset_ClearsServers()
     {
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
         vm.NewServerName = "x";
         vm.AddServerCommand.Execute(null);
         vm.ResetToInheritedCommand.Execute(null);
@@ -250,8 +250,8 @@ public class McpServersEditorViewModelTests
     {
         // Only User scope in layered → no OTHER scopes → empty badge list.
         JsonObject userObj = MakeServerObject("my-server");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, userObj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, userObj), ClaudeConfigScopes.User);
         Assert.Empty(vm.OtherScopesWithData);
     }
 
@@ -263,16 +263,16 @@ public class McpServersEditorViewModelTests
         JsonObject projObj = MakeServerObject("project-server");
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Project, projObj, "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, projObj, "/p"),
         ];
         LayeredValue layered = new("mcpServers", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
         Assert.Single(vm.OtherScopesWithData);
         // Step 3a: OtherScopesWithData is now IReadOnlyList<IEditorScope>; compare via Id.
         Assert.Equal("project", vm.OtherScopesWithData[0].Id);
@@ -292,17 +292,17 @@ public class McpServersEditorViewModelTests
         JsonObject managed2 = MakeServerObject("managed-server-2");
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Managed, managed1, "/m1"),
-            new ScopeEntry(ConfigScope.Managed, managed2, "/m2"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Managed, managed1, "/m1"),
+            new ScopeEntry(ClaudeConfigScopes.Managed, managed2, "/m2"),
         ];
         LayeredValue layered = new("mcpServers", entries)
         {
             EffectiveValue = managed1,
-            EffectiveScope = ConfigScope.Managed,
+            EffectiveScope = ClaudeConfigScopes.Managed,
         };
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         MessageAssert.Equal(1, vm.OtherScopesWithData.Count,
             "Two Managed-scope entries must collapse into a single Managed badge.");
@@ -318,16 +318,16 @@ public class McpServersEditorViewModelTests
         JsonObject projObj = MakeServerObject("project-server");
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Project, projObj, "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, projObj, "/p"),
         ];
         LayeredValue layered = new("mcpServers", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         // Add an unsaved server.
         vm.NewServerName = "unsaved-server";
@@ -352,8 +352,8 @@ public class McpServersEditorViewModelTests
         // Regression: IsModified must be true after loading when the editing scope has an
         // explicit value — otherwise existing servers can never be saved.
         JsonObject obj = MakeServerObject("my-server");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.True(vm.IsModified,
             "IsModified should be true when the scope has an explicit value.");
@@ -363,8 +363,8 @@ public class McpServersEditorViewModelTests
     public void LoadFromLayered_ClearsIsModified_WhenScopeHasNoValue()
     {
         // Loading with no value at the editing scope should leave IsModified = false.
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("mcpServers", []), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("mcpServers", []), ClaudeConfigScopes.User);
 
         Assert.False(vm.IsModified,
             "IsModified should be false when there is no value at the editing scope.");
@@ -377,8 +377,8 @@ public class McpServersEditorViewModelTests
         // which cleared the flag and caused the removal to be silently discarded on save.
         // The fix: user-initiated removals must keep IsModified = true.
         JsonObject obj = MakeServerObject("server-to-remove");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Servers.Count, "Setup: one server loaded");
 
         vm.RemoveServerCommand.Execute(vm.Servers[0]);
@@ -402,8 +402,8 @@ public class McpServersEditorViewModelTests
         // PropertyChanged(IsModified) on every user mutation when the flag is already
         // true. This test asserts that contract directly.
         JsonObject obj = MakeServerObject("loaded-server");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Setup: IsModified is already true after load.");
 
         int fired = 0;
@@ -431,8 +431,8 @@ public class McpServersEditorViewModelTests
         // but for the add path — which suffered from the same no-op assignment when
         // loading data that already pre-flipped IsModified.
         JsonObject obj = MakeServerObject("existing");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -464,8 +464,8 @@ public class McpServersEditorViewModelTests
     public void EditingCommandOnLoadedServer_FiresIsModifiedPropertyChanged()
     {
         JsonObject obj = MakeServerObject("loaded");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Servers.Count, "Setup: one server loaded.");
 
         int fired = 0;
@@ -488,8 +488,8 @@ public class McpServersEditorViewModelTests
     public void AddingArgToLoadedServer_FiresIsModifiedPropertyChanged()
     {
         JsonObject obj = MakeServerObject("loaded");
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -520,8 +520,8 @@ public class McpServersEditorViewModelTests
                 ["args"] = new JsonArray { "-y", "loaded" },
             },
         };
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         Assert.True(vm.Servers[0].Args.Count >= 1, "Setup: at least one Arg loaded.");
 
         int fired = 0;
@@ -577,10 +577,10 @@ public class McpServersEditorViewModelTests
             {
                 ["from-layered"] = new JsonObject { ["command"] = "/bin/cat" },
             };
-            LayeredValue layered = LayeredWithServers(ConfigScope.User, divergent);
+            LayeredValue layered = LayeredWithServers(ClaudeConfigScopes.User, divergent);
 
-            McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             MessageAssert.Equal(1, vm.Servers.Count, "SDK path should yield exactly the SDK-set server.");
             Assert.Equal("from-sdk", vm.Servers[0].Name);
@@ -617,10 +617,10 @@ public class McpServersEditorViewModelTests
                 ["args"] = new JsonArray("hello"),
             },
         };
-        LayeredValue layered = LayeredWithServers(ConfigScope.User, legacy);
+        LayeredValue layered = LayeredWithServers(ClaudeConfigScopes.User, legacy);
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         Assert.Single(vm.Servers);
         Assert.Equal("legacy", vm.Servers[0].Name);
@@ -653,10 +653,10 @@ public class McpServersEditorViewModelTests
                     McpTransport.StreamableHttp,
                     Url: "https://api.example.com"));
 
-            McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User, client);
+            McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User, client);
             vm.LoadFromLayered(
-                LayeredWithServers(ConfigScope.User, new JsonObject()),
-                ConfigScope.User);
+                LayeredWithServers(ClaudeConfigScopes.User, new JsonObject()),
+                ClaudeConfigScopes.User);
 
             Assert.Single(vm.Servers);
             MessageAssert.Equal("http", vm.Servers[0].Type,
@@ -692,8 +692,8 @@ public class McpServersEditorViewModelTests
             ["alpha"] = new JsonObject { ["command"] = "echo a" },
             ["beta"] = new JsonObject { ["command"] = "echo b" },
         };
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithServers(ConfigScope.User, loaded), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithServers(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Precondition: load with two servers flags IsModified=true.");
 
         int fired = 0;

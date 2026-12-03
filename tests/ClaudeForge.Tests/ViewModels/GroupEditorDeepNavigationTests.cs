@@ -29,7 +29,7 @@ public sealed class GroupEditorDeepNavigationTests
         // existed when main wrote this test. The shapes come from the branch's own callers, not
         // invented here.
         SettingsWorkspace workspace = new(
-            [new SettingsDocument(ConfigScope.User, "User.json", root, isReadOnly: false)],
+            [new SettingsDocument(ClaudeConfigScopes.User, "User.json", root, isReadOnly: false)],
             ClaudeMergePolicy.Instance);
 
         List<SchemaNode> nodes = [new("model", "model") { ValueType = SchemaValueType.String }];

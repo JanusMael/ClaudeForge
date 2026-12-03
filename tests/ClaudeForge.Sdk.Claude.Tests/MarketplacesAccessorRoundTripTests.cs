@@ -19,14 +19,14 @@ public sealed class MarketplacesAccessorRoundTripTests
     private static SettingsWorkspace MakeWorkspace(JsonObject marketplacesBlock)
     {
         JsonObject root = new() { ["extraKnownMarketplaces"] = (JsonObject)marketplacesBlock.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", root, isReadOnly: false);
         return new SettingsWorkspace([doc], ClaudeMergePolicy.Instance);
     }
 
     private static ClaudeCodeClient MakeClient(SettingsWorkspace ws)
     {
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
     }
 
     [Fact]
@@ -75,7 +75,7 @@ public sealed class MarketplacesAccessorRoundTripTests
         MarketplaceEntry entry = client.Marketplaces.Get("mp1")!;
         client.Marketplaces.Set(entry);
 
-        JsonObject output = (JsonObject)client.GetScopeValue("extraKnownMarketplaces", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("extraKnownMarketplaces", ClaudeConfigScopes.User)!;
         JsonObject mp = output["mp1"]!.AsObject();
         Assert.True(mp.ContainsKey("description"),
             "Description must round-trip. Output:\n" +
@@ -106,7 +106,7 @@ public sealed class MarketplacesAccessorRoundTripTests
         MarketplaceEntry entry = client.Marketplaces.Get("mp1")!;
         client.Marketplaces.Set(entry);
 
-        JsonObject output = (JsonObject)client.GetScopeValue("extraKnownMarketplaces", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("extraKnownMarketplaces", ClaudeConfigScopes.User)!;
         JsonObject sourceObj = output["mp1"]!.AsObject()["source"]!.AsObject();
         Assert.True(sourceObj.ContainsKey("futureField"));
         Assert.Equal("value", sourceObj["futureField"]!.GetValue<string>());

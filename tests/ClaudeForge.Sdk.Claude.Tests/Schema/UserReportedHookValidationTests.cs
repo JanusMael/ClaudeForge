@@ -164,12 +164,12 @@ public sealed class UserReportedHookValidationTests
         {
             ["hooks"] = BuildUserHooksBlock(),
         };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         // Simulate the user's edit: change permissions.defaultMode (anything
         // unrelated to hooks). The doc must be dirty for ValidateWorkspaceAsync
         // to visit it. "default" is in the schema's enum.
-        ws.SetValue("permissions", new JsonObject { ["defaultMode"] = "default" }, ConfigScope.User);
+        ws.SetValue("permissions", new JsonObject { ["defaultMode"] = "default" }, ClaudeConfigScopes.User);
         return ws;
     }
 
@@ -215,10 +215,10 @@ public sealed class UserReportedHookValidationTests
         // Skip the SetValue call — just check the validator on a dirty doc
         // whose Root equals the user's structure.
         JsonObject initialRoot = new() { ["hooks"] = BuildUserHooksBlock() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         // Force-dirty by setting an unrelated key.
-        ws.SetValue("model", JsonValue.Create("opus"), ConfigScope.User);
+        ws.SetValue("model", JsonValue.Create("opus"), ClaudeConfigScopes.User);
 
         IReadOnlyList<SchemaValidationError> errors = await registry.ValidateWorkspaceAsync(ws, product: ClaudeProducts.ClaudeCodeProductFor(ClaudeEnvironment.Empty), ct: TestContext.Current.CancellationToken);
 

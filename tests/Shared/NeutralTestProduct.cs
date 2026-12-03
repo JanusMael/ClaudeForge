@@ -18,9 +18,9 @@ namespace Bennewitz.Ninja.AgentForge.Testing;
 /// neutral.
 /// </para>
 /// <para>
-/// ⚠ <b>Its ladder is <see cref="ScopeLadder.Default"/> until step 13c.</b> Until 13a, the shell
-/// still falls back to the <see cref="ConfigScope"/> statics, so a ladder of its own would test
-/// that fallback, not the product. 13c gives it one in the same change that moves the defaults.
+/// ⚠ <b>Its ladder is its own since step 13c</b>, which moved Claude's out of Core. Its rungs
+/// keep Claude's shape (four, the top one read-only) so the engines' precedence tests read the
+/// same, and differ in every name, so a test fails if an engine still reaches for Claude's.
 /// </para>
 /// <para>
 /// ⚠ <b>It has no bundled schema.</b> <see cref="SchemaFileName"/> names no resource, so a backup
@@ -67,8 +67,32 @@ internal static class NeutralTestProduct
     /// <summary>The credential file in the home, archived only on an explicit opt-in.</summary>
     public const string CredentialFileName = "token.json";
 
-    /// <summary>The ladder this product's scopes come from; see the class remarks.</summary>
-    public static ScopeLadder Ladder => ScopeLadder.Default;
+    /// <summary>
+    /// The ladder this product's scopes come from: four rungs, the top one read-only, named
+    /// differently from Claude's on purpose.
+    /// </summary>
+    /// <remarks>
+    /// ⛔ One instance. Scope equality is by ladder instance and ordinal, so a scope taken from a
+    /// rebuilt copy would equal none of these.
+    /// </remarks>
+    public static ScopeLadder Ladder { get; } = new(
+        "neutral-test",
+        new ScopeRung("Policy", IsReadOnly: true),
+        new ScopeRung("Machine", IsReadOnly: false),
+        new ScopeRung("Workspace", IsReadOnly: false),
+        new ScopeRung("Personal", IsReadOnly: false));
+
+    /// <summary>The read-only policy rung, ordinal 0.</summary>
+    public static ConfigScope Policy => Ladder.ScopeAt(0);
+
+    /// <summary>The machine rung, ordinal 1.</summary>
+    public static ConfigScope Machine => Ladder.ScopeAt(1);
+
+    /// <summary>The workspace rung, ordinal 2.</summary>
+    public static ConfigScope Workspace => Ladder.ScopeAt(2);
+
+    /// <summary>The personal rung, ordinal 3, and the default editable scope.</summary>
+    public static ConfigScope Personal => Ladder.ScopeAt(3);
 
     /// <summary>The live config file for a product rooted at <paramref name="root"/>.</summary>
     public static string ConfigPath(string root) => Path.Combine(root, ConfigFileName);
@@ -229,10 +253,10 @@ internal static class NeutralTestProduct
     /// </remarks>
     public static IReadOnlyList<DiscoveredFile> DiscoverFiles(string? projectRoot)
     {
-        List<DiscoveredFile> files = [Describe(ConfigScope.User, Path.Combine(UserHome, "settings.json"))];
+        List<DiscoveredFile> files = [Describe(NeutralTestProduct.Personal, Path.Combine(UserHome, "settings.json"))];
         if (!string.IsNullOrEmpty(projectRoot))
         {
-            files.Add(Describe(ConfigScope.Project,
+            files.Add(Describe(NeutralTestProduct.Workspace,
                 Path.Combine(projectRoot, HomeDirectoryName, "settings.json")));
         }
 

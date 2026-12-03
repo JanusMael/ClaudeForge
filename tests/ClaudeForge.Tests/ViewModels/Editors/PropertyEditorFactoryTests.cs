@@ -17,42 +17,42 @@ public class PropertyEditorFactoryTests
     public void Boolean_CreatesBooleanEditor()
     {
         Assert.IsAssignableFrom<LibVm.BooleanPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Boolean), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Boolean), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void String_CreatesStringEditor()
     {
         Assert.IsAssignableFrom<LibVm.StringPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.String), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.String), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Path_CreatesPathEditor()
     {
         Assert.IsAssignableFrom<LibVm.PathPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Path), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Path), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Enum_CreatesEnumEditor()
     {
         Assert.IsAssignableFrom<LibVm.EnumPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Enum, ["a", "b"]), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Enum, ["a", "b"]), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Integer_CreatesNumberEditor()
     {
         Assert.IsAssignableFrom<LibVm.NumberPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Integer), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Integer), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Number_CreatesNumberEditor()
     {
         Assert.IsAssignableFrom<LibVm.NumberPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Number), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Number), ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class PropertyEditorFactoryTests
                 {
                     ValueType = SchemaValueType.Array,
                     ItemsSchema = new SchemaNode("x[]", "x[]") { ValueType = SchemaValueType.String },
-                }, ConfigScope.User));
+                }, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -72,7 +72,7 @@ public class PropertyEditorFactoryTests
     {
         // Items unspecified → ValueType.Unknown → safe to render as strings.
         Assert.IsAssignableFrom<LibVm.StringArrayPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Array), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Array), ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -85,7 +85,7 @@ public class PropertyEditorFactoryTests
                     ValueType = SchemaValueType.Array,
                     ItemsSchema = new SchemaNode("allowedMcpServers[]", "allowedMcpServers[]")
                         { ValueType = SchemaValueType.Complex },
-                }, ConfigScope.User));
+                }, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -98,7 +98,7 @@ public class PropertyEditorFactoryTests
                     ValueType = SchemaValueType.Array,
                     ItemsSchema = new SchemaNode("deniedMcpServers[]", "deniedMcpServers[]")
                         { ValueType = SchemaValueType.Complex },
-                }, ConfigScope.User));
+                }, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -111,7 +111,7 @@ public class PropertyEditorFactoryTests
                     ValueType = SchemaValueType.Array,
                     ItemsSchema = new SchemaNode("strictKnownMarketplaces[]", "strictKnownMarketplaces[]")
                         { ValueType = SchemaValueType.Complex },
-                }, ConfigScope.User));
+                }, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -124,7 +124,7 @@ public class PropertyEditorFactoryTests
                     ValueType = SchemaValueType.Array,
                     ItemsSchema = new SchemaNode("blockedMarketplaces[]", "blockedMarketplaces[]")
                         { ValueType = SchemaValueType.Complex },
-                }, ConfigScope.User));
+                }, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class PropertyEditorFactoryTests
                 { ValueType = SchemaValueType.Complex },
         };
         Assert.IsAssignableFrom<JsonRawPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(schema, ConfigScope.User));
+            PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class PropertyEditorFactoryTests
     {
         SchemaNode schema = new("permissions", "permissions") { ValueType = SchemaValueType.Complex };
         Assert.IsAssignableFrom<PermissionsEditorViewModel>(
-            PropertyEditorFactory.Create(schema, ConfigScope.User));
+            PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class PropertyEditorFactoryTests
     {
         SchemaNode schema = new("mcpServers", "mcpServers") { ValueType = SchemaValueType.Complex };
         Assert.IsAssignableFrom<McpServersEditorViewModel>(
-            PropertyEditorFactory.Create(schema, ConfigScope.User));
+            PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -163,7 +163,7 @@ public class PropertyEditorFactoryTests
     {
         SchemaNode schema = new("hooks", "hooks") { ValueType = SchemaValueType.Complex };
         Assert.IsAssignableFrom<HooksEditorViewModel>(
-            PropertyEditorFactory.Create(schema, ConfigScope.User));
+            PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User));
     }
 
     [Fact]
@@ -171,21 +171,21 @@ public class PropertyEditorFactoryTests
     {
         SchemaNode schema = new("env", "env") { ValueType = SchemaValueType.Object };
         Assert.IsAssignableFrom<ObjectPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(schema, ConfigScope.User));
+            PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Unknown_FallsBackToJsonRawEditor()
     {
         Assert.IsAssignableFrom<JsonRawPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("x", SchemaValueType.Unknown), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("x", SchemaValueType.Unknown), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void Complex_ModelOverrides_DispatchesToStringMapEditor()
     {
         LibVm.PropertyEditorViewModel vm = PropertyEditorFactory.Create(
-            Make("modelOverrides", SchemaValueType.Complex), ConfigScope.User);
+            Make("modelOverrides", SchemaValueType.Complex), ClaudeConfigScopes.User);
         Assert.IsAssignableFrom<StringMapPropertyEditorViewModel>(vm);
         StringMapPropertyEditorViewModel smap = (StringMapPropertyEditorViewModel)vm;
         // Factory injects the same model-id list the standalone `model`
@@ -198,14 +198,14 @@ public class PropertyEditorFactoryTests
     public void Complex_UnknownName_FallsBackToJsonRawEditor()
     {
         Assert.IsAssignableFrom<JsonRawPropertyEditorViewModel>(
-            PropertyEditorFactory.Create(Make("someUnknownComplex", SchemaValueType.Complex), ConfigScope.User));
+            PropertyEditorFactory.Create(Make("someUnknownComplex", SchemaValueType.Complex), ClaudeConfigScopes.User));
     }
 
     [Fact]
     public void EnumEditor_ReceivesOptions()
     {
         LibVm.EnumPropertyEditorViewModel vm = (LibVm.EnumPropertyEditorViewModel)PropertyEditorFactory.Create(
-            Make("x", SchemaValueType.Enum, ["alpha", "beta"]), ConfigScope.User);
+            Make("x", SchemaValueType.Enum, ["alpha", "beta"]), ClaudeConfigScopes.User);
         Assert.Equal(new[] { "alpha", "beta" }, vm.EnumOptions.ToArray());
     }
 
@@ -220,7 +220,7 @@ public class PropertyEditorFactoryTests
             (s, scope) => new LibVm.StringPropertyEditorViewModel(new SchemaNodeAdapter(s), ConfigScopeAdapter.For(scope)));
 
         SchemaNode schema = Make("special", SchemaValueType.Boolean);
-        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ConfigScope.User);
+        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ClaudeConfigScopes.User);
 
         // The matcher overrides the Boolean dispatch and returns a StringPropertyEditorViewModel
         Assert.IsAssignableFrom<LibVm.StringPropertyEditorViewModel>(vm);
@@ -234,7 +234,7 @@ public class PropertyEditorFactoryTests
             (s, scope) => new LibVm.StringPropertyEditorViewModel(new SchemaNodeAdapter(s), ConfigScopeAdapter.For(scope)));
 
         SchemaNode schema = Make("other", SchemaValueType.Boolean);
-        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ConfigScope.User);
+        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ClaudeConfigScopes.User);
 
         Assert.IsAssignableFrom<LibVm.BooleanPropertyEditorViewModel>(vm);
     }
@@ -253,7 +253,7 @@ public class PropertyEditorFactoryTests
                     ConfigScopeAdapter.For(scope))); // second registration
 
         SchemaNode schema = Make("flag", SchemaValueType.Boolean);
-        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ConfigScope.User);
+        LibVm.PropertyEditorViewModel vm = factory.Create(schema, ClaudeConfigScopes.User);
 
         Assert.IsAssignableFrom<LibVm.StringPropertyEditorViewModel>(vm); // first matcher fires
     }
@@ -264,8 +264,8 @@ public class PropertyEditorFactoryTests
         DefaultEditorFactory factory = new();
         SchemaNode schema = Make("x", SchemaValueType.Boolean);
 
-        LibVm.PropertyEditorViewModel instanceResult = factory.Create(schema, ConfigScope.User);
-        LibVm.PropertyEditorViewModel staticResult = PropertyEditorFactory.Create(schema, ConfigScope.User);
+        LibVm.PropertyEditorViewModel instanceResult = factory.Create(schema, ClaudeConfigScopes.User);
+        LibVm.PropertyEditorViewModel staticResult = PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User);
 
         Assert.IsAssignableFrom<LibVm.BooleanPropertyEditorViewModel>(instanceResult);
         Assert.IsAssignableFrom<LibVm.BooleanPropertyEditorViewModel>(staticResult);

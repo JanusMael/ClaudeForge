@@ -35,7 +35,7 @@ public class McpServerListEditorViewModelTests
 
     private static McpServerListEditorViewModel NewVm()
     {
-        return new McpServerListEditorViewModel(ArraySchema(), ConfigScope.User);
+        return new McpServerListEditorViewModel(ArraySchema(), ClaudeConfigScopes.User);
     }
 
     // -----------------------------------------------------------------------
@@ -44,7 +44,7 @@ public class McpServerListEditorViewModelTests
     public void Initial_NoLayeredEntry_NoRows_NotModified()
     {
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
         Assert.False(vm.IsModified);
         Assert.Null(vm.ToJsonValue());
@@ -66,7 +66,7 @@ public class McpServerListEditorViewModelTests
         ];
 
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("allowedMcpServers", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("allowedMcpServers", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         Assert.Equal(3, vm.Items.Count);
 
@@ -84,7 +84,7 @@ public class McpServerListEditorViewModelTests
     public void ToJsonValue_RebuildsArrayWithCorrectDiscriminators()
     {
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKind = McpServerMatchKind.ByName;
         vm.NewText = "alpha-mcp";
@@ -115,7 +115,7 @@ public class McpServerListEditorViewModelTests
         // routes through RemoveValue → undefined, which is the right default
         // for "no restrictions configured via this editor".
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.Null(vm.ToJsonValue());
     }
 
@@ -128,13 +128,13 @@ public class McpServerListEditorViewModelTests
         McpServerListEditorViewModel vm = NewVm();
         JsonArray arr = [JsonValue.Create("alpha")];
         LayeredValue lv = new("allowedMcpServers",
-            [new ScopeEntry(ConfigScope.User, arr.DeepClone(), "/fake")])
+            [new ScopeEntry(ClaudeConfigScopes.User, arr.DeepClone(), "/fake")])
         {
             EffectiveValue = arr.DeepClone(),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
-        vm.LoadFromLayered(lv, ConfigScope.User);
+        vm.LoadFromLayered(lv, ClaudeConfigScopes.User);
 
         // Element is a string, not an object — skipped during hydration.
         Assert.Empty(vm.Items);
@@ -156,7 +156,7 @@ public class McpServerListEditorViewModelTests
 
         ];
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("allowedMcpServers", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("allowedMcpServers", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
     }
 
@@ -164,7 +164,7 @@ public class McpServerListEditorViewModelTests
     public void Add_DisabledWhenTextBlank()
     {
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.False(vm.AddEntryCommand.CanExecute(null));
         vm.NewText = "  ";
         Assert.False(vm.AddEntryCommand.CanExecute(null));
@@ -176,7 +176,7 @@ public class McpServerListEditorViewModelTests
     public void BlankRow_SkippedOnSave()
     {
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewText = "alpha";
         vm.AddEntryCommand.Execute(null);
@@ -194,7 +194,7 @@ public class McpServerListEditorViewModelTests
     {
         McpServerListEditorViewModel vm = NewVm();
         JsonArray arr = [new JsonObject { ["serverName"] = "alpha" }];
-        vm.LoadFromLayered(WithArray("allowedMcpServers", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("allowedMcpServers", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -219,7 +219,7 @@ public class McpServerListEditorViewModelTests
             new JsonObject { ["serverName"] = "a" },
             new JsonObject { ["serverName"] = "b" },
         ];
-        vm.LoadFromLayered(WithArray("allowedMcpServers", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("allowedMcpServers", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -249,7 +249,7 @@ public class McpServerListEditorViewModelTests
         // clicking Reset).
         McpServerListEditorViewModel vm = NewVm();
         JsonArray arr = [new JsonObject { ["serverName"] = "alpha" }];
-        vm.LoadFromLayered(WithArray("allowedMcpServers", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("allowedMcpServers", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Items.Count, "precondition: load populated 1 row");
 
         // User edits: type into the new-row inputs + add a second row.
@@ -297,7 +297,7 @@ public class McpServerListEditorViewModelTests
     {
         // Trailing newlines + whitespace shouldn't produce phantom "" array elements.
         McpServerListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKind = McpServerMatchKind.ByCommand;
         vm.NewText = "  node \n\n /srv/a.js \n";

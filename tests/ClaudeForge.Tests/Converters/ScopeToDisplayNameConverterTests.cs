@@ -19,7 +19,7 @@ public sealed class ScopeToDisplayNameConverterTests
     [Fact]
     public void Converts_EachConfigScope_ToNonEmptyDisplayLabel()
     {
-        foreach (ConfigScope scope in ConfigScope.All)
+        foreach (ConfigScope scope in ClaudeConfigScopes.All)
         {
             string? label = Convert(scope) as string;
             Assert.False(string.IsNullOrWhiteSpace(label),
@@ -36,9 +36,9 @@ public sealed class ScopeToDisplayNameConverterTests
     [Fact]
     public void ConvertsKnownScopes_ToExpectedLabels()
     {
-        Assert.Equal("Managed", Convert(ConfigScope.Managed));
-        Assert.Equal("User", Convert(ConfigScope.User));
-        Assert.Equal("Project", Convert(ConfigScope.Project));
-        Assert.Equal("Local", Convert(ConfigScope.Local));
+        Assert.Equal("Managed", Convert(ClaudeConfigScopes.Managed));
+        Assert.Equal("User", Convert(ClaudeConfigScopes.User));
+        Assert.Equal("Project", Convert(ClaudeConfigScopes.Project));
+        Assert.Equal("Local", Convert(ClaudeConfigScopes.Local));
     }
 }

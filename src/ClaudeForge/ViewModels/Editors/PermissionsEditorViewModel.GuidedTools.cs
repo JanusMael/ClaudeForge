@@ -4,6 +4,7 @@ using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions.Matching;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 
@@ -154,9 +155,9 @@ public partial class PermissionsEditorViewModel : IPermissionRuleSink, IPermissi
     IReadOnlyList<ScopedPermissionRules> IPermissionRuleSource.GetAllScopeRules()
     {
         List<ScopedPermissionRules> result = [];
-        // ConfigScope.All replaces Enum.GetValues<ConfigScope>() and preserves its
+        // ClaudeConfigScopes.All replaces Enum.GetValues<ConfigScope>() and preserves its
         // declaration-order enumeration; ConfigScope is a struct as of Phase 3.
-        foreach (ConfigScope scope in ConfigScope.All)
+        foreach (ConfigScope scope in ClaudeConfigScopes.All)
         {
             if (scope == _lastScope)
             {

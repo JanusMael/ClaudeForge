@@ -1,6 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Settings;
 
@@ -14,9 +15,9 @@ public sealed class SettingsDocumentTests
     public void Constructor_SetsAllProperties()
     {
         JsonObject root = new() { ["key"] = "value" };
-        SettingsDocument doc = new(ConfigScope.User, "/fake/path.json", root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/fake/path.json", root, isReadOnly: false);
 
-        Assert.Equal(ConfigScope.User, doc.Scope);
+        Assert.Equal(NeutralTestProduct.Personal, doc.Scope);
         Assert.Equal("/fake/path.json", doc.FilePath);
         Assert.Same(root, doc.Root);
         Assert.False(doc.IsReadOnly);
@@ -28,7 +29,7 @@ public sealed class SettingsDocumentTests
     public void Constructor_SnapshotsBaselineRoot()
     {
         JsonObject root = new() { ["key"] = "original" };
-        SettingsDocument doc = new(ConfigScope.User, "/fake/path.json", root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/fake/path.json", root, isReadOnly: false);
 
         // Baseline is a deep clone — mutating Root must not affect the baseline.
         root["key"] = "mutated";
@@ -39,7 +40,7 @@ public sealed class SettingsDocumentTests
     [Fact]
     public void Constructor_AcceptsReadOnlyFlag()
     {
-        SettingsDocument doc = new(ConfigScope.Managed, "/sys/policy.json",
+        SettingsDocument doc = new(NeutralTestProduct.Policy, "/sys/policy.json",
             new JsonObject(), isReadOnly: true);
 
         Assert.True(doc.IsReadOnly);
@@ -72,7 +73,7 @@ public sealed class SettingsDocumentTests
     public void MarkClean_AdvancesBaselineToCurrentRoot()
     {
         JsonObject root = new() { ["key"] = "original" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         // Simulate an in-memory edit followed by save.
         root["key"] = "edited";
@@ -87,7 +88,7 @@ public sealed class SettingsDocumentTests
     public void MarkClean_BaselineIsDeepClone_FurtherMutationDoesNotCorruptBaseline()
     {
         JsonObject root = new() { ["key"] = "saved" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         doc.MarkClean();
 
@@ -105,7 +106,7 @@ public sealed class SettingsDocumentTests
     public void UpdateRoot_ReplacesRootWithNewObject()
     {
         JsonObject original = new() { ["a"] = 1 };
-        SettingsDocument doc = new(ConfigScope.User, "/p", original, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", original, false);
         doc.MarkDirty();
 
         JsonObject reloaded = new() { ["b"] = 2 };
@@ -141,7 +142,7 @@ public sealed class SettingsDocumentTests
     public void UpdateRoot_AdvancesBaselineToNewRoot()
     {
         JsonObject original = new() { ["k"] = "old" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", original, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", original, false);
 
         JsonObject incoming = new() { ["k"] = "new" };
         doc.UpdateRoot(incoming);
@@ -171,7 +172,7 @@ public sealed class SettingsDocumentTests
     public void MultipleMarkDirtyMarkCleanCycles_StateRemainsConsistent()
     {
         JsonObject root = new() { ["x"] = 0 };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         for (int i = 1; i <= 3; i++)
         {
@@ -192,7 +193,7 @@ public sealed class SettingsDocumentTests
     [Fact]
     public void HasActualChanges_FreshDoc_ReturnsFalse()
     {
-        SettingsDocument doc = new(ConfigScope.User, "/p", new JsonObject { ["k"] = "v" }, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", new JsonObject { ["k"] = "v" }, false);
         Assert.False(doc.HasActualChanges());
     }
 
@@ -200,7 +201,7 @@ public sealed class SettingsDocumentTests
     public void HasActualChanges_AfterMutation_ReturnsTrue()
     {
         JsonObject root = new() { ["k"] = "original" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         root["k"] = "changed";
 
@@ -227,7 +228,7 @@ public sealed class SettingsDocumentTests
             ["//"] = "ClaudeForge v1.0 last saved 2026-05-08 10:00:00 AM",
             ["k"] = "v",
         };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         // Mutate the metadata key only — content is structurally unchanged
         // from the user's perspective.  HasActualChanges must report clean.
@@ -249,7 +250,7 @@ public sealed class SettingsDocumentTests
             ["//"] = "old timestamp",
             ["k"] = "v",
         };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         root["//"] = "new timestamp";
         root["k"] = "different value";
@@ -271,7 +272,7 @@ public sealed class SettingsDocumentTests
     {
         // Document loaded from disk without "//" header.
         JsonObject root = new() { ["k"] = "v" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         // Add "//" after construction — Root has metadata, BaselineRoot
         // (captured at construction) does not.
@@ -286,7 +287,7 @@ public sealed class SettingsDocumentTests
     {
         // Simulates: user changes a value, then presses Reset — net content is unchanged.
         JsonObject root = new() { ["k"] = "original" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         // "Set" — add a new key
         root["newKey"] = "added";
@@ -301,7 +302,7 @@ public sealed class SettingsDocumentTests
     public void HasActualChanges_AfterMarkClean_ReturnsFalse()
     {
         JsonObject root = new() { ["k"] = "v" };
-        SettingsDocument doc = new(ConfigScope.User, "/p", root, false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", root, false);
 
         root["k"] = "mutated";
         Assert.True(doc.HasActualChanges());
@@ -313,7 +314,7 @@ public sealed class SettingsDocumentTests
     [Fact]
     public void HasActualChanges_EmptyDoc_ReturnsFalse()
     {
-        SettingsDocument doc = new(ConfigScope.User, "/p", new JsonObject(), false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/p", new JsonObject(), false);
         Assert.False(doc.HasActualChanges());
     }
 
@@ -342,7 +343,7 @@ public sealed class SettingsDocumentTests
         JsonObject asObject = Unsafe.As<JsonObject>(jsonArray);
 
         SettingsDocument doc = new(
-            ConfigScope.User, "/fake/path.json", asObject, isReadOnly: false);
+            NeutralTestProduct.Personal, "/fake/path.json", asObject, isReadOnly: false);
 
         MessageAssert.NotNull(doc.BaselineRoot,
             "Even with an unsound root, the constructor must establish a non-null baseline.");
@@ -354,7 +355,7 @@ public sealed class SettingsDocumentTests
     public void Constructor_WhenRootIsObject_SetsBaselineRoot()
     {
         JsonObject root = new() { ["env"] = new JsonObject { ["API_KEY"] = "val" } };
-        SettingsDocument doc = new(ConfigScope.User, "/fake/path.json", root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/fake/path.json", root, isReadOnly: false);
         MessageAssert.NotNull(doc.BaselineRoot, "BaselineRoot must be non-null for a JsonObject root.");
         Assert.True(doc.BaselineRoot.ContainsKey("env"),
             "BaselineRoot must contain a deep-cloned copy of the root object.");
@@ -366,6 +367,6 @@ public sealed class SettingsDocumentTests
 
     private static SettingsDocument MakeDoc()
     {
-        return new SettingsDocument(ConfigScope.User, "/fake/settings.json", new JsonObject(), isReadOnly: false);
+        return new SettingsDocument(NeutralTestProduct.Personal, "/fake/settings.json", new JsonObject(), isReadOnly: false);
     }
 }

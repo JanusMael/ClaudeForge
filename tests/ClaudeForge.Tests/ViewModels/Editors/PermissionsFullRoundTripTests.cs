@@ -36,10 +36,10 @@ public class PermissionsFullRoundTripTests
                 rootObj["permissions"] = permissions.DeepClone();
             }
 
-            SettingsDocument doc = new(ConfigScope.User, "settings.json", rootObj, isReadOnly: false);
+            SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", rootObj, isReadOnly: false);
             SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
             ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-                ws, ConfigScope.User,
+                ws, ClaudeConfigScopes.User,
                 new SchemaRegistry());
             PermsFixture fx = new(doc, ws, client);
             fx.RebuildEditor();
@@ -48,8 +48,8 @@ public class PermissionsFullRoundTripTests
 
         private void RebuildEditor()
         {
-            Editor = new PermissionsEditorViewModel(PermissionsSchema(), ConfigScope.User, Client);
-            Editor.LoadFromLayered(BuildLayered(Doc.Root["permissions"]), ConfigScope.User);
+            Editor = new PermissionsEditorViewModel(PermissionsSchema(), ClaudeConfigScopes.User, Client);
+            Editor.LoadFromLayered(BuildLayered(Doc.Root["permissions"]), ClaudeConfigScopes.User);
         }
 
         public void SaveAndReload()
@@ -57,11 +57,11 @@ public class PermissionsFullRoundTripTests
             JsonNode? emitted = Editor.ToJsonValue();
             if (emitted is not null)
             {
-                Client.SetValue("permissions", emitted, ConfigScope.User);
+                Client.SetValue("permissions", emitted, ClaudeConfigScopes.User);
             }
             else
             {
-                Client.RemoveValue("permissions", ConfigScope.User);
+                Client.RemoveValue("permissions", ClaudeConfigScopes.User);
             }
 
             RebuildEditor();
@@ -85,11 +85,11 @@ public class PermissionsFullRoundTripTests
             return new LayeredValue("permissions", []);
         }
 
-        ScopeEntry entry = new(ConfigScope.User, permsNode, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, permsNode, "/fake");
         return new LayeredValue("permissions", [entry])
         {
             EffectiveValue = permsNode,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 

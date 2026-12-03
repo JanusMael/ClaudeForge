@@ -41,10 +41,10 @@ public sealed class SearchViewModelBypassTests
     private static SearchViewModel WithPermissionsAndEssentials()
     {
         JsonObject root = new();
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         ClaudeConfigClientBase client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
         EssentialsViewModel essentials = new(client, new FakeEnvironmentProvider());
 
         NavigationNodeViewModel essNode = new("Essentials") { Editor = essentials };

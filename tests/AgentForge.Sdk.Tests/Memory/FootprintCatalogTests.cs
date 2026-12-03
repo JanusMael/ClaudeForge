@@ -1,16 +1,16 @@
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Sdk.Tests.Memory;
 
 /// <summary>
-/// Guards for the enum→product-data conversion of <see cref="FootprintCategory"/>.
+/// Guards for <see cref="FootprintCategory"/> and <see cref="FootprintCatalog"/> as types: default,
+/// cross-catalog equality, multi-root resolution, construction.
 /// </summary>
 /// <remarks>
-/// ⛔ <b>These pin a compatibility surface, not an implementation.</b> The conversion is only safe
-/// because the statics still equal the categories a service hands out, the order is still the render
-/// order, and <c>ToString()</c> still returns the former enum member names. Each of those failing
-/// is silent — a wrong label, a row in the wrong place, a mismatched comparison — so each gets a
-/// test that names what breaks.
+/// Claude's catalog — its ids, order and contents — is pinned by the class of the same name in
+/// <c>ClaudeForge.Sdk.Claude.Tests</c>, where those tests moved with the catalog in plans/00008
+/// step 13c. These use the neutral test product's catalog.
 /// </remarks>
 public sealed class FootprintCatalogTests
 {
@@ -28,111 +28,26 @@ public sealed class FootprintCatalogTests
         Assert.Throws<InvalidOperationException>(() => none.Id);
         Assert.Throws<InvalidOperationException>(() => none.IsInStandardBackup);
         Assert.Equal(FootprintCategory.NoCategoryText, none.ToString());
-        Assert.NotEqual(FootprintCategory.SessionTranscripts, none);
-    }
-
-    [Fact]
-    public void CategoriesFromTheDefaultCatalog_EqualTheStatics()
-    {
-        // Without the null normalisation in CategoryAt, a category handed out by a service holding
-        // an explicit FootprintCatalog.Default would compare UNEQUAL to the static of the same
-        // name — and every call site naming a static would look independently broken.
-        Assert.Equal(FootprintCategory.Todos, FootprintCatalog.Default.CategoryAt(5));
-        Assert.Equal(FootprintCategory.SessionMetadata, FootprintCatalog.Default.CategoryAt(1));
+        Assert.NotEqual(NeutralTestArtifactLayout.Transcripts, none);
     }
 
     [Fact]
     public void ACategoryFromAnotherCatalog_IsNotEqualToADefaultOne()
     {
         // The other half of the same invariant: two catalogs' ordinal-0 categories are different
-        // things, and equality must say so. Otherwise a product's own category would silently
-        // match Claude's SessionTranscripts and delete the wrong files.
+        // things, and equality must say so. Otherwise one product's category would silently
+        // match another's transcripts and delete the wrong files.
         FootprintCatalog other = new(
         [
             new FootprintCategoryDefinition(
-                Id: "session-transcripts",
+                Id: NeutralTestArtifactLayout.Transcripts.Id,
                 Sources: [FootprintSource.Directory("data", "sessions")],
                 Anchor: FootprintSource.Directory("data", "sessions"),
                 IsInStandardBackup: false),
         ]);
 
-        MessageAssert.NotEqual(FootprintCategory.SessionTranscripts, other.CategoryAt(0),
+        MessageAssert.NotEqual(NeutralTestArtifactLayout.Transcripts, other.CategoryAt(0),
             "Same ordinal and same id, different catalog — these are not the same category.");
-    }
-
-    // ── The order and the names the UI depends on ──────────────────────────
-
-    [Fact]
-    public void DefaultCatalog_KeepsTheFormerEnumsOrderAndNames()
-    {
-        // ⛔ Declaration order was load-bearing for the enum: the footprint table renders in it,
-        // because the old code iterated Enum.GetValues which returns declaration order.
-        string[] expected =
-        [
-            "SessionTranscripts",
-            "SessionMetadata",
-            "PromptHistory",
-            "BashCommandLog",
-            "CostTrackerLog",
-            "Todos",
-            "FileEditHistory",
-        ];
-
-        MessageAssert.SequenceEqual(
-            expected,
-            FootprintCategory.All.Select(c => c.ToString()).ToArray(),
-            "ToString() is consumed as data — these are the former enum member names, in order.");
-    }
-
-    [Fact]
-    public void DefaultCatalog_IdsAreStable()
-    {
-        // The ids key the app's resx label lookup. Renaming one silently drops a category's label
-        // to its ToString() fallback, which looks like a translation gap rather than a rename.
-        string[] expected =
-        [
-            "session-transcripts",
-            "session-metadata",
-            "prompt-history",
-            "bash-command-log",
-            "cost-tracker-log",
-            "todos",
-            "file-edit-history",
-        ];
-
-        Assert.Equal(expected, FootprintCategory.All.Select(c => c.Id).ToArray());
-    }
-
-    // ── What the categories actually cover ─────────────────────────────────
-
-    [Fact]
-    public void SessionMetadata_CoversThreeDirectories_ButRevealsTheirParent()
-    {
-        // ⚠ The anchor is deliberately NOT Sources[0]: a reveal must show all three siblings at
-        // once, so it points at ~/.claude rather than at ~/.claude/sessions.
-        FootprintCategoryDefinition definition = FootprintCategory.SessionMetadata.Definition;
-        FootprintRoots roots = FootprintRoots.Single(FootprintRoots.Home, Path.Combine("/profile", ".claude"));
-
-        Assert.Equal(3, definition.Sources.Count);
-        MessageAssert.SameElements(
-            new[] { "sessions", "session-data", "session-env" },
-            definition.Sources.Select(s => s.RelativePath).ToArray());
-
-        MessageAssert.Equal(
-            Path.Combine("/profile", ".claude"),
-            definition.Anchor.Resolve(roots),
-            "SessionMetadata reveals the parent so all three siblings are visible.");
-    }
-
-    [Fact]
-    public void OnlySessionTranscripts_IsExcludedFromTheStandardBackup()
-    {
-        // Mirrors BackupEngine.ShouldSkipHomeSubdir: ~/.claude/projects is the one subdirectory
-        // Standard mode skips. If a skip rule is added there, this test is the tripwire.
-        FootprintCategory[] excluded =
-            [.. FootprintCategory.All.Where(c => !c.IsInStandardBackup)];
-
-        Assert.Equal(new[] { FootprintCategory.SessionTranscripts }, excluded);
     }
 
     // ── Multi-root resolution, the reason the indirection exists ───────────
@@ -183,13 +98,5 @@ public sealed class FootprintCatalogTests
     public void AnEmptyCatalog_IsRejectedAtConstruction()
     {
         Assert.Throws<ArgumentException>(() => _ = new FootprintCatalog([]));
-    }
-
-    [Fact]
-    public void TryGetById_FindsACategory_AndReturnsNullForAnUnknownId()
-    {
-        Assert.Equal(FootprintCategory.Todos, FootprintCatalog.Default.TryGetById("todos"));
-        MessageAssert.Null(FootprintCatalog.Default.TryGetById("Todos"), "Ids are ordinal machine keys.");
-        Assert.Null(FootprintCatalog.Default.TryGetById("no-such-category"));
     }
 }

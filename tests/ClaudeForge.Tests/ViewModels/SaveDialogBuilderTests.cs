@@ -24,10 +24,10 @@ public sealed class SaveDialogBuilderTests
 
     private static AgentConfigClientCore MakeClient(string filePath = "user.json")
     {
-        SettingsDocument doc = new(ConfigScope.User, filePath, new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, filePath, new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     private static AgentConfigClientCore DirtyClient(string key = "model", string value = "opus")
@@ -140,11 +140,11 @@ public sealed class SaveDialogBuilderTests
         // A baseline that already has the key makes the edit a Modified rather than
         // an Added, so both mappings are exercised in one pass.
         SettingsDocument seeded = new(
-            ConfigScope.User, "user.json",
+            ClaudeConfigScopes.User, "user.json",
             (JsonObject)JsonNode.Parse("""{"model":"sonnet"}""")!, isReadOnly: false);
         AgentConfigClientCore modified = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
             new SettingsWorkspace([seeded], ClaudeMergePolicy.Instance),
-            ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
         modified.SetValue("model", "opus");
 
         SaveChangesDialogViewModel? dlg = SaveDialogBuilder.Build(

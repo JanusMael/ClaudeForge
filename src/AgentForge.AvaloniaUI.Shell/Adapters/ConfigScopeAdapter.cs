@@ -19,7 +19,7 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Adapters;
 /// <see cref="ConfigScope"/>, which made "entries must match the enum's declaration
 /// order" a hard invariant documented in <c>AGENTS.md</c> — get it wrong and
 /// <c>For(ConfigScope.User)</c> silently returned a different scope's wrapper. It is now
-/// a dictionary built from <see cref="ConfigScope.All"/>, so the ordering coupling is
+/// a dictionary built from the scopes themselves, so the ordering coupling is
 /// gone: reordering or extending the ladder cannot mis-map a scope, and the invariant no
 /// longer exists to be violated.
 /// </para>
@@ -30,7 +30,7 @@ public sealed class ConfigScopeAdapter : IEditorScope
     /// Wrappers, created on demand and kept forever.
     /// </summary>
     /// <remarks>
-    /// ⚠⚠ <b>This used to be pre-built from <see cref="ConfigScope.All"/>, which is the DEFAULT
+    /// ⚠⚠ <b>This used to be pre-built from <c>ConfigScope.All</c>, which was the DEFAULT
     /// ladder — i.e. one product's four scopes.</b> Any scope from another product's ladder threw
     /// <see cref="ArgumentOutOfRangeException"/> from <see cref="For"/>, so the second app could
     /// not render a single settings page. Populating on demand is what makes this type actually
@@ -101,8 +101,8 @@ public sealed class ConfigScopeAdapter : IEditorScope
     /// </remarks>
     public static int ToLibraryPriority(ConfigScope scope)
     {
-        // ⚠ Counts the rungs on THIS SCOPE'S OWN ladder, not ConfigScope.All — which is the
-        // default ladder's four. A five-rung ladder's lowest scope produced -1 under the old
+        // ⚠ Counts the rungs on THIS SCOPE'S OWN ladder, not ConfigScope.All — which was the
+        // default ladder's four until plans/00008 step 13c removed it. A five-rung ladder's lowest scope produced -1 under the old
         // expression, inverting precedence for the whole product with no error anywhere.
         return scope.Ladder.All.Count - 1 - scope.Ordinal;
     }

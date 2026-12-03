@@ -53,7 +53,7 @@ public sealed class HookSchemaShapeTests
     /// </summary>
     private static SettingsWorkspace WorkspaceIntroducingHook(string eventName, JsonNode innerHook)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
 
         JsonObject hookEntry = new()
@@ -62,7 +62,7 @@ public sealed class HookSchemaShapeTests
             ["hooks"] = new JsonArray(innerHook),
         };
         JsonObject hooks = new() { [eventName] = new JsonArray(hookEntry) };
-        ws.SetValue("hooks", hooks, ConfigScope.User);
+        ws.SetValue("hooks", hooks, ClaudeConfigScopes.User);
         return ws;
     }
 

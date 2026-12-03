@@ -37,7 +37,7 @@ public class PluginConfigsEditorViewModelTests
 
     private static PluginConfigsEditorViewModel NewVm()
     {
-        return new PluginConfigsEditorViewModel(ComplexSchema(), ConfigScope.User);
+        return new PluginConfigsEditorViewModel(ComplexSchema(), ClaudeConfigScopes.User);
     }
 
     // -----------------------------------------------------------------------
@@ -46,7 +46,7 @@ public class PluginConfigsEditorViewModelTests
     public void Initial_Empty_NotModified()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.Empty(vm.Plugins);
         Assert.False(vm.IsModified);
         Assert.Null(vm.ToJsonValue());
@@ -75,7 +75,7 @@ public class PluginConfigsEditorViewModelTests
         };
 
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Plugins);
         PluginConfigEntryViewModel plugin = vm.Plugins[0];
@@ -106,7 +106,7 @@ public class PluginConfigsEditorViewModelTests
         };
 
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
 
         JsonObject written = (JsonObject)vm.ToJsonValue()!;
         MessageAssert.Equal(
@@ -139,7 +139,7 @@ public class PluginConfigsEditorViewModelTests
         };
 
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
 
         PluginServerConfigViewModel server = vm.Plugins.Single().Servers.Single();
         // Only the string-typed config row was surfaced.
@@ -164,7 +164,7 @@ public class PluginConfigsEditorViewModelTests
     public void Add_Plugin_AppendsAndFiresModified()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -188,7 +188,7 @@ public class PluginConfigsEditorViewModelTests
     public void Add_Server_FiresModified_ThroughForwarding()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
 
@@ -215,7 +215,7 @@ public class PluginConfigsEditorViewModelTests
     public void Add_Config_FiresModified_ThroughTwoLevelForwarding()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
         PluginConfigEntryViewModel plugin = vm.Plugins.Single();
@@ -256,7 +256,7 @@ public class PluginConfigsEditorViewModelTests
             },
         };
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -279,7 +279,7 @@ public class PluginConfigsEditorViewModelTests
     public void Add_DuplicatePluginId_NoOps()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
         vm.NewPluginId = "p@m";
@@ -291,7 +291,7 @@ public class PluginConfigsEditorViewModelTests
     public void Add_DuplicateServerName_NoOps()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
 
@@ -310,7 +310,7 @@ public class PluginConfigsEditorViewModelTests
         // legitimate "update the value" gesture (matches StringMap and
         // headers semantics).
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
         PluginConfigEntryViewModel plugin = vm.Plugins.Single();
@@ -334,7 +334,7 @@ public class PluginConfigsEditorViewModelTests
     public void BlankPluginId_SkippedOnSave()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "real-plugin@m";
         vm.AddPluginCommand.Execute(null);
         // Direct mutation: simulate a blanked id.
@@ -349,7 +349,7 @@ public class PluginConfigsEditorViewModelTests
     public void BlankServerName_SkippedOnSave()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
         PluginConfigEntryViewModel plugin = vm.Plugins.Single();
@@ -367,7 +367,7 @@ public class PluginConfigsEditorViewModelTests
     public void BlankConfigKey_SkippedOnSave()
     {
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewPluginId = "p@m";
         vm.AddPluginCommand.Execute(null);
         PluginConfigEntryViewModel plugin = vm.Plugins.Single();
@@ -401,7 +401,7 @@ public class PluginConfigsEditorViewModelTests
             ["p2@m"] = new JsonObject { ["mcpServers"] = new JsonObject() },
         };
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
 
         // Remove a server from p1.
         PluginConfigEntryViewModel p1 = vm.Plugins.Single(p => p.PluginId == "p1@m");
@@ -428,15 +428,15 @@ public class PluginConfigsEditorViewModelTests
         // Repro of the modelOverrides-style on-disk corruption: the
         // schema demands an object, on-disk has a bare string. Editor
         // must tolerate without crashing.
-        ScopeEntry entry = new(ConfigScope.User, JsonValue.Create("test"), "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, JsonValue.Create("test"), "/fake");
         LayeredValue bad = new("pluginConfigs", [entry])
         {
             EffectiveValue = JsonValue.Create("test"),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(bad, ConfigScope.User);
+        vm.LoadFromLayered(bad, ClaudeConfigScopes.User);
 
         Assert.Empty(vm.Plugins);
         Assert.False(vm.IsModified);
@@ -459,7 +459,7 @@ public class PluginConfigsEditorViewModelTests
             },
         };
         PluginConfigsEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithObject("pluginConfigs", ConfigScope.User, disk), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("pluginConfigs", ClaudeConfigScopes.User, disk), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Plugins.Count, "precondition: load populated 1 plugin");
         vm.NewPluginId = "buffered";
 
@@ -498,7 +498,7 @@ public class PluginConfigsEditorViewModelTests
         {
             ValueType = SchemaValueType.Complex,
         };
-        PropertyEditorViewModel vm = PropertyEditorFactory.Create(schema, ConfigScope.User);
+        PropertyEditorViewModel vm = PropertyEditorFactory.Create(schema, ClaudeConfigScopes.User);
         Assert.IsAssignableFrom<PluginConfigsEditorViewModel>(vm);
     }
 }

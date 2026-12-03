@@ -78,11 +78,11 @@ public sealed class HookAnyOfLeakageDiagnosticTests
             }),
         });
 
-        SettingsDocument doc = new(ConfigScope.User, "settings.json",
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json",
             baseline.DeepClone()!.AsObject(),
             isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
-        ws.SetValue("hooks", edited["hooks"]!.DeepClone(), ConfigScope.User);
+        ws.SetValue("hooks", edited["hooks"]!.DeepClone(), ClaudeConfigScopes.User);
 
         using SchemaRegistry registry = CreateRegistry();
         IReadOnlyList<SchemaValidationError> errors = await registry.ValidateWorkspaceAsync(ws, product: ClaudeProducts.ClaudeCodeProductFor(ClaudeEnvironment.Empty), ct: TestContext.Current.CancellationToken);
@@ -127,7 +127,7 @@ public sealed class HookAnyOfLeakageDiagnosticTests
         // through. Without this counter-test, an over-aggressive suppressor
         // would silently swallow legitimate user mistakes.
         SettingsWorkspace ws = new(
-            [new SettingsDocument(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false)],
+            [new SettingsDocument(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false)],
             ClaudeMergePolicy.Instance);
         ws.SetValue("hooks", new JsonObject
         {
@@ -140,7 +140,7 @@ public sealed class HookAnyOfLeakageDiagnosticTests
                     // no 'command', no 'prompt', no 'url' — fails every branch
                 }),
             }),
-        }, ConfigScope.User);
+        }, ClaudeConfigScopes.User);
 
         using SchemaRegistry registry = CreateRegistry();
         IReadOnlyList<SchemaValidationError> errors = await registry.ValidateWorkspaceAsync(ws, product: ClaudeProducts.ClaudeCodeProductFor(ClaudeEnvironment.Empty), ct: TestContext.Current.CancellationToken);

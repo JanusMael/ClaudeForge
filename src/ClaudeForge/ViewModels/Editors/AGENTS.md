@@ -257,8 +257,8 @@ public override JsonNode? ToJsonValue()
 [Fact]
 public void EditingFieldOnLoadedEntry_FiresIsModifiedPropertyChanged()
 {
-    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ConfigScope.User);
-    vm.LoadFromLayered(LayeredWith(ConfigScope.User, populatedJson), ConfigScope.User);
+    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ClaudeConfigScopes.User);
+    vm.LoadFromLayered(LayeredWith(ClaudeConfigScopes.User, populatedJson), ClaudeConfigScopes.User);
     Assert.True(vm.IsModified);
 
     var fired = 0;
@@ -281,8 +281,8 @@ public void EditingFieldOnLoadedEntry_FiresIsModifiedPropertyChanged()
 [Fact]
 public void DeletingEntryAfterLoad_FiresIsModifiedPropertyChanged()
 {
-    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ConfigScope.User);
-    vm.LoadFromLayered(LayeredWith(ConfigScope.User, populatedJson), ConfigScope.User);
+    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ClaudeConfigScopes.User);
+    vm.LoadFromLayered(LayeredWith(ClaudeConfigScopes.User, populatedJson), ClaudeConfigScopes.User);
 
     var fired = 0;
     vm.PropertyChanged += (_, e) =>
@@ -302,8 +302,8 @@ public void DeletingEntryAfterLoad_FiresIsModifiedPropertyChanged()
 [Fact]
 public void ResetAfterEdit_RestoresOnDiskState()
 {
-    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ConfigScope.User);
-    vm.LoadFromLayered(LayeredWith(ConfigScope.User, originalJson), ConfigScope.User);
+    var vm = new MyEditorViewModel(SchemaRegistry.Empty, ClaudeConfigScopes.User);
+    vm.LoadFromLayered(LayeredWith(ClaudeConfigScopes.User, originalJson), ClaudeConfigScopes.User);
     var originalCount = vm.MyCollection.Count;
 
     vm.MyCollection.Add(new MyItem("transient"));

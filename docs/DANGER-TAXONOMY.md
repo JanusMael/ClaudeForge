@@ -145,7 +145,7 @@ secret: an API key in a user-global file is a local secret; the identical key in
 committed to git and published to everyone with repo access.
 
 ```csharp
-EscalatesAt = id => string.Equals(id, ConfigScope.Project.Id, StringComparison.OrdinalIgnoreCase),
+EscalatesAt = id => string.Equals(id, ClaudeConfigScopes.Project.Id, StringComparison.OrdinalIgnoreCase),
 EscalatedTier = AppSeverity.Critical,
 ```
 

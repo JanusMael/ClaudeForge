@@ -64,7 +64,7 @@ public class EnvironmentEditorViewModelTests
     private static SettingsWorkspace MakeWorkspace(string userJson = "{}")
     {
         JsonObject root = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         return new SettingsWorkspace([doc], ClaudeMergePolicy.Instance);
     }
 
@@ -79,7 +79,7 @@ public class EnvironmentEditorViewModelTests
     {
         SettingsWorkspace ws = MakeWorkspace(userJson);
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     // -----------------------------------------------------------------------
@@ -271,7 +271,7 @@ public class EnvironmentEditorViewModelTests
 
         // Workspace should now have env.PATH = "/custom/bin" in the User doc
         LayeredValue layered = client.GetLayeredValueSnapshot("env");
-        JsonObject? envObj = layered.GetValueAt(ConfigScope.User) as JsonObject;
+        JsonObject? envObj = layered.GetValueAt(ClaudeConfigScopes.User) as JsonObject;
         Assert.NotNull(envObj);
         Assert.Equal("/custom/bin", envObj["PATH"]?.GetValue<string>());
     }
@@ -346,7 +346,7 @@ public class EnvironmentEditorViewModelTests
 
         LayeredValue layered = client.GetLayeredValueSnapshot("env");
         // env object at user scope should be empty or gone
-        JsonObject? envObj = layered.GetValueAt(ConfigScope.User) as JsonObject;
+        JsonObject? envObj = layered.GetValueAt(ClaudeConfigScopes.User) as JsonObject;
         Assert.True(envObj == null || !envObj.ContainsKey("MY_KEY"));
     }
 
@@ -372,7 +372,7 @@ public class EnvironmentEditorViewModelTests
             "Newly added entry should be selected");
 
         LayeredValue layered = client.GetLayeredValueSnapshot("env");
-        JsonObject? envObj = layered.GetValueAt(ConfigScope.User) as JsonObject;
+        JsonObject? envObj = layered.GetValueAt(ClaudeConfigScopes.User) as JsonObject;
         Assert.NotNull(envObj);
         Assert.True(envObj.ContainsKey("MY_NEW_VAR"));
     }

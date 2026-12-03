@@ -20,9 +20,9 @@ public sealed class ModelCatalogConsumerTests
     private static ClaudeConfigClientBase MakeClient(string userJson = "{}")
     {
         JsonObject root = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
-        return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+        return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     private static EssentialsViewModel MakeEssentials(ClaudeConfigClientBase? client = null)
@@ -47,7 +47,7 @@ public sealed class ModelCatalogConsumerTests
     [Fact]
     public void PermissionsEditor_DefaultModeInfos_ComeFromCatalog()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         // Alias entries (e.g. "manual" → "default") are deliberately NOT offered —
         // they'd read as a duplicate of the mode they alias — so the offered list

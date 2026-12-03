@@ -53,7 +53,7 @@ public class DesktopPreferencesRenderingTests
     {
         SchemaNode prefsNode = LoadDesktopPreferencesNode();
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PropertyEditorViewModel editor = factory.Create(prefsNode, ConfigScope.User);
+        PropertyEditorViewModel editor = factory.Create(prefsNode, ClaudeConfigScopes.User);
 
         Assert.IsAssignableFrom<ObjectPropertyEditorViewModel>(editor);
         ObjectPropertyEditorViewModel obj = (ObjectPropertyEditorViewModel)editor;

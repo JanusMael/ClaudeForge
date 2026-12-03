@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 
@@ -28,7 +29,7 @@ public sealed class GroupEditorDeepNavigationTests
         // existed when main wrote this test. The shapes come from the branch's own callers, not
         // invented here.
         SettingsWorkspace workspace = new(
-            [new SettingsDocument(ConfigScope.User, "User.json", root, isReadOnly: false)],
+            [new SettingsDocument(NeutralTestProduct.Personal, "User.json", root, isReadOnly: false)],
             TestMergePolicy.Instance);
 
         List<SchemaNode> nodes = [new("model", "model") { ValueType = SchemaValueType.String }];

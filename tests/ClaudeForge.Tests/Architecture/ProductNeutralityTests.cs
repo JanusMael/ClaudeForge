@@ -9,8 +9,9 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
 /// <summary>
 /// plans/00008, decision 1: the five <c>AgentForge.*</c> libraries know nothing about Claude, and
-/// three guards keep it that way. Each holds today's sites on an allow-list that must match exactly,
-/// so a site can be removed (and the list lowered with it) but never added or re-added.
+/// three guards keep it that way. The words guard holds today's sites on an allow-list that must
+/// match exactly, so a site can be removed (and the list lowered with it) but never added or
+/// re-added; the other two have emptied theirs and allow nothing.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -29,10 +30,12 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// <para>
 /// <b>(c) Shapes.</b> No AgentForge assembly constructs a <see cref="ScopeLadder"/> or a
 /// <see cref="FootprintCatalog"/>: Claude's ladder and catalog contain none of the words (a) looks
-/// for. ⛔ <b>This reads compiled IL, not source</b>, and that is measured, not taste: both defaults
-/// are built as <c>{ get; } = new(</c>, a target-typed property initializer that a text search for
-/// <c>new ScopeLadder(</c> never matches. A <c>newobj</c> of the constructor is there in every
-/// spelling.
+/// for. It has no allow-list: the two defaults it held, Core's ladder and the SDK's catalog, moved to
+/// <c>ClaudeForge.Sdk.Claude</c> in plans/00008 step 13c, so any construction is a failure
+/// (<see cref="AgentForgeConstructsNoLadderOrCatalog"/>). ⛔ <b>This reads compiled IL, not
+/// source</b>, and that is measured, not taste: both defaults were built as <c>{ get; } = new(</c>, a
+/// target-typed property initializer that a text search for <c>new ScopeLadder(</c> never matches. A
+/// <c>newobj</c> of the constructor is there in every spelling.
 /// </para>
 /// <para>
 /// ⚠ The allow-list is written by <see cref="WriteAllowList"/>, an explicit test that never runs
@@ -140,6 +143,28 @@ public sealed class ProductNeutralityTests
     }
 
     /// <summary>
+    /// Decision 1(c), with no allow-list since plans/00008 step 13c: no AgentForge assembly
+    /// constructs a <see cref="ScopeLadder"/> or a <see cref="FootprintCatalog"/>. Claude's ladder
+    /// and catalog moved to <c>ClaudeForge.Sdk.Claude</c>; a product supplies its own through
+    /// <c>AgentConfigClientCore.Scopes</c> and its artifact layout.
+    /// </summary>
+    [Fact]
+    public void AgentForgeConstructsNoLadderOrCatalog()
+    {
+        string[] constructions =
+        [
+            .. AgentForgeAssemblies().SelectMany(assembly => ShapeConstructions(assembly)
+                .Select(site => $"  {assembly.GetName().Name}: {site}")),
+        ];
+
+        Assert.True(constructions.Length == 0,
+            $"{constructions.Length} construction(s) of a ScopeLadder or FootprintCatalog in AgentForge. "
+            + "A ladder or catalog is a product's data: build it in the product's own assembly and hand "
+            + "it over through the client's Scopes or the artifact layout (plans/00008 decision 1(c)):\n"
+            + string.Join("\n", constructions));
+    }
+
+    /// <summary>
     /// Rewrites the allow-list from the tree as it is now. Explicit: it never runs with the suite.
     /// Run it after REMOVING sites, and read the diff before committing it.
     /// </summary>
@@ -191,17 +216,8 @@ public sealed class ProductNeutralityTests
             }
         }
 
-        // (c) Shapes, from the built assemblies the tests already reference. (b) is not counted:
-        // it has no allow-list (AgentForgeEmbedsNoData).
-        foreach (Assembly assembly in AgentForgeAssemblies())
-        {
-            string name = assembly.GetName().Name!;
-            foreach (string site in ShapeConstructions(assembly))
-            {
-                Increment(counts, $"shape\t{name}\t{site}");
-            }
-        }
-
+        // (b) and (c) are not counted: neither has an allow-list (AgentForgeEmbedsNoData,
+        // AgentForgeConstructsNoLadderOrCatalog).
         return counts;
     }
 

@@ -1,6 +1,7 @@
 using System.Globalization;
 using Avalonia.Data.Converters;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Converters;
 
@@ -21,10 +22,10 @@ public sealed class ConfigScopeToTooltipConverter : IValueConverter
         return value is ConfigScope scope
             ? scope switch
             {
-                _ when scope == ConfigScope.Managed => "managed — organisation-controlled; highest priority, read-only",
-                _ when scope == ConfigScope.User => "user — your personal defaults (~/.claude/settings.json)",
-                _ when scope == ConfigScope.Project => "project — shared with the repo (.claude/settings.json)",
-                _ when scope == ConfigScope.Local => "local — machine-local overrides (.claude/settings.local.json)",
+                _ when scope == ClaudeConfigScopes.Managed => "managed — organisation-controlled; highest priority, read-only",
+                _ when scope == ClaudeConfigScopes.User => "user — your personal defaults (~/.claude/settings.json)",
+                _ when scope == ClaudeConfigScopes.Project => "project — shared with the repo (.claude/settings.json)",
+                _ when scope == ClaudeConfigScopes.Local => "local — machine-local overrides (.claude/settings.local.json)",
                 var _ => null,
             }
             : null;

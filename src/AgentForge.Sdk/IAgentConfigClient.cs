@@ -118,8 +118,8 @@ public interface IAgentConfigClient : IDisposable
     /// <summary>
     /// Scopes that have a writable document loaded into the workspace,
     /// ordered from widest (User) to narrowest (Local).
-    /// <see cref="ConfigScope.Managed"/> is always excluded — managed
-    /// (org-policy) settings are read-only by definition.
+    /// Read-only scopes (<see cref="ConfigScope.IsReadOnly"/>, Claude's <c>Managed</c>) are
+    /// always excluded — policy settings are read-only by definition.
     /// </summary>
     /// <remarks>
     /// 4.3.7 step 7: GUI editors expose a scope-selector dropdown that must
@@ -127,7 +127,7 @@ public interface IAgentConfigClient : IDisposable
     /// open, the workspace contains only User (and optionally Managed)
     /// documents — surfacing Project / Local in the dropdown would throw
     /// "no document loaded for scope X" on the first edit attempt. Always
-    /// returns at least <see cref="ConfigScope.User"/> so the UI has a
+    /// returns at least the ladder's default editable scope (Claude's <c>User</c>) so the UI has a
     /// sensible default even before <see cref="OpenAsync"/> populates the
     /// workspace.
     /// </remarks>

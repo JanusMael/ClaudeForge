@@ -24,11 +24,11 @@ public sealed class PermissionsEditorRoundTripTests
 
     private static LayeredValue LayeredWith(JsonObject obj)
     {
-        ScopeEntry entry = new(ConfigScope.User, obj, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, obj, "/fake");
         return new LayeredValue("permissions", [entry])
         {
             EffectiveValue = obj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 
@@ -42,8 +42,8 @@ public sealed class PermissionsEditorRoundTripTests
             ["additionalDirectories"] = new JsonArray("/Users/alice/projects", "~/work"),
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
         JsonObject output = (JsonObject)vm.ToJsonValue()!;
 
         Assert.True(output.ContainsKey("additionalDirectories"),
@@ -66,8 +66,8 @@ public sealed class PermissionsEditorRoundTripTests
             ["disableBypassPermissionsMode"] = "disable",
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
         JsonObject output = (JsonObject)vm.ToJsonValue()!;
 
         Assert.Equal("disable",
@@ -87,8 +87,8 @@ public sealed class PermissionsEditorRoundTripTests
             ["additionalDirectories"] = new JsonArray("/old/path"),
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         // Simulate user editing the modeled DefaultMode.
         vm.DefaultMode = "acceptEdits";

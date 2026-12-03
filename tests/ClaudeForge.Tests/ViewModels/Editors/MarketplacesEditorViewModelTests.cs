@@ -32,8 +32,8 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void LoadFromLayered_EmptyObject_LeavesMarketplacesEmpty()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, new JsonObject()), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, new JsonObject()), ClaudeConfigScopes.User);
 
         Assert.Empty(vm.Marketplaces);
         Assert.False(vm.IsModified);
@@ -55,8 +55,8 @@ public class MarketplacesEditorViewModelTests
             },
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, obj), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Marketplaces);
         Assert.Equal("myM", vm.Marketplaces[0].Name);
@@ -80,8 +80,8 @@ public class MarketplacesEditorViewModelTests
             },
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, obj), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Marketplaces);
         Assert.Equal("github", vm.Marketplaces[0].SourceType);
@@ -101,8 +101,8 @@ public class MarketplacesEditorViewModelTests
             },
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, obj), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Marketplaces);
         Assert.Equal("url", vm.Marketplaces[0].SourceType);
@@ -118,8 +118,8 @@ public class MarketplacesEditorViewModelTests
             ["m"] = JsonValue.Create("https://x.com"),
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, obj), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Marketplaces);
         Assert.Equal("url", vm.Marketplaces[0].SourceType);
@@ -133,7 +133,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void AddMarketplace_AddsEntry()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -148,7 +148,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void AddMarketplace_RejectsEmptyName()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "   ";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -160,7 +160,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void AddMarketplace_RejectsEmptyValue()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "   ";
@@ -172,7 +172,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void AddMarketplace_RejectsDuplicateName()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -189,7 +189,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void AddMarketplace_ClearsFields()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -206,7 +206,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void RemoveMarketplace_RemovesEntry()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -224,7 +224,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void OnResetToInherited_ClearsAndSetsIsModifiedFalse()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "M";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://x.com";
@@ -258,8 +258,8 @@ public class MarketplacesEditorViewModelTests
             },
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, loaded), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Marketplaces.Count, "Precondition: load populated 1 marketplace.");
         Assert.True(vm.IsModified);
 
@@ -301,8 +301,8 @@ public class MarketplacesEditorViewModelTests
             },
         };
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, loaded), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         Assert.Equal("git", vm.Marketplaces[0].SourceType);
         Assert.Equal("https://git.example.com/repo.git", vm.Marketplaces[0].SourceValue);
@@ -321,8 +321,8 @@ public class MarketplacesEditorViewModelTests
             "Git source value must serialise under the 'url' key (matches ExtractSourceValue's reverse mapping).");
 
         // And feeding the emitted shape back into LoadFromLayered must reproduce the entry.
-        MarketplacesEditorViewModel vm2 = new(MarketplacesSchema(), ConfigScope.User);
-        vm2.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, emitted), ConfigScope.User);
+        MarketplacesEditorViewModel vm2 = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm2.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, emitted), ClaudeConfigScopes.User);
         Assert.Single(vm2.Marketplaces);
         Assert.Equal("git", vm2.Marketplaces[0].SourceType);
         Assert.Equal("https://git.example.com/repo.git", vm2.Marketplaces[0].SourceValue);
@@ -335,7 +335,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void ToJsonValue_ReturnsNull_WhenEmpty()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
 
         Assert.Null(vm.ToJsonValue());
     }
@@ -343,7 +343,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void ToJsonValue_UrlType_EmitsCorrectShape()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "myMarket";
         vm.NewSourceType = "url";
         vm.NewSourceValue = "https://example.com";
@@ -363,7 +363,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void ToJsonValue_GithubType_UsesRepositoryKey()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "ghMarket";
         vm.NewSourceType = "github";
         vm.NewSourceValue = "user/repo";
@@ -381,7 +381,7 @@ public class MarketplacesEditorViewModelTests
     [Fact]
     public void ToJsonValue_NpmType_UsesPackageKey()
     {
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
         vm.NewName = "npmMarket";
         vm.NewSourceType = "npm";
         vm.NewSourceValue = "@scope/package";
@@ -434,10 +434,10 @@ public class MarketplacesEditorViewModelTests
                     },
                 },
             };
-            LayeredValue layered = LayeredWithMarketplaces(ConfigScope.User, divergent);
+            LayeredValue layered = LayeredWithMarketplaces(ClaudeConfigScopes.User, divergent);
 
-            MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             MessageAssert.Equal(1, vm.Marketplaces.Count, "SDK path should yield exactly the SDK-set entry.");
             Assert.Equal("from-sdk", vm.Marketplaces[0].Name);
@@ -478,10 +478,10 @@ public class MarketplacesEditorViewModelTests
                 },
             },
         };
-        LayeredValue layered = LayeredWithMarketplaces(ConfigScope.User, legacy);
+        LayeredValue layered = LayeredWithMarketplaces(ClaudeConfigScopes.User, legacy);
 
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         Assert.Single(vm.Marketplaces);
         Assert.Equal("legacy-only", vm.Marketplaces[0].Name);
@@ -515,8 +515,8 @@ public class MarketplacesEditorViewModelTests
                 },
             },
         };
-        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithMarketplaces(ConfigScope.User, loaded), ConfigScope.User);
+        MarketplacesEditorViewModel vm = new(MarketplacesSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithMarketplaces(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Precondition: load with two entries flags IsModified=true.");
 
         int fired = 0;

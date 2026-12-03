@@ -39,7 +39,7 @@ public sealed class LayeredValue
     /// </summary>
     /// <remarks>
     /// Asks the scope whether it is read-only rather than comparing against
-    /// <see cref="ConfigScope.Managed"/>. This type is product-neutral, and a ladder may
+    /// Claude's <c>Managed</c>. This type is product-neutral, and a ladder may
     /// have more than one policy rung — OpenCode has both a managed scope and a macOS MDM
     /// one. The name is kept because it is bound from AXAML and read across the editors;
     /// only the test for it changed.

@@ -42,7 +42,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
         // FUTURE-style leaf: overrides library ToValue() only, leaves the
         // App-bridge ToJsonValue() at its new default.  The default must
         // produce the JsonNode equivalent of whatever ToValue returned.
-        LibraryToValueOnlyLeaf leaf = new(S("x"), ConfigScope.User)
+        LibraryToValueOnlyLeaf leaf = new(S("x"), ClaudeConfigScopes.User)
         {
             Value = 42L,
         };
@@ -57,7 +57,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
     [Fact]
     public void ToJsonValue_DefaultPath_PreservesNullValue()
     {
-        LibraryToValueOnlyLeaf leaf = new(S("x"), ConfigScope.User) { Value = null };
+        LibraryToValueOnlyLeaf leaf = new(S("x"), ClaudeConfigScopes.User) { Value = null };
 
         MessageAssert.Null(leaf.ToJsonValue(),
             "ToValue=null must round-trip to ToJsonValue=null via JsonCurrency.ToJsonNode.");
@@ -66,7 +66,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
     [Fact]
     public void ToJsonValue_LeafOverridesNeither_ThrowsWithDiagnostic()
     {
-        BothDefaultsLeaf leaf = new(S("x"), ConfigScope.User);
+        BothDefaultsLeaf leaf = new(S("x"), ClaudeConfigScopes.User);
 
         InvalidOperationException ex = Assert.Throws<InvalidOperationException>(() => leaf.ToJsonValue());
 
@@ -84,7 +84,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
         // EXISTING-style leaf: overrides ToJsonValue directly. The new
         // default never runs, so even though ToValue isn't overridden
         // there is no recursion.
-        AppSideToJsonValueOnlyLeaf leaf = new(S("x"), ConfigScope.User)
+        AppSideToJsonValueOnlyLeaf leaf = new(S("x"), ClaudeConfigScopes.User)
         {
             Json = JsonValue.Create("hello"),
         };
@@ -103,19 +103,19 @@ public sealed class PropertyEditorBridgeDefaultsTests
         // FUTURE-style leaf: overrides library LoadFromValue only.  When a
         // legacy caller hands it a LayeredValue, the bridge's default must
         // wrap it in LayeredValueAdapter and forward.
-        LibraryLoadFromValueOnlyLeaf leaf = new(S("x"), ConfigScope.User);
+        LibraryLoadFromValueOnlyLeaf leaf = new(S("x"), ClaudeConfigScopes.User);
 
         List<ScopeEntry> entries =
         [
-            new(ConfigScope.User, JsonValue.Create("user-val"), "/u.json"),
+            new(ClaudeConfigScopes.User, JsonValue.Create("user-val"), "/u.json"),
         ];
         LayeredValue layered = new("x", entries)
         {
             EffectiveValue = JsonValue.Create("user-val"),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
-        leaf.LoadFromLayered(layered, ConfigScope.User);
+        leaf.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         MessageAssert.NotNull(leaf.LastReceivedValue,
             "Default LoadFromLayered must invoke library LoadFromValue.");
@@ -127,11 +127,11 @@ public sealed class PropertyEditorBridgeDefaultsTests
     [Fact]
     public void LoadFromLayered_LeafOverridesNeither_ThrowsWithDiagnostic()
     {
-        BothDefaultsLeaf leaf = new(S("x"), ConfigScope.User);
+        BothDefaultsLeaf leaf = new(S("x"), ClaudeConfigScopes.User);
         LayeredValue layered = new("x", []);
 
         InvalidOperationException ex =
-            Assert.Throws<InvalidOperationException>(() => leaf.LoadFromLayered(layered, ConfigScope.User));
+            Assert.Throws<InvalidOperationException>(() => leaf.LoadFromLayered(layered, ClaudeConfigScopes.User));
 
         OrdinalAssert.Contains("LoadFromLayered", ex.Message);
         OrdinalAssert.Contains("LoadFromValue", ex.Message);
@@ -154,7 +154,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
         // read schema-specific properties (DefaultValue, EnumValues, …)
         // without down-casting.
         SchemaNode schema = S("authToken");
-        LibraryToValueOnlyLeaf leaf = new(schema, ConfigScope.User);
+        LibraryToValueOnlyLeaf leaf = new(schema, ClaudeConfigScopes.User);
 
         MessageAssert.Same(schema, leaf.Schema,
             "App-bridge Schema getter must return the original SchemaNode reference, not a re-wrapped IEditorSchema.");
@@ -165,7 +165,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
     {
         // JsonPath is the legacy name for the library's Path property.
         // Both must agree — they are the same dot-separated route.
-        LibraryToValueOnlyLeaf leaf = new(S("auth.token"), ConfigScope.User);
+        LibraryToValueOnlyLeaf leaf = new(S("auth.token"), ClaudeConfigScopes.User);
 
         MessageAssert.Equal(leaf.Path, leaf.JsonPath,
             "JsonPath must mirror the library's Path so legacy bindings keep working.");
@@ -178,7 +178,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
         // IsManagedLocked is the legacy name for IsLocked (the library
         // renamed it on the move out of the App-bridge).  Tests-of-record
         // for the lock state live elsewhere; this just locks the alias.
-        LibraryToValueOnlyLeaf leaf = new(S("x"), ConfigScope.User);
+        LibraryToValueOnlyLeaf leaf = new(S("x"), ClaudeConfigScopes.User);
 
         MessageAssert.Equal(leaf.IsLocked, leaf.IsManagedLocked,
             "IsManagedLocked must mirror IsLocked so legacy bindings keep working.");
@@ -202,8 +202,8 @@ public sealed class PropertyEditorBridgeDefaultsTests
         //   leaf.LoadFromValue is NOT overridden → bridge's override runs.
         //   value is NOT LayeredValueAdapter → BuildFallbackLayeredValue fires.
         //   bridge calls LoadFromLayered(synth, …) → leaf override captures.
-        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("model"), ConfigScope.User);
-        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ConfigScope.User);
+        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("model"), ClaudeConfigScopes.User);
+        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ClaudeConfigScopes.User);
         MinimalFakeEditorValue fakeValue = new MinimalFakeEditorValue("model")
             .With(userScope, "sonnet");
 
@@ -213,7 +213,7 @@ public sealed class PropertyEditorBridgeDefaultsTests
             "BuildFallbackLayeredValue must have synthesised a LayeredValue and dispatched it.");
         MessageAssert.Equal(1, leaf.LastLayered!.Entries.Count,
             "Single defined scope → single synthesised entry.");
-        Assert.Equal(ConfigScope.User, leaf.LastLayered.Entries[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, leaf.LastLayered.Entries[0].Scope);
     }
 
     [Fact]
@@ -221,8 +221,8 @@ public sealed class PropertyEditorBridgeDefaultsTests
     {
         // No scope has defined this property → BuildFallbackLayeredValue
         // produces a LayeredValue with NO entries + null EffectiveScope.
-        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("empty"), ConfigScope.User);
-        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ConfigScope.User);
+        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("empty"), ClaudeConfigScopes.User);
+        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ClaudeConfigScopes.User);
         MinimalFakeEditorValue fakeValue = new("empty"); // no With() calls
 
         leaf.LoadFromValue(fakeValue, userScope);
@@ -239,9 +239,9 @@ public sealed class PropertyEditorBridgeDefaultsTests
     {
         // Two scopes defined → fallback synthesises both entries.  The
         // fake reports the higher-priority scope as effective.
-        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("model"), ConfigScope.User);
-        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ConfigScope.User);
-        ConfigScopeAdapter projectScope = ConfigScopeAdapter.For(ConfigScope.Project);
+        LegacyLoadFromLayeredOnlyLeaf leaf = new(S("model"), ClaudeConfigScopes.User);
+        ConfigScopeAdapter userScope = ConfigScopeAdapter.For(ClaudeConfigScopes.User);
+        ConfigScopeAdapter projectScope = ConfigScopeAdapter.For(ClaudeConfigScopes.Project);
         MinimalFakeEditorValue fakeValue = new MinimalFakeEditorValue("model")
                                            .With(userScope, "sonnet")
                                            .With(projectScope, "opus");

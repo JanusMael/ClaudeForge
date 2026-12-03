@@ -37,14 +37,14 @@ public sealed class HooksAccessorRoundTripTests
     private static SettingsWorkspace MakeWorkspace(JsonObject hooksBlock)
     {
         JsonObject root = new() { ["hooks"] = (JsonObject)hooksBlock.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", root, isReadOnly: false);
         return new SettingsWorkspace([doc], ClaudeMergePolicy.Instance);
     }
 
     private static ClaudeCodeClient MakeClient(SettingsWorkspace ws)
     {
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
     }
 
     private static JsonObject Cmd(string command)
@@ -87,7 +87,7 @@ public sealed class HooksAccessorRoundTripTests
         SettingsWorkspace ws = MakeWorkspace(input);
         using ClaudeCodeClient client = MakeClient(ws);
 
-        IReadOnlyList<HookEvent> events = client.Hooks.EventsAt(ConfigScope.User);
+        IReadOnlyList<HookEvent> events = client.Hooks.EventsAt(ClaudeConfigScopes.User);
 
         Assert.Single(events);
         MessageAssert.Equal(string.Empty, events[0].Matcher,
@@ -110,7 +110,7 @@ public sealed class HooksAccessorRoundTripTests
             CommandType: HookCommandType.Command,
             CommandValue: "echo hi"));
 
-        JsonObject hooks = (JsonObject)client.GetScopeValue("hooks", ConfigScope.User)!;
+        JsonObject hooks = (JsonObject)client.GetScopeValue("hooks", ClaudeConfigScopes.User)!;
         JsonArray stop = hooks["Stop"]!.AsArray();
         Assert.Single(stop);
         JsonObject outer = stop[0]!.AsObject();
@@ -132,7 +132,7 @@ public sealed class HooksAccessorRoundTripTests
             CommandType: HookCommandType.Command,
             CommandValue: "echo hi"));
 
-        JsonObject hooks = (JsonObject)client.GetScopeValue("hooks", ConfigScope.User)!;
+        JsonObject hooks = (JsonObject)client.GetScopeValue("hooks", ClaudeConfigScopes.User)!;
         JsonObject outer = hooks["Stop"]!.AsArray()[0]!.AsObject();
         Assert.True(outer.ContainsKey("matcher"));
         Assert.Equal("Bash", outer["matcher"]!.GetValue<string>());
@@ -159,14 +159,14 @@ public sealed class HooksAccessorRoundTripTests
         // Round-trip: read, clear, re-add each event. Materialise FIRST to
         // a list (the LazyReadOnlyList re-evaluates on each enumeration —
         // after RemoveValue the list would yield zero entries).
-        List<HookEvent> events = client.Hooks.EventsAt(ConfigScope.User).ToList();
-        client.RemoveValue("hooks", ConfigScope.User);
+        List<HookEvent> events = client.Hooks.EventsAt(ClaudeConfigScopes.User).ToList();
+        client.RemoveValue("hooks", ClaudeConfigScopes.User);
         foreach (HookEvent evt in events)
         {
             client.Hooks.Add(evt);
         }
 
-        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ClaudeConfigScopes.User)!;
         JsonArray stop = output["Stop"]!.AsArray();
 
         MessageAssert.Equal(2, stop.Count,
@@ -208,14 +208,14 @@ public sealed class HooksAccessorRoundTripTests
         SettingsWorkspace ws = MakeWorkspace(input);
         using ClaudeCodeClient client = MakeClient(ws);
 
-        List<HookEvent> events = client.Hooks.EventsAt(ConfigScope.User).ToList();
-        client.RemoveValue("hooks", ConfigScope.User);
+        List<HookEvent> events = client.Hooks.EventsAt(ClaudeConfigScopes.User).ToList();
+        client.RemoveValue("hooks", ClaudeConfigScopes.User);
         foreach (HookEvent evt in events)
         {
             client.Hooks.Add(evt);
         }
 
-        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ClaudeConfigScopes.User)!;
         JsonObject hook = output["Stop"]!.AsArray()[0]!.AsObject()
             ["hooks"]!.AsArray()[0]!.AsObject();
 
@@ -244,14 +244,14 @@ public sealed class HooksAccessorRoundTripTests
         SettingsWorkspace ws = MakeWorkspace(input);
         using ClaudeCodeClient client = MakeClient(ws);
 
-        List<HookEvent> events = client.Hooks.EventsAt(ConfigScope.User).ToList();
-        client.RemoveValue("hooks", ConfigScope.User);
+        List<HookEvent> events = client.Hooks.EventsAt(ClaudeConfigScopes.User).ToList();
+        client.RemoveValue("hooks", ClaudeConfigScopes.User);
         foreach (HookEvent evt in events)
         {
             client.Hooks.Add(evt);
         }
 
-        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("hooks", ClaudeConfigScopes.User)!;
         JsonObject hook = output["PreToolUse"]!.AsArray()[0]!.AsObject()
             ["hooks"]!.AsArray()[0]!.AsObject();
 
@@ -276,13 +276,13 @@ public sealed class HooksAccessorRoundTripTests
         SettingsWorkspace ws = MakeWorkspace(input);
         using ClaudeCodeClient client = MakeClient(ws);
 
-        IReadOnlyList<HookEvent> events = client.Hooks.EventsAt(ConfigScope.User);
+        IReadOnlyList<HookEvent> events = client.Hooks.EventsAt(ClaudeConfigScopes.User);
         HookEvent noMatcher = events.First(e => e.Matcher == string.Empty);
         bool removed = client.Hooks.Remove(noMatcher);
 
         Assert.True(removed, "Remove must find and remove the no-matcher hook.");
 
-        JsonArray stop = client.GetScopeValue("hooks", ConfigScope.User)!.AsObject()["Stop"]!.AsArray();
+        JsonArray stop = client.GetScopeValue("hooks", ClaudeConfigScopes.User)!.AsObject()["Stop"]!.AsArray();
         MessageAssert.Equal(1, stop.Count, "Only the matcher=\"*\" group should remain.");
         JsonObject only = stop[0]!.AsObject();
         Assert.Equal("*", only["matcher"]!.GetValue<string>());

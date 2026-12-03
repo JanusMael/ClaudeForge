@@ -4,6 +4,7 @@ using Avalonia.Media;
 using Bennewitz.Ninja.ClaudeForge.Converters;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Localization;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.Controls;
 
@@ -47,10 +48,10 @@ public partial class ScopeLegend : UserControl
     {
         return
         [
-            Build(ConfigScope.Managed, Strings.TextScopePathManaged, Strings.TextScopeMeaningManaged),
-            Build(ConfigScope.Local, Strings.TextScopePathLocal, Strings.TextScopeMeaningLocal),
-            Build(ConfigScope.Project, Strings.TextScopePathProject, Strings.TextScopeMeaningProject),
-            Build(ConfigScope.User, Strings.TextScopePathUser, Strings.TextScopeMeaningUser),
+            Build(ClaudeConfigScopes.Managed, Strings.TextScopePathManaged, Strings.TextScopeMeaningManaged),
+            Build(ClaudeConfigScopes.Local, Strings.TextScopePathLocal, Strings.TextScopeMeaningLocal),
+            Build(ClaudeConfigScopes.Project, Strings.TextScopePathProject, Strings.TextScopeMeaningProject),
+            Build(ClaudeConfigScopes.User, Strings.TextScopePathUser, Strings.TextScopeMeaningUser),
         ];
     }
 

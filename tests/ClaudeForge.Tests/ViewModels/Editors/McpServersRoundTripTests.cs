@@ -14,11 +14,11 @@ public class McpServersRoundTripTests
 
     private static LayeredValue LayeredWith(JsonObject obj)
     {
-        ScopeEntry entry = new(ConfigScope.User, obj, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, obj, "/fake");
         return new LayeredValue("mcpServers", [entry])
         {
             EffectiveValue = obj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 
@@ -37,8 +37,8 @@ public class McpServersRoundTripTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Servers);
         McpServerEntry srv = vm.Servers[0];
@@ -63,8 +63,8 @@ public class McpServersRoundTripTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         JsonObject? emitted = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(emitted);
@@ -92,8 +92,8 @@ public class McpServersRoundTripTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Servers);
         McpServerEntry srv = vm.Servers[0];
@@ -122,8 +122,8 @@ public class McpServersRoundTripTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         Assert.Single(vm.Servers);
         Assert.Equal("http", vm.Servers[0].Type);
@@ -146,8 +146,8 @@ public class McpServersRoundTripTests
             },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         JsonObject? emitted = vm.ToJsonValue() as JsonObject;
         JsonObject? srvJson = emitted!["weird"] as JsonObject;
@@ -166,8 +166,8 @@ public class McpServersRoundTripTests
             ["gamma"] = new JsonObject { ["command"] = "c" },
         };
 
-        McpServersEditorViewModel vm = new(McpSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         Assert.Equal(3, vm.Servers.Count);
         MessageAssert.SameElements(

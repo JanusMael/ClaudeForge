@@ -77,14 +77,14 @@ public sealed class HasUnsavedChangesRecheckTests : IDisposable
             AgentConfigClientCore? client = vm.GetClaudeCodeSdkClientForTesting();
             MessageAssert.NotNull(client, "Initialize must have created the Claude Code SDK client.");
 
-            client!.SetValue("model", "opus", ConfigScope.User);
+            client!.SetValue("model", "opus", ClaudeConfigScopes.User);
             Assert.True(vm.HasUnsavedChanges,
                 "After a value change diverges from the baseline, HasUnsavedChanges must flip true.");
 
             // Set the value BACK to the baseline ("sonnet"). Document.IsDirty stays
             // latched true (one-way), but HasActualChanges() returns false because
             // the JSON content is structurally identical to the baseline.
-            client.SetValue("model", "sonnet", ConfigScope.User);
+            client.SetValue("model", "sonnet", ClaudeConfigScopes.User);
             Assert.False(vm.HasUnsavedChanges,
                 "After setting the value back to baseline, HasUnsavedChanges must flip false " +
                 "even though IsDirty stays latched. This is the contract that makes Save " +
@@ -121,15 +121,15 @@ public sealed class HasUnsavedChangesRecheckTests : IDisposable
             Assert.NotNull(client);
 
             // Edit: deviate from baseline.
-            client!.SetValue("model", "opus", ConfigScope.User);
+            client!.SetValue("model", "opus", ClaudeConfigScopes.User);
             Assert.True(vm.HasUnsavedChanges, "Edit must flip the Save button on.");
 
             // Reset: simulate the two-step Reset path the live-write actually
             // performs — RemoveValue (clear in-memory edit) + SetValue (re-apply
             // baseline so the Root re-matches BaselineRoot exactly). After this
             // sequence Document.HasActualChanges() returns false.
-            client.RemoveValue("model", ConfigScope.User);
-            client.SetValue("model", "sonnet", ConfigScope.User);
+            client.RemoveValue("model", ClaudeConfigScopes.User);
+            client.SetValue("model", "sonnet", ClaudeConfigScopes.User);
 
             Assert.False(vm.HasUnsavedChanges,
                 "After a full Reset cycle (RemoveValue + restore-baseline-via-SetValue), " +

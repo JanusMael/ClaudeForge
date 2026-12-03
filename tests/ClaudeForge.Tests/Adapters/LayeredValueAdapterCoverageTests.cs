@@ -32,7 +32,7 @@ public sealed class LayeredValueAdapterCoverageTests
         // The currency contract is `long` for whole numbers; `int`-typed
         // JsonValue must widen rather than escape as `int`.
         JsonValue node = JsonValue.Create(42);
-        LayeredValueAdapter adapter = new(Layered("p", ConfigScope.User, node));
+        LayeredValueAdapter adapter = new(Layered("p", ClaudeConfigScopes.User, node));
         Assert.Equal((long)42, adapter.EffectiveValue);
     }
 
@@ -40,7 +40,7 @@ public sealed class LayeredValueAdapterCoverageTests
     public void Normalise_Short_WidensToLong()
     {
         JsonValue node = JsonValue.Create((short)7);
-        LayeredValueAdapter adapter = new(Layered("p", ConfigScope.User, node));
+        LayeredValueAdapter adapter = new(Layered("p", ClaudeConfigScopes.User, node));
         Assert.Equal((long)7, adapter.EffectiveValue);
     }
 
@@ -48,7 +48,7 @@ public sealed class LayeredValueAdapterCoverageTests
     public void Normalise_Byte_WidensToLong()
     {
         JsonValue node = JsonValue.Create((byte)255);
-        LayeredValueAdapter adapter = new(Layered("p", ConfigScope.User, node));
+        LayeredValueAdapter adapter = new(Layered("p", ClaudeConfigScopes.User, node));
         Assert.Equal((long)255, adapter.EffectiveValue);
     }
 
@@ -57,7 +57,7 @@ public sealed class LayeredValueAdapterCoverageTests
     {
         // Currency is `double` for floating point; `float` must widen.
         JsonValue node = JsonValue.Create(2.5f);
-        LayeredValueAdapter adapter = new(Layered("p", ConfigScope.User, node));
+        LayeredValueAdapter adapter = new(Layered("p", ClaudeConfigScopes.User, node));
         Assert.IsAssignableFrom<double>(adapter.EffectiveValue);
         Assert.Equal(2.5, (double)adapter.EffectiveValue!, 0.0001);
     }
@@ -70,16 +70,16 @@ public sealed class LayeredValueAdapterCoverageTests
         // fallback branch in NormaliseScalar.
         JsonObject parsed = JsonNode.Parse("""{"k":42,"f":3.14,"s":"hi","b":true}""")!.AsObject();
 
-        LayeredValueAdapter kAdapter = new(Layered("k", ConfigScope.User, parsed["k"]));
+        LayeredValueAdapter kAdapter = new(Layered("k", ClaudeConfigScopes.User, parsed["k"]));
         Assert.Equal((long)42, kAdapter.EffectiveValue);
 
-        LayeredValueAdapter fAdapter = new(Layered("f", ConfigScope.User, parsed["f"]));
+        LayeredValueAdapter fAdapter = new(Layered("f", ClaudeConfigScopes.User, parsed["f"]));
         Assert.IsAssignableFrom<double>(fAdapter.EffectiveValue);
 
-        LayeredValueAdapter sAdapter = new(Layered("s", ConfigScope.User, parsed["s"]));
+        LayeredValueAdapter sAdapter = new(Layered("s", ClaudeConfigScopes.User, parsed["s"]));
         Assert.Equal("hi", sAdapter.EffectiveValue);
 
-        LayeredValueAdapter bAdapter = new(Layered("b", ConfigScope.User, parsed["b"]));
+        LayeredValueAdapter bAdapter = new(Layered("b", ClaudeConfigScopes.User, parsed["b"]));
         Assert.True((bool?)bAdapter.EffectiveValue);
     }
 
@@ -90,7 +90,7 @@ public sealed class LayeredValueAdapterCoverageTests
         // [ { "name": "alice" } ] -> IReadOnlyList<object?> with a
         // IReadOnlyDictionary inside.
         JsonNode? node = JsonNode.Parse("""[{"name":"alice","age":30}]""");
-        LayeredValueAdapter adapter = new(Layered("users", ConfigScope.User, node));
+        LayeredValueAdapter adapter = new(Layered("users", ClaudeConfigScopes.User, node));
         IReadOnlyList<object?>? list = adapter.EffectiveValue as IReadOnlyList<object?>;
         Assert.NotNull(list);
         Assert.Single(list!);
@@ -103,7 +103,7 @@ public sealed class LayeredValueAdapterCoverageTests
     [Fact]
     public void Normalise_NullJsonNode_ReturnsNull()
     {
-        LayeredValueAdapter adapter = new(Layered("p", ConfigScope.User, null));
+        LayeredValueAdapter adapter = new(Layered("p", ClaudeConfigScopes.User, null));
         Assert.Null(adapter.EffectiveValue);
     }
 
@@ -122,12 +122,12 @@ public sealed class LayeredValueAdapterCoverageTests
     {
         LayeredValue raw = new("p",
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("a"), "/u"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("b"), "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, JsonValue.Create("a"), "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, JsonValue.Create("b"), "/p"),
         ])
         {
             EffectiveValue = JsonValue.Create("b"),
-            EffectiveScope = ConfigScope.Project,
+            EffectiveScope = ClaudeConfigScopes.Project,
             // IsOverridden derived inside LayeredValue
         };
         LayeredValueAdapter adapter = new(raw);
@@ -140,12 +140,12 @@ public sealed class LayeredValueAdapterCoverageTests
     {
         LayeredValue raw = new("p",
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-val"), "/u"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("project-val"), "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, JsonValue.Create("user-val"), "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, JsonValue.Create("project-val"), "/p"),
         ]);
         LayeredValueAdapter adapter = new(raw);
-        Assert.Equal("user-val", adapter.GetValueAt(ConfigScopeAdapter.For(ConfigScope.User)));
-        Assert.Equal("project-val", adapter.GetValueAt(ConfigScopeAdapter.For(ConfigScope.Project)));
+        Assert.Equal("user-val", adapter.GetValueAt(ConfigScopeAdapter.For(ClaudeConfigScopes.User)));
+        Assert.Equal("project-val", adapter.GetValueAt(ConfigScopeAdapter.For(ClaudeConfigScopes.Project)));
     }
 
     [Fact]
@@ -153,12 +153,12 @@ public sealed class LayeredValueAdapterCoverageTests
     {
         LayeredValue raw = new("p",
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("v"), "/u"),
+            new ScopeEntry(ClaudeConfigScopes.User, JsonValue.Create("v"), "/u"),
         ]);
         LayeredValueAdapter adapter = new(raw);
-        Assert.True(adapter.IsDefinedAt(ConfigScopeAdapter.For(ConfigScope.User)));
-        Assert.False(adapter.IsDefinedAt(ConfigScopeAdapter.For(ConfigScope.Local)));
-        Assert.False(adapter.IsDefinedAt(ConfigScopeAdapter.For(ConfigScope.Project)));
+        Assert.True(adapter.IsDefinedAt(ConfigScopeAdapter.For(ClaudeConfigScopes.User)));
+        Assert.False(adapter.IsDefinedAt(ConfigScopeAdapter.For(ClaudeConfigScopes.Local)));
+        Assert.False(adapter.IsDefinedAt(ConfigScopeAdapter.For(ClaudeConfigScopes.Project)));
     }
 
     [Fact]

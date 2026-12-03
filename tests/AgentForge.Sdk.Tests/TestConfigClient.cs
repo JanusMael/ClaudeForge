@@ -46,7 +46,7 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     // Overload rather than a defaulted parameter: ConfigScope is a struct as of Phase 3,
     // and a default parameter value must be a compile-time constant.
     public TestConfigClient()
-        : this(ConfigScope.User)
+        : this(NeutralTestProduct.Personal)
     {
     }
 
@@ -56,7 +56,7 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     }
 
     /// <summary>
-    /// <see cref="ScopeLadder.Default"/>, and — unlike <c>TestMergePolicy</c> — deliberately
+    /// <see cref="NeutralTestProduct.Ladder"/>, and — unlike <c>TestMergePolicy</c> — deliberately
     /// <b>not</b> a distinct ladder.
     /// </summary>
     /// <remarks>
@@ -67,7 +67,7 @@ internal sealed class TestConfigClient : AgentConfigClientCore
     /// the scopes its own documents carry would be an incoherent double, not a stricter one. The
     /// product gets a ladder of its own in <c>plans/00008</c> step 13c.
     /// </remarks>
-    protected override ScopeLadder Scopes => ScopeLadder.Default;
+    protected override ScopeLadder Scopes => NeutralTestProduct.Ladder;
 
     public TestConfigClient(ConfigScope defaultScope, SchemaRegistry schemaRegistry)
         : base(defaultScope, schemaRegistry)

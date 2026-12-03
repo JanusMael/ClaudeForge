@@ -13,9 +13,15 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Memory;
 /// categories, compute size and count, delete per category) transfers; the members do not.
 /// </para>
 /// <para>
-/// <b>Every category carries its catalog instance, <see cref="Default"/>'s included.</b> Until
-/// plans/00008 step 13b, a category on <see cref="Default"/> stored <see langword="null"/>, which
-/// made <c>default(FootprintCategory)</c> equal <see cref="FootprintCategory.SessionTranscripts"/>.
+/// <b>The SDK holds no catalog of its own.</b> Claude's lived here as
+/// <c>FootprintCatalog.Default</c> until plans/00008 step 13c moved it to
+/// <c>ClaudeFootprint.Catalog</c> in the product's SDK; a product supplies its catalog through its
+/// artifact layout.
+/// </para>
+/// <para>
+/// <b>Every category carries its catalog instance.</b> Until plans/00008 step 13b, a category on
+/// the default catalog stored <see langword="null"/>, which made <c>default(FootprintCategory)</c>
+/// equal Claude's <c>SessionTranscripts</c>.
 /// A default category now names no catalog and throws, as a default <c>ConfigScope</c> does.
 /// </para>
 /// </remarks>
@@ -37,66 +43,6 @@ public sealed class FootprintCatalog
 
         _definitions = definitions;
     }
-
-    /// <summary>
-    /// Claude Code's seven Tier-2 categories, in the order the former enum declared them.
-    /// </summary>
-    /// <remarks>
-    /// ⛔ <b>The ids and the order are a compatibility surface, not a style choice.</b> The ids key
-    /// the app's localised labels and tooltips; the order is what the footprint table renders in.
-    /// <c>FootprintCatalogTests</c> pins both against the former enum's member names.
-    /// </remarks>
-    public static FootprintCatalog Default { get; } = new(
-    [
-        new FootprintCategoryDefinition(
-            Id: "session-transcripts",
-            Sources: [FootprintSource.Directory(FootprintRoots.Home, "projects", "*.jsonl")],
-            Anchor: FootprintSource.Directory(FootprintRoots.Home, "projects"),
-            // ~/.claude/projects is the one subdirectory Standard mode skips; Full includes it.
-            IsInStandardBackup: false),
-
-        new FootprintCategoryDefinition(
-            Id: "session-metadata",
-            Sources:
-            [
-                FootprintSource.Directory(FootprintRoots.Home, "sessions"),
-                FootprintSource.Directory(FootprintRoots.Home, "session-data"),
-                FootprintSource.Directory(FootprintRoots.Home, "session-env"),
-            ],
-            // The parent, so a reveal shows all three siblings at once.
-            Anchor: FootprintSource.Directory(FootprintRoots.Home, string.Empty),
-            IsInStandardBackup: true),
-
-        new FootprintCategoryDefinition(
-            Id: "prompt-history",
-            Sources: [FootprintSource.File(FootprintRoots.Home, "history.jsonl")],
-            Anchor: FootprintSource.File(FootprintRoots.Home, "history.jsonl"),
-            IsInStandardBackup: true),
-
-        new FootprintCategoryDefinition(
-            Id: "bash-command-log",
-            Sources: [FootprintSource.File(FootprintRoots.Home, "bash-commands.log")],
-            Anchor: FootprintSource.File(FootprintRoots.Home, "bash-commands.log"),
-            IsInStandardBackup: true),
-
-        new FootprintCategoryDefinition(
-            Id: "cost-tracker-log",
-            Sources: [FootprintSource.File(FootprintRoots.Home, "cost-tracker.log")],
-            Anchor: FootprintSource.File(FootprintRoots.Home, "cost-tracker.log"),
-            IsInStandardBackup: true),
-
-        new FootprintCategoryDefinition(
-            Id: "todos",
-            Sources: [FootprintSource.Directory(FootprintRoots.Home, "todos")],
-            Anchor: FootprintSource.Directory(FootprintRoots.Home, "todos"),
-            IsInStandardBackup: true),
-
-        new FootprintCategoryDefinition(
-            Id: "file-edit-history",
-            Sources: [FootprintSource.Directory(FootprintRoots.Home, "file-history")],
-            Anchor: FootprintSource.Directory(FootprintRoots.Home, "file-history"),
-            IsInStandardBackup: true),
-    ]);
 
     /// <summary>How many categories this catalog holds.</summary>
     public int Count => _definitions.Count;

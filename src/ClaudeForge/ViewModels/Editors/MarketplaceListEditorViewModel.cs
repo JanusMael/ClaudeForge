@@ -6,6 +6,7 @@ using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 
@@ -258,7 +259,7 @@ public partial class MarketplaceListEditorViewModel : PropertyEditorViewModel
     // Reset semantic consistency.  See McpServerListEditorViewModel
     // for the rationale; the snapshot-cache pattern is mechanically identical.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope = ConfigScope.Managed;
+    private ConfigScope _lastScope = ClaudeConfigScopes.Managed;
 
     public MarketplaceListEditorViewModel(SchemaNode schema, ConfigScope editingScope)
         : base(schema, editingScope)

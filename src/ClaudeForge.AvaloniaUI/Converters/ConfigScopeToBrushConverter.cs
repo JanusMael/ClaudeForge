@@ -2,6 +2,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using Avalonia.Media;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Converters;
 
@@ -31,10 +32,10 @@ public sealed class ConfigScopeToBrushConverter : IValueConverter
         return value is ConfigScope scope
             ? scope switch
             {
-                _ when scope == ConfigScope.Managed => Managed,
-                _ when scope == ConfigScope.Local => Local,
-                _ when scope == ConfigScope.Project => Project,
-                _ when scope == ConfigScope.User => User,
+                _ when scope == ClaudeConfigScopes.Managed => Managed,
+                _ when scope == ClaudeConfigScopes.Local => Local,
+                _ when scope == ClaudeConfigScopes.Project => Project,
+                _ when scope == ClaudeConfigScopes.User => User,
                 var _ => Neutral,
             }
             : Neutral;

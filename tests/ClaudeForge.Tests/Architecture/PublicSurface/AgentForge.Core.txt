@@ -483,13 +483,8 @@ struct Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope implements System.IE
     System.String Id { get; }
     System.String ToString()
     const System.String NoScopeText
-    static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Local { get; }
-    static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Managed { get; }
-    static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Project { get; }
-    static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope User { get; }
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope left, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope left, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope right)
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope> All { get; }
     static System.Int32 op_Explicit(Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
 class Bennewitz.Ninja.AgentForge.Core.Settings.LayeredValue [sealed]
     .ctor(System.String jsonPath, System.Collections.Generic.IEnumerable<Bennewitz.Ninja.AgentForge.Core.Settings.ScopeEntry> entries)
@@ -537,7 +532,6 @@ class Bennewitz.Ninja.AgentForge.Core.Settings.ScopeLadder [sealed]
     System.Int32 Count { get; }
     System.String Id { get; }
     System.String ToString()
-    static Bennewitz.Ninja.AgentForge.Core.Settings.ScopeLadder Default { get; }
 struct Bennewitz.Ninja.AgentForge.Core.Settings.ScopeRung implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Settings.ScopeRung>
     .ctor(System.String Name, System.Boolean IsReadOnly)
     System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Settings.ScopeRung other)

@@ -33,7 +33,7 @@ public class EnumPropertyEditorViewModelTests
     private static LibVm.EnumPropertyEditorViewModel NewVm(
         SchemaNode schema, ConfigScope? scope = null)
     {
-        return new LibVm.EnumPropertyEditorViewModel(new SchemaNodeAdapter(schema), ConfigScopeAdapter.For(scope ?? ConfigScope.User));
+        return new LibVm.EnumPropertyEditorViewModel(new SchemaNodeAdapter(schema), ConfigScopeAdapter.For(scope ?? ClaudeConfigScopes.User));
     }
 
     private static void Load(
@@ -79,7 +79,7 @@ public class EnumPropertyEditorViewModelTests
     public void LoadFromValue_SetsSelectedValue()
     {
         LibVm.EnumPropertyEditorViewModel vm = NewVm(EnumSchema("x", "y"));
-        Load(vm, LayeredWith(ConfigScope.User, "x"), ConfigScope.User);
+        Load(vm, LayeredWith(ClaudeConfigScopes.User, "x"), ClaudeConfigScopes.User);
         Assert.Equal("x", vm.SelectedValue);
         Assert.True(vm.IsModified);
     }

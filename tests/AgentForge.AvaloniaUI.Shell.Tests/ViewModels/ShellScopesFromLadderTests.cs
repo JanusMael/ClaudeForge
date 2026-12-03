@@ -1,5 +1,6 @@
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 
@@ -8,7 +9,8 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 /// </summary>
 /// <remarks>
 /// The ladder here is the test's own, with rungs Claude's does not have, so a fallback to
-/// <c>ConfigScope.User</c> would be visible as a scope from the wrong ladder.
+/// Claude's <c>User</c> (then <c>ConfigScope.User</c>) would be visible as a scope from the wrong
+/// ladder. Since step 13c Shell cannot name that static at all; this stays as the behavioural pin.
 /// </remarks>
 public sealed class ShellScopesFromLadderTests
 {

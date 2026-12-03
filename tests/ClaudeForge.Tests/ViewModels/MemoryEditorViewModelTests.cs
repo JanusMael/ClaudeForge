@@ -136,7 +136,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         await vm.RefreshAsync();
 
         Assert.Equal(7, vm.FootprintRows.Count);
-        FootprintRowViewModel hist = vm.FootprintRows.Single(r => r.Category == FootprintCategory.PromptHistory);
+        FootprintRowViewModel hist = vm.FootprintRows.Single(r => r.Category == ClaudeFootprint.PromptHistory);
         Assert.Equal(1, hist.FileCount);
         Assert.Equal(6, hist.TotalBytes);
         OrdinalAssert.Contains("B", hist.HumanSize);
@@ -437,8 +437,8 @@ public sealed class MemoryEditorViewModelTests : IDisposable
                 return Task.CompletedTask;
             }
 
-            public ConfigScope DefaultScope => ConfigScope.User;
-            public IReadOnlyList<ConfigScope> EditableScopes => [ConfigScope.User];
+            public ConfigScope DefaultScope => ClaudeConfigScopes.User;
+            public IReadOnlyList<ConfigScope> EditableScopes => [ClaudeConfigScopes.User];
             public bool HasUnsavedChanges => false;
 
             public bool AutoSave
@@ -595,7 +595,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         // product data. That is a REFLECTION call, so it kept compiling after the type stopped
         // being an enum and failed at run time with "Type provided must be an Enum" — the one call
         // site in this conversion the compiler could not point at. `.All` is the replacement.
-        foreach (FootprintCategory cat in FootprintCategory.All)
+        foreach (FootprintCategory cat in ClaudeFootprint.All)
         {
             FootprintCategoryStats stats = new(
                 Category: cat,
@@ -636,7 +636,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         StubDialogService dlg = new();
         MemoryEditorViewModel vm = new(codeClient: null, projectRoot: null, dialogService: dlg,
             shellLauncher: null);
-        FootprintRowViewModel row = StubRow(FootprintCategory.PromptHistory);
+        FootprintRowViewModel row = StubRow(ClaudeFootprint.PromptHistory);
 
         await vm.DeleteFootprintAsync(row);
 
@@ -655,7 +655,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         StubDialogService dlg = new() { ConfirmReturns = false };
         FakeClaudeCodeClient client = NewFakeClient();
         MemoryEditorViewModel vm = new(client, projectRoot: null, dialogService: dlg, shellLauncher: null);
-        FootprintRowViewModel row = StubRow(FootprintCategory.PromptHistory);
+        FootprintRowViewModel row = StubRow(ClaudeFootprint.PromptHistory);
 
         await vm.DeleteFootprintAsync(row);
 
@@ -676,7 +676,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         StubDialogService dlg = new() { ConfirmReturnsNull = true };
         FakeClaudeCodeClient client = NewFakeClient();
         MemoryEditorViewModel vm = new(client, projectRoot: null, dialogService: dlg, shellLauncher: null);
-        FootprintRowViewModel row = StubRow(FootprintCategory.PromptHistory);
+        FootprintRowViewModel row = StubRow(ClaudeFootprint.PromptHistory);
 
         await vm.DeleteFootprintAsync(row);
 
@@ -695,7 +695,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         StubDialogService dlg = new() { ConfirmReturns = true };
         FakeClaudeCodeClient client = NewFakeClient();
         MemoryEditorViewModel vm = new(client, projectRoot: null, dialogService: dlg, shellLauncher: null);
-        FootprintRowViewModel row = StubRow(FootprintCategory.PromptHistory);
+        FootprintRowViewModel row = StubRow(ClaudeFootprint.PromptHistory);
 
         await vm.DeleteFootprintAsync(row);
 
@@ -717,7 +717,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
 
         FakeClaudeCodeClient client = NewFakeClient();
         MemoryEditorViewModel vm = new(client, projectRoot: null, dialogService: null, shellLauncher: null);
-        FootprintRowViewModel row = StubRow(FootprintCategory.PromptHistory);
+        FootprintRowViewModel row = StubRow(ClaudeFootprint.PromptHistory);
 
         await vm.DeleteFootprintAsync(row);
 
@@ -952,8 +952,8 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         }
 
         // ── Everything else: throw — these tests don't touch the rest of the surface. ─
-        public ConfigScope DefaultScope => ConfigScope.User;
-        public IReadOnlyList<ConfigScope> EditableScopes => [ConfigScope.User];
+        public ConfigScope DefaultScope => ClaudeConfigScopes.User;
+        public IReadOnlyList<ConfigScope> EditableScopes => [ClaudeConfigScopes.User];
         public bool HasUnsavedChanges => false;
 
         public bool AutoSave

@@ -164,7 +164,7 @@ public sealed class ShareOutcomeTests
     {
         SettingsWorkspace ws = new([], ClaudeMergePolicy.Instance);
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     private sealed class OutcomeShareService(ShareOutcome outcome) : IShareService

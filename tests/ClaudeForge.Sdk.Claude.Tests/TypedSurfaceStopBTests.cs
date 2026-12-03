@@ -23,14 +23,14 @@ public sealed class TypedSurfaceStopBTests
 {
     private static SettingsWorkspace MakeWorkspace(JsonObject settings)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", settings, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", settings, isReadOnly: false);
         return new SettingsWorkspace([doc], ClaudeMergePolicy.Instance);
     }
 
     private static ClaudeCodeClient MakeClient(SettingsWorkspace ws)
     {
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
     }
 
     // ── HookEvent.Timeout ────────────────────────────────────────────────
@@ -312,7 +312,7 @@ public sealed class TypedSurfaceStopBTests
         Assert.True(client.Permissions.DisableBypassPermissionsMode);
 
         // Verify on-disk shape: the schema value is the string "disable", NOT a bool.
-        JsonObject perms = (JsonObject)client.GetScopeValue("permissions", ConfigScope.User)!;
+        JsonObject perms = (JsonObject)client.GetScopeValue("permissions", ClaudeConfigScopes.User)!;
         Assert.Equal("disable", perms["disableBypassPermissionsMode"]!.GetValue<string>());
     }
 
@@ -335,7 +335,7 @@ public sealed class TypedSurfaceStopBTests
 
         // Sibling keys preserved (the setter removes only the targeted key,
         // not the whole permissions object).
-        JsonObject perms = (JsonObject)client.GetScopeValue("permissions", ConfigScope.User)!;
+        JsonObject perms = (JsonObject)client.GetScopeValue("permissions", ClaudeConfigScopes.User)!;
         Assert.False(perms.ContainsKey("disableBypassPermissionsMode"));
         Assert.Equal("default", perms["defaultMode"]!.GetValue<string>());
     }
@@ -354,7 +354,7 @@ public sealed class TypedSurfaceStopBTests
         };
         using ClaudeCodeClient client = MakeClient(MakeWorkspace(input));
 
-        Assert.True(client.Permissions.GetDisableBypassPermissionsModeAt(ConfigScope.User));
-        Assert.Null(client.Permissions.GetDisableBypassPermissionsModeAt(ConfigScope.Project));
+        Assert.True(client.Permissions.GetDisableBypassPermissionsModeAt(ClaudeConfigScopes.User));
+        Assert.Null(client.Permissions.GetDisableBypassPermissionsModeAt(ClaudeConfigScopes.Project));
     }
 }

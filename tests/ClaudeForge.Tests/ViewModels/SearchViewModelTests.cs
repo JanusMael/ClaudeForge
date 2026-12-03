@@ -291,7 +291,7 @@ public class SearchViewModelTests
             // specialized-editor branch. We use a minimal stand-in here.
             Editor = new PermissionsEditorViewModel(
                 new SchemaNode("permissions", "permissions"),
-                ConfigScope.User),
+                ClaudeConfigScopes.User),
         };
         NavigationNodeViewModel header = new("Claude Code");
         header.Children.Add(permNode);
@@ -328,7 +328,7 @@ public class SearchViewModelTests
         {
             Editor = new PermissionsEditorViewModel(
                 new SchemaNode("permissions", "permissions"),
-                ConfigScope.User),
+                ClaudeConfigScopes.User),
         };
         NavigationNodeViewModel header = new("Claude Code");
         header.Children.Add(permNode);
@@ -379,7 +379,7 @@ public class SearchViewModelTests
         {
             Editor = new PermissionsEditorViewModel(
                 new SchemaNode("permissions", "permissions"),
-                ConfigScope.User),
+                ClaudeConfigScopes.User),
         };
         NavigationNodeViewModel header = new("Claude Code");
         header.Children.Add(permNode);
@@ -452,7 +452,7 @@ public class SearchViewModelTests
         {
             Editor = new PermissionsEditorViewModel(
                 new SchemaNode("permissions", "permissions"),
-                ConfigScope.User),
+                ClaudeConfigScopes.User),
         };
         NavigationNodeViewModel header = new("Claude Code");
         header.Children.Add(permNode);
@@ -512,7 +512,7 @@ public class SearchViewModelTests
 
         ];
         SettingsWorkspace workspace = new(
-            [new SettingsDocument(ConfigScope.User, "user.json", new JsonObject(), isReadOnly: false)],
+            [new SettingsDocument(ClaudeConfigScopes.User, "user.json", new JsonObject(), isReadOnly: false)],
             ClaudeMergePolicy.Instance);
         SettingsGroupEditorViewModel groupVm = new(
             "Permissions", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
@@ -550,7 +550,7 @@ public class SearchViewModelTests
             new("model", "model") { ValueType = SchemaValueType.String },
         ];
         SettingsWorkspace workspace = new(
-            [new SettingsDocument(ConfigScope.User, "user.json", new JsonObject(), isReadOnly: false)],
+            [new SettingsDocument(ClaudeConfigScopes.User, "user.json", new JsonObject(), isReadOnly: false)],
             ClaudeMergePolicy.Instance);
         SettingsGroupEditorViewModel groupVm = new(
             "General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
@@ -584,10 +584,10 @@ public class SearchViewModelTests
         BuildEssentialsOnlyTree()
     {
         JsonObject root = new();
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
         EssentialsViewModel essentialsVm = new(client, new FakeEnvironmentProvider());
 
         NavigationNodeViewModel node = new("Essentials") { Editor = essentialsVm };
@@ -601,10 +601,10 @@ public class SearchViewModelTests
         // If a future commit adds a new EssentialsCardKind / card without
         // wiring its trigger phrases, this test surfaces the gap.
         SettingsWorkspace ws = new(
-            [new SettingsDocument(ConfigScope.User, "u.json", new JsonObject(), isReadOnly: false)],
+            [new SettingsDocument(ClaudeConfigScopes.User, "u.json", new JsonObject(), isReadOnly: false)],
             ClaudeMergePolicy.Instance);
         ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
         EssentialsViewModel vm = new(client, new FakeEnvironmentProvider());
 
         HashSet<string> ids = vm.Cards.Select(c => c.Id).ToHashSet();

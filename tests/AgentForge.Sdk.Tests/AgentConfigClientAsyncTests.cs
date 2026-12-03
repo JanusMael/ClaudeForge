@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Sdk;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 // ⓘ xUnit1031 ("do not block on a task") is suppressed for the one test that blocks on
 // purpose: it Wait()s under a NON-PUMPING SynchronizationContext to prove every await carries
@@ -28,9 +29,9 @@ public sealed class AgentConfigClientAsyncTests
     private static AgentConfigClientCore MakeClient(string userJson = "{}")
     {
         JsonObject root = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], TestMergePolicy.Instance);
-        return TestConfigClient.FromExistingWorkspace(ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+        return TestConfigClient.FromExistingWorkspace(ws, NeutralTestProduct.Personal, schemaRegistry: new SchemaRegistry());
     }
 
     /// <summary>
@@ -42,10 +43,10 @@ public sealed class AgentConfigClientAsyncTests
     {
         JsonObject managedRoot = (JsonObject)JsonNode.Parse(managedJson)!;
         JsonObject userRoot = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument managed = new(ConfigScope.Managed, "managed.json", managedRoot, isReadOnly: true);
-        SettingsDocument user = new(ConfigScope.User, "user.json", userRoot, isReadOnly: false);
+        SettingsDocument managed = new(NeutralTestProduct.Policy, "managed.json", managedRoot, isReadOnly: true);
+        SettingsDocument user = new(NeutralTestProduct.Personal, "user.json", userRoot, isReadOnly: false);
         SettingsWorkspace ws = new([managed, user], TestMergePolicy.Instance);
-        return TestConfigClient.FromExistingWorkspace(ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+        return TestConfigClient.FromExistingWorkspace(ws, NeutralTestProduct.Personal, schemaRegistry: new SchemaRegistry());
     }
 
     // ── Functional parity ────────────────────────────────────────────────────
@@ -105,7 +106,7 @@ public sealed class AgentConfigClientAsyncTests
         int changed = 0;
         c.Changed += (_, _) => Interlocked.Increment(ref changed);
 
-        Assert.False(await c.SetValueIfChangedAsync("model", "b", ConfigScope.User, CancellationToken.None),
+        Assert.False(await c.SetValueIfChangedAsync("model", "b", NeutralTestProduct.Personal, CancellationToken.None),
             "Value already present at the target scope → no write.");
         MessageAssert.Equal(0, Volatile.Read(ref changed), "A scope no-op must not raise Changed.");
         Assert.False(c.HasUnsavedChanges, "A scope no-op must not dirty the document.");
@@ -123,10 +124,10 @@ public sealed class AgentConfigClientAsyncTests
         int changed = 0;
         c.Changed += (_, _) => Interlocked.Increment(ref changed);
 
-        Assert.True(await c.SetValueIfChangedAsync("model", "b", ConfigScope.User, CancellationToken.None),
+        Assert.True(await c.SetValueIfChangedAsync("model", "b", NeutralTestProduct.Personal, CancellationToken.None),
             "A new explicit value at the target scope → writes.");
         MessageAssert.Equal(1, Volatile.Read(ref changed), "The genuine scope change raises Changed once.");
-        MessageAssert.Equal("b", c.GetScopeValue("model", ConfigScope.User)?.GetValue<string>(), "The pin landed at User.");
+        MessageAssert.Equal("b", c.GetScopeValue("model", NeutralTestProduct.Personal)?.GetValue<string>(), "The pin landed at User.");
         MessageAssert.Equal("a", c.GetEffective<string>("model"), "Managed still shadows the User pin in the effective view.");
     }
 
@@ -139,7 +140,7 @@ public sealed class AgentConfigClientAsyncTests
         int changed = 0;
         c.Changed += (_, _) => Interlocked.Increment(ref changed);
 
-        await c.RemoveValueAsync("sandbox.network.allowedDomains", ConfigScope.User, CancellationToken.None);
+        await c.RemoveValueAsync("sandbox.network.allowedDomains", NeutralTestProduct.Personal, CancellationToken.None);
 
         MessageAssert.Equal(0, Volatile.Read(ref changed), "Removing an absent nested key raises no Changed.");
         Assert.False(c.HasUnsavedChanges, "Removing an absent nested key does not dirty the document.");
@@ -149,12 +150,12 @@ public sealed class AgentConfigClientAsyncTests
     public async Task RemoveValueAsync_NestedRemoveEmptyingParent_RemovesTopKey()
     {
         using AgentConfigClientCore c = MakeClient();
-        await c.SetValueAsync("sandbox.allowUnix", true, ConfigScope.User, CancellationToken.None);
-        MessageAssert.NotNull(c.GetScopeValue("sandbox", ConfigScope.User), "Precondition: the sandbox object exists at User.");
+        await c.SetValueAsync("sandbox.allowUnix", true, NeutralTestProduct.Personal, CancellationToken.None);
+        MessageAssert.NotNull(c.GetScopeValue("sandbox", NeutralTestProduct.Personal), "Precondition: the sandbox object exists at User.");
 
-        await c.RemoveValueAsync("sandbox.allowUnix", ConfigScope.User, CancellationToken.None);
+        await c.RemoveValueAsync("sandbox.allowUnix", NeutralTestProduct.Personal, CancellationToken.None);
 
-        MessageAssert.Null(c.GetScopeValue("sandbox", ConfigScope.User),
+        MessageAssert.Null(c.GetScopeValue("sandbox", NeutralTestProduct.Personal),
             "Removing the only nested key drops the now-empty top-level object.");
     }
 

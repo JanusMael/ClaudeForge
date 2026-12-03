@@ -51,19 +51,19 @@ public sealed class ProductScopeLadderTests
             "The client must offer its own ladder's lowest editable rung. Getting \"user\" "
             + "here means the hardcoded [ConfigScope.User] fallback is back, and this "
             + "product does not have a User scope at all.");
-        MessageAssert.NotEqual(ConfigScope.User, editable[0],
+        MessageAssert.NotEqual(NeutralTestProduct.Personal, editable[0],
             "Same ordinal (3 vs 5) is not the point — a scope from another ladder must not "
-            + "compare equal to Claude's.");
+            + "compare equal to another product's.");
     }
 
     [Fact]
-    public void UnloadedClient_WithClaudesLadder_StillOffersUser()
+    public void UnloadedClient_WithAFourRungLadder_StillOffersItsLowestRung()
     {
         // The counter-direction, so the test above cannot pass merely by returning something
-        // other than User. A product whose ladder IS the default must be unaffected by 4f.
-        using LadderClient client = new(ScopeLadder.Default);
+        // other than the lowest rung. A ladder shaped like Claude's must be unaffected by 4f.
+        using LadderClient client = new(NeutralTestProduct.Ladder);
 
-        Assert.Equal(new[] { ConfigScope.User }, client.EditableScopes.ToArray());
+        Assert.Equal(new[] { NeutralTestProduct.Personal }, client.EditableScopes.ToArray());
     }
 
     [Fact]
@@ -84,8 +84,8 @@ public sealed class ProductScopeLadderTests
 
     /// <summary>
     /// A client that exists only to state a ladder. Deliberately not <c>TestConfigClient</c>:
-    /// that one inherits <see cref="ScopeLadder.Default"/> on purpose, because its discovery
-    /// stamps default-ladder scopes and a disagreeing ladder would make it incoherent. This
+    /// that one inherits <see cref="NeutralTestProduct.Ladder"/> on purpose, because its discovery
+    /// stamps that ladder's scopes and a disagreeing ladder would make it incoherent. This
     /// one is never loaded, so it has no documents to disagree with.
     /// </summary>
     private sealed class LadderClient(ScopeLadder scopes) : AgentConfigClientCore(

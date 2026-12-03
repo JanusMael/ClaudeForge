@@ -29,12 +29,12 @@ public sealed class ObjectPropertyEditorNestedTests
 
     private static FakeLeafEditor Leaf(string name)
     {
-        return new FakeLeafEditor(S("settings.nested." + name, name), ConfigScope.User);
+        return new FakeLeafEditor(S("settings.nested." + name, name), ClaudeConfigScopes.User);
     }
 
     private static ObjectPropertyEditorViewModel Parent(params PropertyEditorViewModel[] children)
     {
-        return new ObjectPropertyEditorViewModel(S("settings.nested", "nested"), ConfigScope.User, children);
+        return new ObjectPropertyEditorViewModel(S("settings.nested", "nested"), ClaudeConfigScopes.User, children);
     }
 
     // ── ToJsonValue recursion ────────────────────────────────────────
@@ -75,14 +75,14 @@ public sealed class ObjectPropertyEditorNestedTests
         // inner has [leaf]. Confirms the recursion works at depth > 1.
         // Leaf name is "flag" (must match the JSON key used by the parent's
         // ToJsonValue when assembling its object).
-        FakeLeafEditor leaf = new(S("settings.nested.inner.flag", "flag"), ConfigScope.User);
+        FakeLeafEditor leaf = new(S("settings.nested.inner.flag", "flag"), ClaudeConfigScopes.User);
         leaf.Value = JsonValue.Create(true);
 
         ObjectPropertyEditorViewModel inner = new(
-            S("settings.nested.inner", "inner"), ConfigScope.User, [leaf]);
+            S("settings.nested.inner", "inner"), ClaudeConfigScopes.User, [leaf]);
 
         ObjectPropertyEditorViewModel outer = new(
-            S("settings.nested", "nested"), ConfigScope.User, [inner]);
+            S("settings.nested", "nested"), ClaudeConfigScopes.User, [inner]);
 
         JsonObject? json = outer.ToJsonValue() as JsonObject;
         Assert.NotNull(json);
@@ -105,19 +105,19 @@ public sealed class ObjectPropertyEditorNestedTests
         LayeredValue layered = new(
             "settings.nested",
             [
-                new ScopeEntry(ConfigScope.Local, localParent, "/loc.json"),
-                new ScopeEntry(ConfigScope.User, userParent, "/usr.json"),
+                new ScopeEntry(ClaudeConfigScopes.Local, localParent, "/loc.json"),
+                new ScopeEntry(ClaudeConfigScopes.User, userParent, "/usr.json"),
             ])
         {
             EffectiveValue = localParent,
-            EffectiveScope = ConfigScope.Local,
+            EffectiveScope = ClaudeConfigScopes.Local,
         };
 
         FakeLeafEditor a = Leaf("a");
         FakeLeafEditor b = Leaf("b");
         ObjectPropertyEditorViewModel vm = Parent(a, b);
 
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         // Each child should see a JsonValue projected from its parent key.
         Assert.NotNull(a.Value);
@@ -134,17 +134,17 @@ public sealed class ObjectPropertyEditorNestedTests
         JsonObject parent = new() { ["present"] = "x" };
         LayeredValue layered = new(
             "settings.nested",
-            [new ScopeEntry(ConfigScope.User, parent, "/usr.json")])
+            [new ScopeEntry(ClaudeConfigScopes.User, parent, "/usr.json")])
         {
             EffectiveValue = parent,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
         FakeLeafEditor present = Leaf("present");
         FakeLeafEditor absent = Leaf("absent");
         ObjectPropertyEditorViewModel vm = Parent(present, absent);
 
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         MessageAssert.NotNull(present.Value, "Child 'present' must receive its projected value.");
         MessageAssert.Null(absent.Value,
@@ -159,17 +159,17 @@ public sealed class ObjectPropertyEditorNestedTests
         JsonObject parent = new() { ["a"] = "x" };
         LayeredValue layered = new(
             "settings.nested",
-            [new ScopeEntry(ConfigScope.User, parent, "/usr.json")])
+            [new ScopeEntry(ClaudeConfigScopes.User, parent, "/usr.json")])
         {
             EffectiveValue = parent,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
         FakeLeafEditor a = Leaf("a");
         FakeLeafEditor b = Leaf("b"); // never set in any scope
         ObjectPropertyEditorViewModel vm = Parent(a, b);
 
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         Assert.True(vm.IsModified,
             "Object editor IsModified must be true when ANY child is modified after load.");
@@ -180,7 +180,7 @@ public sealed class ObjectPropertyEditorNestedTests
         a.IsModified = false;
         b.Value = null;
         b.IsModified = false;
-        vm.LoadFromLayered(emptyLayered, ConfigScope.User);
+        vm.LoadFromLayered(emptyLayered, ClaudeConfigScopes.User);
         Assert.False(vm.IsModified,
             "Object editor IsModified must be false when no child has a value at any scope.");
     }
@@ -304,7 +304,7 @@ public sealed class ObjectPropertyEditorNestedTests
         FakeLeafEditor a = Leaf("a");
         FakeLeafEditor b = Leaf("b");
         ObjectPropertyEditorViewModel vm = Parent(a, b);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         // Premise: the editor really did ignore them — if it had children for these keys
         // the test would be asserting the ordinary path and proving nothing.
@@ -340,7 +340,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         a.Value = JsonValue.Create("edited");
 
@@ -359,7 +359,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         JsonObject first = (JsonObject)vm.ToJsonValue()!;
         first["opaque"] = "mutated";
@@ -378,7 +378,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         a.Value = JsonValue.Create("edited");
 
@@ -398,17 +398,17 @@ public sealed class ObjectPropertyEditorNestedTests
         LayeredValue layered = new(
             "settings.nested",
             [
-                new ScopeEntry(ConfigScope.Local, localObj, "/loc.json"),
-                new ScopeEntry(ConfigScope.User, userObj, "/usr.json"),
+                new ScopeEntry(ClaudeConfigScopes.Local, localObj, "/loc.json"),
+                new ScopeEntry(ClaudeConfigScopes.User, userObj, "/usr.json"),
             ])
         {
             EffectiveValue = localObj,
-            EffectiveScope = ConfigScope.Local,
+            EffectiveScope = ClaudeConfigScopes.Local,
         };
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         JsonObject json = (JsonObject)vm.ToJsonValue()!;
         Assert.False(json.ContainsKey("LOCAL_ONLY"),
@@ -426,7 +426,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         MessageAssert.Null(a.Value, "Premise: no child took a value from this object.");
 
@@ -444,7 +444,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         a.Value = null;
 
@@ -462,7 +462,7 @@ public sealed class ObjectPropertyEditorNestedTests
 
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
-        vm.LoadFromLayered(At(ConfigScope.User, onDisk), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, onDisk), ClaudeConfigScopes.User);
 
         Assert.True(vm.CanReset, "Premise: there is something to reset.");
         Assert.True(((JsonObject)vm.ToJsonValue()!).ContainsKey("UNSEEN"),
@@ -488,11 +488,11 @@ public sealed class ObjectPropertyEditorNestedTests
         FakeLeafEditor a = Leaf("a");
         ObjectPropertyEditorViewModel vm = Parent(a);
 
-        vm.LoadFromLayered(At(ConfigScope.User, new JsonObject { ["FIRST"] = "1" }), ConfigScope.User);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.User, new JsonObject { ["FIRST"] = "1" }), ClaudeConfigScopes.User);
         Assert.True(((JsonObject)vm.ToJsonValue()!).ContainsKey("FIRST"),
             "Premise: the first load carried FIRST.");
 
-        vm.LoadFromLayered(At(ConfigScope.Local, new JsonObject { ["SECOND"] = "2" }), ConfigScope.Local);
+        vm.LoadFromLayered(At(ClaudeConfigScopes.Local, new JsonObject { ["SECOND"] = "2" }), ClaudeConfigScopes.Local);
 
         JsonObject json = (JsonObject)vm.ToJsonValue()!;
         Assert.False(json.ContainsKey("FIRST"),

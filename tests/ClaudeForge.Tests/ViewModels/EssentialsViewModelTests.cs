@@ -32,10 +32,10 @@ public sealed class EssentialsViewModelTests
     private static ClaudeConfigClientBase MakeClient(string userJson = "{}")
     {
         JsonObject root = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     private static EssentialsViewModel MakeVm(
@@ -667,12 +667,12 @@ public sealed class EssentialsViewModelTests
         Assert.True(card.BoolValue, "\"disable\" on disk must read as checked.");
 
         card.BoolValue = false; // unchecking removes the key (no on-disk "false")
-        MessageAssert.Null(client.GetScopeValue("permissions.disableBypassPermissionsMode", ConfigScope.User),
+        MessageAssert.Null(client.GetScopeValue("permissions.disableBypassPermissionsMode", ClaudeConfigScopes.User),
             "Unchecking must remove the key, never write a boolean.");
 
         card.BoolValue = true; // checking writes the string "disable"
         MessageAssert.Equal("disable",
-            client.GetScopeValue("permissions.disableBypassPermissionsMode", ConfigScope.User)?.GetValue<string>(),
+            client.GetScopeValue("permissions.disableBypassPermissionsMode", ClaudeConfigScopes.User)?.GetValue<string>(),
             "Checking must persist the string \"disable\", not a boolean.");
     }
 
@@ -688,7 +688,7 @@ public sealed class EssentialsViewModelTests
         EssentialsCardViewModel card = vm.GetCardById(EssentialsViewModel.CardIdModel)!;
         card.EnumValue = "   "; // user types only whitespace
 
-        MessageAssert.Null(client.GetScopeValue("model", ConfigScope.User),
+        MessageAssert.Null(client.GetScopeValue("model", ClaudeConfigScopes.User),
             "A whitespace-only model value must be treated as unset, not pinned as model=\" \".");
     }
 

@@ -21,7 +21,7 @@ public class BooleanPropertyEditorViewModelTests
         SchemaNode? schema = null, ConfigScope? scope = null)
     {
         return new LibVm.BooleanPropertyEditorViewModel(new SchemaNodeAdapter(schema ?? BoolSchema()),
-            ConfigScopeAdapter.For(scope ?? ConfigScope.User));
+            ConfigScopeAdapter.For(scope ?? ClaudeConfigScopes.User));
     }
 
     private static LayeredValue EmptyLayered(string key = "testBool")
@@ -52,7 +52,7 @@ public class BooleanPropertyEditorViewModelTests
     public void InitialValue_IsNull_WhenNoLayeredEntry()
     {
         LibVm.BooleanPropertyEditorViewModel vm = NewVm();
-        Load(vm, EmptyLayered(), ConfigScope.User);
+        Load(vm, EmptyLayered(), ClaudeConfigScopes.User);
 
         Assert.Null(vm.Value);
         Assert.False(vm.IsModified);
@@ -63,7 +63,7 @@ public class BooleanPropertyEditorViewModelTests
     public void LoadFromValue_SetsValueFromScope()
     {
         LibVm.BooleanPropertyEditorViewModel vm = NewVm();
-        Load(vm, LayeredWith("testBool", ConfigScope.User, true), ConfigScope.User);
+        Load(vm, LayeredWith("testBool", ClaudeConfigScopes.User, true), ClaudeConfigScopes.User);
 
         Assert.True(vm.Value);
         Assert.True(vm.IsModified);
@@ -75,7 +75,7 @@ public class BooleanPropertyEditorViewModelTests
     {
         // Value is set at Project scope, but we are editing User scope
         LibVm.BooleanPropertyEditorViewModel vm = NewVm();
-        Load(vm, LayeredWith("testBool", ConfigScope.Project, false), ConfigScope.User);
+        Load(vm, LayeredWith("testBool", ClaudeConfigScopes.Project, false), ClaudeConfigScopes.User);
 
         // GetValueAt(User) returns null since only Project has a value
         Assert.Null(vm.Value);

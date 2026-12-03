@@ -206,7 +206,7 @@ public sealed class ClaudeArtifactPathsTests : IDisposable
 
         string resolved = FootprintService.ResolveCategoryPath(
             ClaudeArtifactLayout.Over(new ClaudeArtifactPaths(_other, ClaudeEnvironment.Empty)).FootprintRoots,
-            FootprintCategory.SessionTranscripts);
+            ClaudeFootprint.SessionTranscripts);
 
         Assert.Equal(Path.Combine(_other, ".claude", "projects"), resolved);
     }

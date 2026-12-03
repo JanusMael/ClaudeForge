@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Sdk.McpServers;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Sdk.Tests;
 
@@ -32,14 +33,14 @@ public sealed class McpServersAccessorRoundTripTests
     private static SettingsWorkspace MakeWorkspace(JsonObject mcpServersBlock)
     {
         JsonObject root = new() { ["mcpServers"] = (JsonObject)mcpServersBlock.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "settings.json", root, isReadOnly: false);
         return new SettingsWorkspace([doc], TestMergePolicy.Instance);
     }
 
     private static TestConfigClient MakeClient(SettingsWorkspace ws)
     {
         return TestConfigClient.FromExistingWorkspace(
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, NeutralTestProduct.Personal, new SchemaRegistry());
     }
 
     [Fact]
@@ -93,7 +94,7 @@ public sealed class McpServersAccessorRoundTripTests
         McpServer server = client.McpServers.Get("omega-memory")!;
         client.McpServers.Set("omega-memory", server);
 
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", NeutralTestProduct.Personal)!;
         JsonObject entry = output["omega-memory"]!.AsObject();
 
         Assert.True(entry.ContainsKey("description"),
@@ -130,7 +131,7 @@ public sealed class McpServersAccessorRoundTripTests
 
         client.McpServers.Set("s", server);
 
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", NeutralTestProduct.Personal)!;
         JsonObject entry = output["s"]!.AsObject();
 
         MessageAssert.Equal("real-command", entry["command"]!.GetValue<string>(),
@@ -154,13 +155,13 @@ public sealed class McpServersAccessorRoundTripTests
 
         // Materialise everything, then write each back (simulating the
         // editor's load+flush cycle).
-        List<KeyValuePair<string, McpServer>> snapshot = client.McpServers.GetAt(ConfigScope.User).ToList();
+        List<KeyValuePair<string, McpServer>> snapshot = client.McpServers.GetAt(NeutralTestProduct.Personal).ToList();
         foreach ((string name, McpServer server) in snapshot)
         {
             client.McpServers.Set(name, server);
         }
 
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", NeutralTestProduct.Personal)!;
 
         Assert.Equal("desc a", output["a"]!.AsObject()["description"]!.GetValue<string>());
         Assert.Equal("desc b", output["b"]!.AsObject()["description"]!.GetValue<string>());
@@ -192,7 +193,7 @@ public sealed class McpServersAccessorRoundTripTests
         McpServer server = client.McpServers.Get("s")!;
         client.McpServers.Set("s", server);
 
-        JsonObject output = client.GetScopeValue("mcpServers", ConfigScope.User)!.AsObject()["s"]!.AsObject();
+        JsonObject output = client.GetScopeValue("mcpServers", NeutralTestProduct.Personal)!.AsObject()["s"]!.AsObject();
 
         Assert.Equal("a description", output["description"]!.GetValue<string>());
         Assert.Equal(42, output["customField"]!.GetValue<int>());

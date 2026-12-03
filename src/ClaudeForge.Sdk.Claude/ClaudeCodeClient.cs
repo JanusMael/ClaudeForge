@@ -37,15 +37,15 @@ public sealed class ClaudeCodeClient : ClaudeConfigClientBase
     /// </remarks>
     private readonly ClaudeEnvironment _env;
 
-    /// <summary>Construct a client whose mutations target <see cref="ConfigScope.User"/>.</summary>
+    /// <summary>Construct a client whose mutations target <see cref="ClaudeConfigScopes.User"/>.</summary>
     /// <remarks>
     /// An overload rather than a defaulted parameter: <see cref="ConfigScope"/> became a
     /// struct in Phase 3, and a default parameter value must be a compile-time constant,
     /// which a static property never is. Do not "simplify" this pair back into
-    /// <c>ConfigScope defaultScope = ConfigScope.User</c> — it cannot compile.
+    /// <c>ConfigScope defaultScope = ClaudeConfigScopes.User</c> — it cannot compile.
     /// </remarks>
     public ClaudeCodeClient(ClaudeEnvironment env)
-        : this(env, ConfigScope.User)
+        : this(env, ClaudeConfigScopes.User)
     {
     }
 

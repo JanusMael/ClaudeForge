@@ -50,7 +50,7 @@ public class UnsupportedShapeTests
         // A Complex node with no properties + an unrecognised name → the factory
         // has no structured editor for it → raw-JSON fallback.
         SchemaNode weird = new SchemaNode("foo.weird", "weird") { ValueType = SchemaValueType.Complex };
-        var editor = factory.Create(weird, ConfigScope.User);
+        var editor = factory.Create(weird, ClaudeConfigScopes.User);
 
         MessageAssert.Equal("JsonRawPropertyEditorViewModel", editor.GetType().Name,
             "An unclassifiable shape must fall back to the validated raw-JSON editor.");
@@ -72,7 +72,7 @@ public class UnsupportedShapeTests
             ValueType = SchemaValueType.Enum,
             EnumValues = ["a", "b"],
         };
-        var editor = factory.Create(enumNode, ConfigScope.User);
+        var editor = factory.Create(enumNode, ClaudeConfigScopes.User);
 
         Assert.Equal("EnumPropertyEditorViewModel", editor.GetType().Name);
         MessageAssert.Null(editor.UnsupportedShapeNotice, "A classified shape must not carry the unsupported-shape notice.");
@@ -86,7 +86,7 @@ public class UnsupportedShapeTests
         DefaultEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
         SchemaNode weird = new SchemaNode("foo.weird", "weird") { ValueType = SchemaValueType.Complex };
 
-        var editor = factory.Create(weird, ConfigScope.User);
+        var editor = factory.Create(weird, ClaudeConfigScopes.User);
 
         Assert.Equal("JsonRawPropertyEditorViewModel", editor.GetType().Name);
         Assert.False(string.IsNullOrEmpty(editor.UnsupportedShapeNotice));

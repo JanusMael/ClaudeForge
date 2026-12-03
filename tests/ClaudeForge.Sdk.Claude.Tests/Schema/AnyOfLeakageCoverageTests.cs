@@ -84,11 +84,11 @@ public sealed class AnyOfLeakageCoverageTests
         string key,
         JsonNode value)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json",
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json",
             baseline.DeepClone()!.AsObject(),
             isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
-        ws.SetValue(key, value, ConfigScope.User);
+        ws.SetValue(key, value, ClaudeConfigScopes.User);
         return ws;
     }
 
@@ -339,7 +339,7 @@ public sealed class AnyOfLeakageCoverageTests
         // (the common case for non-anyOf failures like a missing required
         // top-level field), the original message must pass through
         // unchanged — no spurious "matches none of" wrapper.
-        SettingsDocument doc = new(ConfigScope.User, "settings.json",
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json",
             new JsonObject
             {
                 ["model"] = 42, // single type-mismatch error

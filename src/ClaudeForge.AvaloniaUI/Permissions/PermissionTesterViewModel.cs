@@ -3,6 +3,7 @@ using Bennewitz.Ninja.AgentForge.Abstractions.Permissions;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions.Matching;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Permissions;
 
@@ -80,7 +81,7 @@ public sealed partial class PermissionTesterViewModel : ObservableObject
     /// is always shown, even when it's the current one). Drives the chiclet color
     /// via <c>ConfigScopeToBrushConverter</c>.
     /// </summary>
-    [ObservableProperty] private ConfigScope _matchedScope = ConfigScope.Managed;
+    [ObservableProperty] private ConfigScope _matchedScope = ClaudeConfigScopes.Managed;
 
     /// <summary>Short scope name shown inside the chiclet (e.g. "User").</summary>
     [ObservableProperty]

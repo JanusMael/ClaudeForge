@@ -55,7 +55,7 @@ public sealed class SavePreviewDangerTests
             {
                 Tier = AppSeverity.Caution,
                 Why = "A credential helper, stored in this file.",
-                EscalatesAt = id => string.Equals(id, ConfigScope.Project.Id, StringComparison.OrdinalIgnoreCase),
+                EscalatesAt = id => string.Equals(id, ClaudeConfigScopes.Project.Id, StringComparison.OrdinalIgnoreCase),
                 EscalatedTier = AppSeverity.Critical,
             },
         });
@@ -109,7 +109,7 @@ public sealed class SavePreviewDangerTests
     {
         // The key must already BE an array for the element-wise diff to fire — see Dirty().
         JsonObject baseline = new() { [ArrayKey] = new JsonArray("Bash(git status)") };
-        AgentConfigClientCore client = Dirty(ConfigScope.User, baseline,
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, baseline,
             (ArrayKey, new JsonArray("Bash(git status)", "Bash(rm -rf *)")));
 
         SaveChangesDialogViewModel? dlg =
@@ -136,7 +136,7 @@ public sealed class SavePreviewDangerTests
     [Fact]
     public void UnsafeScalarChange_IsFlaggedAsDangerNow()
     {
-        AgentConfigClientCore client = Dirty(ConfigScope.User, null, (ToggleKey, JsonValue.Create(true)));
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, null, (ToggleKey, JsonValue.Create(true)));
 
         SaveChangesDialogViewModel? dlg =
             SaveDialogBuilder.Build([new DirtySource(client, "Claude Code", Table())], Text);
@@ -153,7 +153,7 @@ public sealed class SavePreviewDangerTests
     [Fact]
     public void SafeValueAtADangerousKey_KeepsTheTierButIsNotDangerNow()
     {
-        AgentConfigClientCore client = Dirty(ConfigScope.User, null, (ToggleKey, JsonValue.Create(false)));
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, null, (ToggleKey, JsonValue.Create(false)));
 
         SaveChangesDialogViewModel? dlg =
             SaveDialogBuilder.Build([new DirtySource(client, "Claude Code", Table())], Text);
@@ -172,10 +172,10 @@ public sealed class SavePreviewDangerTests
     public void EscalationUsesTheScopeOfTheFileBeingWritten()
     {
         SaveChangesDialogViewModel? atUser = SaveDialogBuilder.Build(
-            [new DirtySource(Dirty(ConfigScope.User, null, (SecretKey, JsonValue.Create("helper"))),
+            [new DirtySource(Dirty(ClaudeConfigScopes.User, null, (SecretKey, JsonValue.Create("helper"))),
                 "Claude Code", Table())], Text);
         SaveChangesDialogViewModel? atProject = SaveDialogBuilder.Build(
-            [new DirtySource(Dirty(ConfigScope.Project, null, (SecretKey, JsonValue.Create("helper"))),
+            [new DirtySource(Dirty(ClaudeConfigScopes.Project, null, (SecretKey, JsonValue.Create("helper"))),
                 "Claude Code", Table())], Text);
 
         Assert.Equal(AppSeverity.Caution, Entry(atUser!, SecretKey).Danger.Severity);
@@ -187,7 +187,7 @@ public sealed class SavePreviewDangerTests
     [Fact]
     public void WithoutATable_EntriesAreUnremarkable()
     {
-        AgentConfigClientCore client = Dirty(ConfigScope.User, null, (ToggleKey, JsonValue.Create(true)));
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, null, (ToggleKey, JsonValue.Create(true)));
 
         SaveChangesDialogViewModel? dlg =
             SaveDialogBuilder.Build([new DirtySource(client, "Claude Code")], Text);
@@ -215,9 +215,9 @@ public sealed class SavePreviewDangerTests
     {
         SaveChangesDialogViewModel? dlg = SaveDialogBuilder.Build(
             [
-                new DirtySource(Dirty(ConfigScope.User, null, (ToggleKey, JsonValue.Create(true))),
+                new DirtySource(Dirty(ClaudeConfigScopes.User, null, (ToggleKey, JsonValue.Create(true))),
                     "Has A Table", Table()),
-                new DirtySource(Dirty(ConfigScope.User, null, (ToggleKey, JsonValue.Create(true))),
+                new DirtySource(Dirty(ClaudeConfigScopes.User, null, (ToggleKey, JsonValue.Create(true))),
                     "Has No Table"),
             ],
             Text);
@@ -245,7 +245,7 @@ public sealed class SavePreviewDangerTests
     [Fact]
     public void TheHeadlineCountsUnsafeValues_NotMerelyDangerousKeys()
     {
-        AgentConfigClientCore client = Dirty(ConfigScope.User, null,
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, null,
             (ToggleKey, JsonValue.Create(true)),          // Critical AND unsafe
             (ArrayKey, new JsonArray("Bash(git status)")), // Critical, safe value
             (SecretKey, JsonValue.Create("helper")));      // Caution, no predicate
@@ -306,7 +306,7 @@ public sealed class SavePreviewDangerTests
     [Fact]
     public void TheHeadlineIsHiddenWhenNothingPendingIsUnsafe()
     {
-        AgentConfigClientCore client = Dirty(ConfigScope.User, null,
+        AgentConfigClientCore client = Dirty(ClaudeConfigScopes.User, null,
             (ArrayKey, new JsonArray("Bash(git status)")));
 
         SaveChangesDialogViewModel? dlg =

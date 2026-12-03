@@ -77,7 +77,7 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty);
 
         Assert.Single(files);
-        Assert.Equal(ConfigScope.User, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[0].Scope);
         Assert.Equal(ConfigFileType.ClaudeCodeSettings, files[0].FileType);
         Assert.Equal(ClaudePaths.UserSettingsPath(ClaudeEnvironment.Empty), files[0].FilePath);
         Assert.False(files[0].IsReadOnly);
@@ -92,9 +92,9 @@ public class ConfigFileDiscovererTests : IDisposable
             ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, managedRoot: _managedRoot);
 
         Assert.Equal(2, files.Count);
-        Assert.Equal(ConfigScope.Managed, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.Managed, files[0].Scope);
         Assert.True(files[0].IsReadOnly);
-        Assert.Equal(ConfigScope.User, files[1].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[1].Scope);
     }
 
     [Fact]
@@ -106,9 +106,9 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, projectRoot: projectRoot);
 
         Assert.Equal(3, files.Count);
-        Assert.Equal(ConfigScope.User, files[0].Scope);
-        Assert.Equal(ConfigScope.Project, files[1].Scope);
-        Assert.Equal(ConfigScope.Local, files[2].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.Project, files[1].Scope);
+        Assert.Equal(ClaudeConfigScopes.Local, files[2].Scope);
     }
 
     [Fact]
@@ -122,10 +122,10 @@ public class ConfigFileDiscovererTests : IDisposable
             projectRoot: projectRoot, managedRoot: _managedRoot);
 
         Assert.Equal(4, files.Count);
-        Assert.Equal(ConfigScope.Managed, files[0].Scope);
-        Assert.Equal(ConfigScope.User, files[1].Scope);
-        Assert.Equal(ConfigScope.Project, files[2].Scope);
-        Assert.Equal(ConfigScope.Local, files[3].Scope);
+        Assert.Equal(ClaudeConfigScopes.Managed, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[1].Scope);
+        Assert.Equal(ClaudeConfigScopes.Project, files[2].Scope);
+        Assert.Equal(ClaudeConfigScopes.Local, files[3].Scope);
     }
 
     [Fact]
@@ -136,8 +136,8 @@ public class ConfigFileDiscovererTests : IDisposable
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, projectRoot: projectRoot);
 
-        DiscoveredFile project = files.Single(f => f.Scope == ConfigScope.Project);
-        DiscoveredFile local = files.Single(f => f.Scope == ConfigScope.Local);
+        DiscoveredFile project = files.Single(f => f.Scope == ClaudeConfigScopes.Project);
+        DiscoveredFile local = files.Single(f => f.Scope == ClaudeConfigScopes.Local);
         Assert.Equal(ClaudePaths.ProjectSettingsPath(projectRoot), project.FilePath);
         Assert.Equal(ClaudePaths.LocalSettingsPath(projectRoot), local.FilePath);
     }
@@ -150,7 +150,7 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, profileName: profile);
 
         Assert.Single(files);
-        Assert.Equal(ConfigScope.User, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[0].Scope);
         Assert.Equal(ClaudePaths.ProfileSettingsPath(ClaudeEnvironment.Empty, profile), files[0].FilePath);
     }
 
@@ -165,7 +165,7 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files =
             ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, managedRoot: _managedRoot);
 
-        List<DiscoveredFile> managed = files.Where(f => f.Scope == ConfigScope.Managed).ToList();
+        List<DiscoveredFile> managed = files.Where(f => f.Scope == ClaudeConfigScopes.Managed).ToList();
         Assert.Equal(2, managed.Count);
         Assert.True(managed.All(f => f.IsReadOnly));
         Assert.True(managed.All(f => f.FileType == ConfigFileType.ClaudeCodeSettings));
@@ -193,7 +193,7 @@ public class ConfigFileDiscovererTests : IDisposable
             ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, managedRoot: _managedRoot);
 
         Assert.False(
-            files.Any(f => f.Scope == ConfigScope.Managed),
+            files.Any(f => f.Scope == ClaudeConfigScopes.Managed),
             "A managed-settings.json under the user home was discovered as policy. Claude Code " +
             "never reads that location, so showing it as enforced is the original defect.");
     }
@@ -213,7 +213,7 @@ public class ConfigFileDiscovererTests : IDisposable
             ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty, managedRoot: _managedRoot);
 
         Assert.False(
-            files.Any(f => f.Scope == ConfigScope.Managed),
+            files.Any(f => f.Scope == ClaudeConfigScopes.Managed),
             "A managed-settings.d under the user home was discovered as policy.");
     }
 
@@ -224,7 +224,7 @@ public class ConfigFileDiscovererTests : IDisposable
 
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty);
 
-        DiscoveredFile user = files.Single(f => f.Scope == ConfigScope.User);
+        DiscoveredFile user = files.Single(f => f.Scope == ClaudeConfigScopes.User);
         Assert.True(user.Exists);
     }
 
@@ -234,7 +234,7 @@ public class ConfigFileDiscovererTests : IDisposable
         // user settings file is not created
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverClaudeCodeSettings(ClaudeEnvironment.Empty);
 
-        DiscoveredFile user = files.Single(f => f.Scope == ConfigScope.User);
+        DiscoveredFile user = files.Single(f => f.Scope == ClaudeConfigScopes.User);
         Assert.False(user.Exists);
     }
 
@@ -247,7 +247,7 @@ public class ConfigFileDiscovererTests : IDisposable
     {
         DiscoveredFile file = ConfigFileDiscoverer.DiscoverDesktopConfig();
 
-        Assert.Equal(ConfigScope.User, file.Scope);
+        Assert.Equal(ClaudeConfigScopes.User, file.Scope);
         Assert.Equal(ConfigFileType.ClaudeDesktopConfig, file.FileType);
         Assert.Equal(ClaudePaths.DesktopConfigPath, file.FilePath);
         Assert.False(file.IsReadOnly);
@@ -270,7 +270,7 @@ public class ConfigFileDiscovererTests : IDisposable
 
         DiscoveredFile file = ConfigFileDiscoverer.DiscoverDesktopConfig(profileName: profile);
 
-        Assert.Equal(ConfigScope.User, file.Scope);
+        Assert.Equal(ClaudeConfigScopes.User, file.Scope);
         Assert.Equal(ConfigFileType.ClaudeDesktopConfig, file.FileType);
         Assert.Equal(ClaudePaths.DesktopProfileConfigPath(profile), file.FilePath);
         Assert.False(file.IsReadOnly);
@@ -306,7 +306,7 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverMcpFiles(ClaudeEnvironment.Empty);
 
         Assert.Single(files);
-        Assert.Equal(ConfigScope.User, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[0].Scope);
         Assert.Equal(ConfigFileType.McpJson, files[0].FileType);
         Assert.Equal(ClaudePaths.UserMcpPath(ClaudeEnvironment.Empty), files[0].FilePath);
         Assert.False(files[0].IsReadOnly);
@@ -321,8 +321,8 @@ public class ConfigFileDiscovererTests : IDisposable
         IReadOnlyList<DiscoveredFile> files = ConfigFileDiscoverer.DiscoverMcpFiles(ClaudeEnvironment.Empty, projectRoot: projectRoot);
 
         Assert.Equal(2, files.Count);
-        Assert.Equal(ConfigScope.User, files[0].Scope);
-        Assert.Equal(ConfigScope.Project, files[1].Scope);
+        Assert.Equal(ClaudeConfigScopes.User, files[0].Scope);
+        Assert.Equal(ClaudeConfigScopes.Project, files[1].Scope);
         Assert.Equal(ClaudePaths.ProjectMcpPath(projectRoot), files[1].FilePath);
     }
 
@@ -392,8 +392,8 @@ public class ConfigFileDiscovererTests : IDisposable
         DiscoveredFile mcp = files.Single(f => f.FileType == ConfigFileType.ProfileMcp);
         Assert.Equal("work", settings.ProfileName);
         Assert.Equal("work", mcp.ProfileName);
-        Assert.Equal(ConfigScope.User, settings.Scope);
-        Assert.Equal(ConfigScope.User, mcp.Scope);
+        Assert.Equal(ClaudeConfigScopes.User, settings.Scope);
+        Assert.Equal(ClaudeConfigScopes.User, mcp.Scope);
         Assert.True(settings.Exists);
         Assert.True(mcp.Exists);
     }

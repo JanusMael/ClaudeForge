@@ -28,9 +28,9 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Danger;
 /// </remarks>
 public sealed class ClaudeDangerTableTests
 {
-    private static readonly IEditorScope ProjectScope = ConfigScopeAdapter.For(ConfigScope.Project);
-    private static readonly IEditorScope LocalScope = ConfigScopeAdapter.For(ConfigScope.Local);
-    private static readonly IEditorScope UserScope = ConfigScopeAdapter.For(ConfigScope.User);
+    private static readonly IEditorScope ProjectScope = ConfigScopeAdapter.For(ClaudeConfigScopes.Project);
+    private static readonly IEditorScope LocalScope = ConfigScopeAdapter.For(ClaudeConfigScopes.Local);
+    private static readonly IEditorScope UserScope = ConfigScopeAdapter.For(ClaudeConfigScopes.User);
 
     // ── Coverage: the anti-rot guard ──────────────────────────────────────────
 

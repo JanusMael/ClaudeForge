@@ -1,5 +1,6 @@
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.FileIO;
 
@@ -51,7 +52,7 @@ public sealed class ConfigFileLoaderPreservationTests : IDisposable
         string path = Path.Combine(_sandbox, "settings.json");
         await File.WriteAllTextAsync(path, content);
 
-        DiscoveredFile file = new(ConfigScope.User, "settings", path,
+        DiscoveredFile file = new(NeutralTestProduct.Personal, "settings", path,
                                   Exists: true, IsReadOnly: false);
         return (path, await ConfigFileLoader.LoadAsync(file, ct: TestContext.Current.CancellationToken));
     }
