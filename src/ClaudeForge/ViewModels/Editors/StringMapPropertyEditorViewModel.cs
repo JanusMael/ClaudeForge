@@ -42,7 +42,7 @@ public partial class StringMapPropertyEditorViewModel : PropertyEditorViewModel
     // Reset semantic consistency.  See McpServerListEditorViewModel
     // for rationale.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     public StringMapPropertyEditorViewModel(
         SchemaNode schema,

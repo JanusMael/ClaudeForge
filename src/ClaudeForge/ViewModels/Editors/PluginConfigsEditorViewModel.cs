@@ -342,7 +342,7 @@ public partial class PluginConfigsEditorViewModel : PropertyEditorViewModel
     // Reset semantic consistency.  See McpServerListEditorViewModel
     // for rationale.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     public PluginConfigsEditorViewModel(SchemaNode schema, ConfigScope editingScope)
         : base(schema, editingScope)

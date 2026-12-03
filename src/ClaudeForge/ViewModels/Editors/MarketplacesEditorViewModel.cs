@@ -139,7 +139,7 @@ public partial class MarketplacesEditorViewModel : PropertyEditorViewModel
     // the user's marketplace list. Same pattern as McpServersEditorViewModel /
     // PermissionsEditorViewModel / HooksEditorViewModel / EnabledPluginsEditorViewModel.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     // Reset-bug fix (mirrors HooksEditorViewModel._baselineHooksValue,
     // commit 6861748).  Captured at LoadFromLayered as a deep clone of the at-load

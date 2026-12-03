@@ -31,8 +31,10 @@ namespace Bennewitz.Ninja.AgentForge.Abstractions.Permissions;
 /// gated behind a "has a result yet" flag; but the type is shared now, and the next product
 /// to hold one is not bound by that gate. Ordinals are not persisted or compared anywhere
 /// (measured: shifting every ordinal changed no test), so the order is free to be safe.
-/// This mirrors the deliberate choice that <c>default(ConfigScope)</c> is the read-only
-/// <c>Managed</c> rung rather than an editable one.
+/// ⚠ Do not take <c>ConfigScope</c> as the model here: its default meant Claude's read-only
+/// <c>Managed</c> rung until plans/00008 step 13b, and now names no scope and throws, because
+/// a default that silently picks a product's value is the defect, whichever value it picks. An
+/// enum can name "nothing decided"; a scope cannot.
 /// </para>
 /// </remarks>
 public enum PermissionOutcome

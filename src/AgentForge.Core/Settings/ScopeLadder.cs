@@ -35,14 +35,12 @@ public readonly record struct ScopeRung(string Name, bool IsReadOnly);
 /// <see cref="ConfigScope.Id"/>.
 /// </para>
 /// <para>
-/// <b><see cref="Default"/> is Claude's ladder, and that is deliberate.</b> A
-/// <see cref="ConfigScope"/> built from it stores <see langword="null"/> for its ladder, so
-/// <c>default(ConfigScope)</c> still equals <see cref="ConfigScope.Managed"/> under plain
-/// struct equality and the four <c>ConfigScope</c> statics keep comparing equal to the
-/// scopes Claude's clients hand out. Phase 3 measured what happens when that invariant
-/// slips: a shape whose <c>default</c> stopped being <c>Managed</c> passed 2,791 of 2,792
-/// tests while silently changing the meaning of a dozen uninitialised
-/// <c>private ConfigScope _lastScope;</c> fields.
+/// <b>Every scope carries its ladder instance, <see cref="Default"/>'s included.</b> Until
+/// plans/00008 step 13b, a scope on <see cref="Default"/> stored <see langword="null"/> so
+/// that <c>default(ConfigScope)</c> equalled <c>ConfigScope.Managed</c>: a dozen
+/// uninitialised <c>private ConfigScope _lastScope;</c> fields relied on it. Those fields now
+/// say what they start at, and a default <see cref="ConfigScope"/> names no ladder and throws
+/// from <see cref="ConfigScope.Ladder"/> rather than meaning Claude's <c>Managed</c>.
 /// </para>
 /// <para>
 /// <b>Ordering is load-bearing.</b> Rungs are supplied highest-priority first and their
@@ -59,12 +57,11 @@ public sealed class ScopeLadder
     /// <remarks>
     /// Named <c>Default</c> rather than <c>Claude</c> because <c>AgentForge.Core</c> must not
     /// grow a Claude vocabulary — but it <i>is</i> Claude's ladder, and a second product must
-    /// supply its own rather than inherit this one. See the class remarks for why it is also
-    /// the value <see cref="ConfigScope"/> encodes as <see langword="null"/>.
+    /// supply its own rather than inherit this one. Step 13c of plans/00008 moves it to the
+    /// product.
     /// </remarks>
     public static ScopeLadder Default { get; } = new(
         "claude",
-        isDefault: true,
         new ScopeRung("Managed", IsReadOnly: true),
         new ScopeRung("Local", IsReadOnly: false),
         new ScopeRung("Project", IsReadOnly: false),
@@ -72,33 +69,12 @@ public sealed class ScopeLadder
 
     private readonly ScopeRung[] _rungs;
 
-    /// <summary>
-    /// Whether this instance is <see cref="Default"/>, recorded as a field rather than tested
-    /// with <c>ReferenceEquals(this, Default)</c>.
-    /// <para>
-    /// ⚠ <b>Not a micro-optimisation — a correctness fix for static initialisation order.</b>
-    /// <see cref="Default"/>'s own constructor builds <see cref="All"/>, and at that moment the
-    /// <see cref="Default"/> property is still <see langword="null"/>. A
-    /// <c>ReferenceEquals</c> test would therefore be <see langword="false"/> during exactly
-    /// the one construction it needs to be true for, so the scopes inside
-    /// <c>ConfigScope.All</c> would carry a non-null ladder while <c>ConfigScope.Managed</c>
-    /// — built later, once the property is assigned — carried null. They would compare
-    /// <b>unequal</b>, with nothing to indicate why.
-    /// </para>
-    /// </summary>
-    private readonly bool _isDefault;
-
     /// <param name="id">
     /// Identifies the ladder in diagnostics. Not part of scope equality — two scopes are the
     /// same when they share a ladder instance and an ordinal.
     /// </param>
     /// <param name="rungs">The rungs, <b>highest-priority first</b>. At least one.</param>
     public ScopeLadder(string id, params ScopeRung[] rungs)
-        : this(id, isDefault: false, rungs)
-    {
-    }
-
-    private ScopeLadder(string id, bool isDefault, params ScopeRung[] rungs)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(id);
         ArgumentNullException.ThrowIfNull(rungs);
@@ -108,7 +84,6 @@ public sealed class ScopeLadder
         }
 
         Id = id;
-        _isDefault = isDefault;
         _rungs = [.. rungs];
         All = [.. Enumerable.Range(0, _rungs.Length).Select(ScopeAt)];
     }
@@ -139,9 +114,7 @@ public sealed class ScopeLadder
                 $"Scope ladder '{Id}' has {_rungs.Length} rung(s).");
         }
 
-        // A scope on the default ladder stores null, so plain struct equality keeps
-        // default(ConfigScope) == Managed. See the class remarks and _isDefault.
-        return new ConfigScope(ordinal, _isDefault ? null : this);
+        return new ConfigScope(ordinal, this);
     }
 
     internal ScopeRung RungAt(int ordinal)

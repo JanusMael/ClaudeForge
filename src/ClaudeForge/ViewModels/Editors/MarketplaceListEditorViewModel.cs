@@ -258,7 +258,7 @@ public partial class MarketplaceListEditorViewModel : PropertyEditorViewModel
     // Reset semantic consistency.  See McpServerListEditorViewModel
     // for the rationale; the snapshot-cache pattern is mechanically identical.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     public MarketplaceListEditorViewModel(SchemaNode schema, ConfigScope editingScope)
         : base(schema, editingScope)

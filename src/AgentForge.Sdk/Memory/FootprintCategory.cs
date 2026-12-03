@@ -15,14 +15,13 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Memory;
 /// data; what a category DOES is unchanged.
 /// </para>
 /// <para>
-/// ⭐ <b>The ordinal stays the identity, and <see cref="FootprintCatalog.Default"/> is encoded as a
-/// <see langword="null"/> field</b> — the same two decisions <c>ConfigScope</c> documents, for the
-/// same measured reason. A struct whose fields are reference types has an all-zero
-/// <c>default</c> whose id is <see langword="null"/>; here that would make
-/// <c>default(FootprintCategory)</c> stop being <see cref="SessionTranscripts"/>, and would make
-/// every call site naming a static compare unequal to the category a Claude client hands out.
-/// Plain struct equality gives <c>default(FootprintCategory) == SessionTranscripts</c> only
-/// because of the null encoding.
+/// ⛔ <b>A default <see cref="FootprintCategory"/> is not a category.</b> It names no catalog, so
+/// <see cref="Catalog"/>, <see cref="Definition"/>, <see cref="Id"/> and
+/// <see cref="IsInStandardBackup"/> throw, while <see cref="ToString"/> returns
+/// <see cref="NoCategoryText"/>. Until plans/00008 step 13b a default meant Claude's
+/// <see cref="SessionTranscripts"/>, through a <see langword="null"/> catalog field standing for
+/// <see cref="FootprintCatalog.Default"/> — the encoding <c>ConfigScope</c> dropped in the same
+/// change, for the same reason. Equality stays field-based.
 /// </para>
 /// <para>
 /// ⛔ <b>A struct cannot appear in a constant pattern, so <c>switch</c> arms had to change shape.</b>
@@ -38,19 +37,27 @@ public readonly record struct FootprintCategory
     private readonly int _value;
 
     /// <summary>
-    /// The catalog this category belongs to, or <see langword="null"/> for
-    /// <see cref="FootprintCatalog.Default"/>. See the null-encoding note on the type.
+    /// The catalog this category belongs to; <see langword="null"/> only in a default instance.
     /// </summary>
     private readonly FootprintCatalog? _catalog;
 
-    internal FootprintCategory(int value, FootprintCatalog? catalog)
+    internal FootprintCategory(int value, FootprintCatalog catalog)
     {
         _value = value;
         _catalog = catalog;
     }
 
+    /// <summary>
+    /// What <see cref="ToString"/> returns for a default instance: visible, and equal to no
+    /// category's name.
+    /// </summary>
+    public const string NoCategoryText = "(no category)";
+
     /// <summary>The catalog this category came from.</summary>
-    public FootprintCatalog Catalog => _catalog ?? FootprintCatalog.Default;
+    /// <exception cref="InvalidOperationException">This is a default instance, which names no catalog.</exception>
+    public FootprintCatalog Catalog => _catalog ?? throw new InvalidOperationException(
+        "A default FootprintCategory names no catalog. Take a category from a catalog " +
+        "(FootprintCatalog.CategoryAt, a layout's catalog) rather than leaving one at its default value.");
 
     /// <summary>The ordinal, exposed so ordering code need not cast.</summary>
     public int Ordinal => _value;
@@ -110,7 +117,8 @@ public readonly record struct FootprintCategory
     /// compare against the old member names. The id is the lower-case machine key; this is the
     /// display-ish name the enum used to produce.
     /// </remarks>
-    public override string ToString() => ToPascalCase(Id);
+    /// <remarks>A default instance answers <see cref="NoCategoryText"/> rather than throwing; logging calls this.</remarks>
+    public override string ToString() => _catalog is null ? NoCategoryText : ToPascalCase(Id);
 
     private static string ToPascalCase(string id)
     {

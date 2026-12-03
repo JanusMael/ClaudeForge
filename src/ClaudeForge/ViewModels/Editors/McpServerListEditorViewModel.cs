@@ -100,7 +100,7 @@ public partial class McpServerListEditorViewModel : PropertyEditorViewModel
     // triggers on reset — no SDK SetValue restore required (unlike the
     // top-level compounds).
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     public McpServerListEditorViewModel(SchemaNode schema, ConfigScope editingScope)
         : base(schema, editingScope)

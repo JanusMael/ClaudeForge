@@ -11,23 +11,26 @@ namespace Bennewitz.Ninja.AgentForge.Core.Settings;
 /// <remarks>
 /// <para>
 /// <b>This was an <c>enum</c> until Phase 3, and gained its name / read-only shape in
-/// Phase 4f.</b> The four values, their ordinals, their ordering, their
-/// <see cref="ToString"/> text, and <c>default(ConfigScope)</c> all still behave exactly as
-/// the enum did. What changed is where the *ladder* comes from: a
-/// <see cref="ScopeLadder"/> the product supplies, rather than two arrays hardcoded here.
+/// Phase 4f.</b> The four values, their ordinals, their ordering and their
+/// <see cref="ToString"/> text still behave exactly as the enum did. What changed is where the
+/// *ladder* comes from: a <see cref="ScopeLadder"/> the product supplies, rather than two arrays
+/// hardcoded here.
 /// </para>
 /// <para>
-/// <b>Why a single <c>int</c> backing field plus an optional ladder, rather than a record of
-/// <c>(Id, Priority, DisplayName, IsReadOnly)</c>:</b> a struct with reference-type members
-/// has an all-zero <c>default</c> whose <c>Id</c> is <see langword="null"/>. The codebase has
-/// a dozen uninitialised <c>private ConfigScope _lastScope;</c> fields that today start life
-/// as <see cref="Managed"/>, plus <c>ConfigScope?</c> properties whose semantics depend on
-/// the non-null case being a real scope. Phase 3 built the record shape and measured it:
-/// <b>2,791 of 2,792 tests still passed</b> while <c>default(ConfigScope)</c> quietly stopped
-/// being <c>Managed</c>. So the ordinal remains the identity, the richer members are
-/// *derived*, and <see cref="ScopeLadder.Default"/> is encoded as a <see langword="null"/>
-/// field so plain struct equality still gives
-/// <c>default(ConfigScope) == ConfigScope.Managed</c>.
+/// ⛔ <b>A default <see cref="ConfigScope"/> is not a scope.</b> It names no ladder, so
+/// <see cref="Ladder"/>, <see cref="Id"/>, <see cref="DisplayName"/> and <see cref="IsReadOnly"/>
+/// throw, while <see cref="ToString"/> returns <see cref="NoScopeText"/> because logging and
+/// AXAML converters call it. Until plans/00008 step 13b a default meant Claude's
+/// <see cref="Managed"/>, through a <see langword="null"/> ladder field standing for
+/// <see cref="ScopeLadder.Default"/>, and a dozen uninitialised
+/// <c>private ConfigScope _lastScope;</c> fields relied on it. Phase 3 had measured why that
+/// was dangerous: <b>2,791 of 2,792 tests still passed</b> while <c>default(ConfigScope)</c>
+/// quietly changed meaning. Those fields now say what they start at, and a source guard
+/// (<c>NoDefaultScopeOrCategoryTests</c>) bans default-producing expressions in <c>src/</c>.
+/// </para>
+/// <para>
+/// Equality stays field-based (ordinal and ladder instance), so a default instance is still
+/// safe as a dictionary key; it is simply equal to no real scope.
 /// </para>
 /// <para>
 /// <b><see cref="Id"/> and <see cref="ToString"/> are load-bearing, not cosmetic.</b>
@@ -44,27 +47,27 @@ public readonly record struct ConfigScope
     private readonly int _value;
 
     /// <summary>
-    /// The ladder this scope belongs to, or <see langword="null"/> for
-    /// <see cref="ScopeLadder.Default"/>.
-    /// <para>
-    /// <b>The null encoding is the invariant, not an optimisation.</b> It is what keeps
-    /// <c>default(ConfigScope)</c> equal to <see cref="Managed"/>, and what keeps the four
-    /// statics below equal to the scopes a Claude client hands out — otherwise every one of
-    /// the ~1,100 test sites naming <c>ConfigScope.User</c> would compare unequal to the
-    /// client's own <c>User</c> and the change would look like a thousand unrelated failures.
-    /// <see cref="ScopeLadder.ScopeAt"/> normalises, so no other code has to know.
-    /// </para>
+    /// The ladder this scope belongs to; <see langword="null"/> only in a default instance.
     /// </summary>
     private readonly ScopeLadder? _ladder;
 
-    internal ConfigScope(int value, ScopeLadder? ladder)
+    internal ConfigScope(int value, ScopeLadder ladder)
     {
         _value = value;
         _ladder = ladder;
     }
 
+    /// <summary>
+    /// What <see cref="ToString"/> returns for a default instance: visible in a log line or a
+    /// rendered chiclet, and equal to no rung name.
+    /// </summary>
+    public const string NoScopeText = "(no scope)";
+
     /// <summary>The ladder this scope came from.</summary>
-    public ScopeLadder Ladder => _ladder ?? ScopeLadder.Default;
+    /// <exception cref="InvalidOperationException">This is a default instance, which names no ladder.</exception>
+    public ScopeLadder Ladder => _ladder ?? throw new InvalidOperationException(
+        "A default ConfigScope names no ladder. Take a scope from a ladder (ScopeLadder.ScopeAt, " +
+        "a client's scopes) rather than leaving one at its default value.");
 
     /// <summary>Enterprise/MDM policy. Read-only; cannot be overridden by any other scope.</summary>
     public static ConfigScope Managed => ScopeLadder.Default.ScopeAt(0);
@@ -161,8 +164,12 @@ public readonly record struct ConfigScope
     /// <c>"User"</c> on the default ladder. See the class remarks: this is consumed as data,
     /// not just shown.
     /// </summary>
+    /// <remarks>
+    /// The one member a default instance answers: <see cref="NoScopeText"/>, not a throw, because
+    /// logging and AXAML converters (some in hidden views) call it.
+    /// </remarks>
     public override string ToString()
     {
-        return DisplayName;
+        return _ladder is null ? NoScopeText : DisplayName;
     }
 }
