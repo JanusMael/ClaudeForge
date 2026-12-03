@@ -99,7 +99,7 @@ public partial class JsonRawPropertyEditorViewModel : PropertyEditorViewModel
     // unmodelled complex values; on Reset the user expects to undo unsaved
     // edits, not wipe the entire JSON blob.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     /// <inheritdoc/>
     protected override bool IsLoading => _isLoading;

@@ -836,7 +836,44 @@ step 3. The items below are kept in order; those marked ✅ are done.
      Canaried: defaulting the overload to `ConfigScope.User` again turned 2 of the 3 red. The
      surface diff is the deleted constructor alone. Trimmed win-x64 Release publish 0 IL
      diagnostics; `Smoke-PublishedBinary.ps1` booted it. `package-canary.ps1` 3,488 / 0.
-   ▶ **Next:** step 13b, the null encoding goes.
+   ✅ **Merged as #198** (`00c170e6`, 2026-12-03); `Published Version` was red by design, failing
+   the three new tests and the surface baseline against `2026.4.1203`. ⓘ **Released with 13b, not
+   alone** (maintainer's choice, 2026-12-03): 1203 is spent, so 13a alone would have taken 1204, and
+   `main`'s `Published Version` stays red until the combined release.
+   ✅ **Step 13b, the null encoding goes (2026-12-03, branch `refactor/scope-null-encoding`):**
+   every scope carries its ladder instance and every category its catalog, `ScopeLadder.Default`
+   and `FootprintCatalog.Default` included (`ScopeLadder._isDefault` is gone).
+   - **A default is not a scope.** A default `ConfigScope` throws `InvalidOperationException` from
+     `Ladder`, `Id`, `DisplayName` and `IsReadOnly`; a default `FootprintCategory` from `Catalog`,
+     `Definition`, `Id` and `IsInStandardBackup`. `ToString` returns the new
+     `ConfigScope.NoScopeText` / `FootprintCategory.NoCategoryText` instead, and equality stays
+     field-based.
+   - **The 11 uninitialised fields** (10 editor `_lastScope`s and `PermissionTesterViewModel`'s
+     `_matchedScope`) start at `ConfigScope.Managed`, explicitly, which is what they meant before.
+     Shell's two are constructor-assigned.
+   - **Guards replaced:** `ConfigScopeTests.Default_IsManaged_…` and
+     `FootprintCatalogTests.DefaultCategory_IsStillTheFirstCategory` became tests that a default
+     throws; `ScopeLadderTests` asserts the opposite of the old invariant in its two places.
+     `PermissionOutcome`'s advice to copy the old choice is rewritten.
+   - **Source guard:** `NoDefaultScopeOrCategoryTests` bans, under `src/` with comments stripped,
+     `default(T)`, `T x = default`, `new T[`, zero-argument `GetValueOrDefault()`, and a field of
+     either type neither initialised nor assigned in a constructor.
+   - **The plan's check:** each replaced guard is red when a null ladder or catalog is read as
+     Claude's again (canaried: `ConfigScopeTests` and `ScopeLadderTests` 1 each,
+     `FootprintCatalogTests` 1); the source guard is red with one initialiser removed and with one
+     planted `default(ConfigScope)`. ⚠ The first version of the guard accepted an assignment
+     anywhere in the file and missed the removed initialiser, because `_lastScope` is reassigned in
+     ordinary methods; it now looks inside constructor bodies only. `PermissionTesterInitialScopeTests`
+     builds the tester's initial view model and runs both scope converters, and runs them on a
+     default scope, without throwing.
+   - **Measured:** Debug build 0 warnings; suite 3,492, 0 failed, 12 skipped. Against 13a: 2 tests
+     replaced and 5 added, as above. Before the guards were replaced, the change failed exactly the
+     four old guards and nothing else, which the plan predicted and which is why the rest of the
+     suite is not evidence here. The surface diff is the two sentinel constants. Trimmed win-x64
+     Release publish 0 IL diagnostics; `Smoke-PublishedBinary.ps1` booted it with no errors logged.
+     `package-canary.ps1` 3,492 / 0.
+   ▶ **Next:** merge 13b, then release 13a and 13b together and pin; then 13c, the defaults and
+   statics move.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

@@ -7,25 +7,28 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Tests.Memory;
 /// </summary>
 /// <remarks>
 /// ⛔ <b>These pin a compatibility surface, not an implementation.</b> The conversion is only safe
-/// because <c>default(FootprintCategory)</c> still equals <see cref="FootprintCategory.SessionTranscripts"/>,
-/// the statics still equal the categories a service hands out, the order is still the render
+/// because the statics still equal the categories a service hands out, the order is still the render
 /// order, and <c>ToString()</c> still returns the former enum member names. Each of those failing
 /// is silent — a wrong label, a row in the wrong place, a mismatched comparison — so each gets a
 /// test that names what breaks.
 /// </remarks>
 public sealed class FootprintCatalogTests
 {
-    // ── The null-encoding invariant, the one ConfigScope measured ───────────
+    // ── A default category is not a category ─────────────────────────────
 
     [Fact]
-    public void DefaultCategory_IsStillTheFirstCategory()
+    public void DefaultCategory_NamesNoCatalog_AndThrowsFromEveryMemberThatNeedsOne()
     {
-        // ⛔ The whole reason the catalog is stored as a NULLABLE field. A struct whose fields are
-        // reference types has an all-zero default; if the catalog were non-null, default(...)
-        // would carry a null catalog and throw on first use instead of being SessionTranscripts.
-        // ConfigScope measured the cost of getting this wrong: 2,791 of 2,792 tests still passed
-        // while default(ConfigScope) quietly stopped being Managed.
-        Assert.Equal(FootprintCategory.SessionTranscripts, default(FootprintCategory));
+        // ⛔ It was SessionTranscripts until plans/00008 step 13b, through a null catalog field read
+        // as Claude's. Red if a null catalog is read as Claude's again.
+        FootprintCategory none = default;
+
+        Assert.Throws<InvalidOperationException>(() => none.Catalog);
+        Assert.Throws<InvalidOperationException>(() => none.Definition);
+        Assert.Throws<InvalidOperationException>(() => none.Id);
+        Assert.Throws<InvalidOperationException>(() => none.IsInStandardBackup);
+        Assert.Equal(FootprintCategory.NoCategoryText, none.ToString());
+        Assert.NotEqual(FootprintCategory.SessionTranscripts, none);
     }
 
     [Fact]

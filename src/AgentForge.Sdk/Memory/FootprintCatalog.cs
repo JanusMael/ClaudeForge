@@ -13,13 +13,10 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Memory;
 /// categories, compute size and count, delete per category) transfers; the members do not.
 /// </para>
 /// <para>
-/// ⭐ <b><see cref="Default"/> is encoded as <see langword="null"/> inside a
-/// <see cref="FootprintCategory"/>,</b> for the reason <c>ConfigScope</c> documents at length:
-/// it keeps <c>default(FootprintCategory)</c> equal to <see cref="FootprintCategory.SessionTranscripts"/>
-/// and keeps the statics equal to the categories a Claude client hands out. Without it, every
-/// existing call site naming <c>FootprintCategory.Todos</c> would compare unequal to the service's
-/// own <c>Todos</c>, and the change would read as a hundred unrelated failures rather than one
-/// design decision.
+/// <b>Every category carries its catalog instance, <see cref="Default"/>'s included.</b> Until
+/// plans/00008 step 13b, a category on <see cref="Default"/> stored <see langword="null"/>, which
+/// made <c>default(FootprintCategory)</c> equal <see cref="FootprintCategory.SessionTranscripts"/>.
+/// A default category now names no catalog and throws, as a default <c>ConfigScope</c> does.
 /// </para>
 /// </remarks>
 public sealed class FootprintCatalog
@@ -114,11 +111,6 @@ public sealed class FootprintCatalog
         [.. Enumerable.Range(0, _definitions.Count).Select(CategoryAt)];
 
     /// <summary>The category at <paramref name="ordinal"/>.</summary>
-    /// <remarks>
-    /// Normalises <see cref="Default"/> to the <see langword="null"/> encoding so a category this
-    /// method hands out compares equal to the corresponding <see cref="FootprintCategory"/> static.
-    /// Nothing outside this class needs to know that.
-    /// </remarks>
     public FootprintCategory CategoryAt(int ordinal)
     {
         if ((uint)ordinal >= (uint)_definitions.Count)
@@ -129,7 +121,7 @@ public sealed class FootprintCatalog
                 $"This catalog has {_definitions.Count} categories.");
         }
 
-        return new FootprintCategory(ordinal, ReferenceEquals(this, Default) ? null : this);
+        return new FootprintCategory(ordinal, this);
     }
 
     /// <summary>The definition at <paramref name="ordinal"/>.</summary>

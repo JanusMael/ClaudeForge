@@ -482,6 +482,7 @@ struct Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope implements System.IE
     System.String DisplayName { get; }
     System.String Id { get; }
     System.String ToString()
+    const System.String NoScopeText
     static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Local { get; }
     static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Managed { get; }
     static Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Project { get; }

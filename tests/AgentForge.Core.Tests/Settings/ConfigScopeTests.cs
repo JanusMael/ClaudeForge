@@ -38,16 +38,37 @@ public class ConfigScopeTests
     }
 
     /// <summary>
-    /// The single most dangerous property of the conversion. A dozen view-models declare
-    /// <c>private ConfigScope _lastScope;</c> with no initialiser and rely on it starting
-    /// as Managed. A struct backed by anything other than the ordinal would give them an
-    /// all-zero value whose identity is nothing at all, and no test would notice.
+    /// A default scope names no ladder (plans/00008 step 13b). It meant Claude's <c>Managed</c>
+    /// until then, through a null ladder field read as the default ladder; a dozen
+    /// <c>_lastScope</c> fields relied on that silently and now say what they start at. Red if a
+    /// null ladder is read as Claude's again.
     /// </summary>
     [Fact]
-    public void Default_IsManaged_SoUninitialisedFieldsKeepTheirOldMeaning()
+    public void Default_NamesNoLadder_AndThrowsFromEveryMemberThatNeedsOne()
     {
-        Assert.Equal(ConfigScope.Managed, default(ConfigScope));
-        Assert.Equal(0, (int)default(ConfigScope));
+        ConfigScope none = default;
+
+        Assert.Throws<InvalidOperationException>(() => none.Ladder);
+        Assert.Throws<InvalidOperationException>(() => none.Id);
+        Assert.Throws<InvalidOperationException>(() => none.DisplayName);
+        Assert.Throws<InvalidOperationException>(() => none.IsReadOnly);
+    }
+
+    /// <summary>
+    /// <c>ToString</c> runs in logging and AXAML converters, including hidden views, so a default
+    /// answers a visible sentinel rather than throwing; and equality stays field-based, so a
+    /// default is a safe dictionary key that equals no real scope.
+    /// </summary>
+    [Fact]
+    public void Default_ToStringIsASentinel_AndItEqualsNoRealScope()
+    {
+        ConfigScope none = default;
+
+        Assert.Equal(ConfigScope.NoScopeText, none.ToString());
+        Assert.DoesNotContain(none, ConfigScope.All);
+        Assert.NotEqual(ConfigScope.Managed, none);
+        Assert.Equal(none, default(ConfigScope));
+        Assert.Equal(default(ConfigScope).GetHashCode(), none.GetHashCode());
     }
 
     /// <summary>

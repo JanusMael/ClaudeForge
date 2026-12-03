@@ -351,6 +351,7 @@ struct Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory implements System
     System.Int32 Ordinal { get; }
     System.String Id { get; }
     System.String ToString()
+    const System.String NoCategoryText
     static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory BashCommandLog { get; }
     static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory CostTrackerLog { get; }
     static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory FileEditHistory { get; }

@@ -127,24 +127,23 @@ public sealed class ScopeLadderTests
             + "hand-built copy of Claude's four rungs.");
     }
 
-    // ── The default ladder, and why null encodes it ──────────────────────
+    // ── The default ladder ───────────────────────────────────────────────
 
     [Fact]
     public void DefaultLadder_ProducesExactlyTheConfigScopeStatics()
     {
         // The invariant that keeps ~1,100 existing test sites meaningful: a scope obtained
-        // from the default ladder must be indistinguishable from the matching static. It is
-        // achieved by encoding the default ladder as a null field inside ConfigScope, so
-        // plain struct equality also leaves default(ConfigScope) == Managed.
+        // from the default ladder must be indistinguishable from the matching static. Every
+        // scope carries its ladder instance, so this holds by reference equality.
         Assert.Equal(
             new[] { ConfigScope.Managed, ConfigScope.Local, ConfigScope.Project, ConfigScope.User },
             ScopeLadder.Default.All.ToArray());
 
         Assert.Equal(ConfigScope.User, ScopeLadder.Default.ScopeAt(3));
-        MessageAssert.Equal(default, ScopeLadder.Default.ScopeAt(0),
-            "default(ConfigScope) must stay Managed — a dozen uninitialised "
-            + "`private ConfigScope _lastScope;` fields depend on it, and Phase 3 measured a "
-            + "shape that broke it while passing 2,791 of 2,792 tests.");
+        MessageAssert.NotEqual(default, ScopeLadder.Default.ScopeAt(0),
+            "default(ConfigScope) must NOT equal Managed since plans/00008 step 13b: a default "
+            + "names no ladder. Phase 3 measured why a silent default is dangerous — a shape "
+            + "that changed its meaning passed 2,791 of 2,792 tests.");
     }
 
     [Fact]
@@ -164,8 +163,7 @@ public sealed class ScopeLadderTests
 
         Assert.Same(ladder, ladder.ScopeAt(0).Ladder);
         Assert.Same(ScopeLadder.Default, ConfigScope.User.Ladder);
-        MessageAssert.Same(ScopeLadder.Default, default(ConfigScope).Ladder,
-            "An uninitialised scope must resolve to the default ladder, not throw.");
+        Assert.Throws<InvalidOperationException>(() => default(ConfigScope).Ladder);
     }
 
     // ── Construction guards ──────────────────────────────────────────────

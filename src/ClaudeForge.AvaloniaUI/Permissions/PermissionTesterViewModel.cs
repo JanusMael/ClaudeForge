@@ -80,7 +80,7 @@ public sealed partial class PermissionTesterViewModel : ObservableObject
     /// is always shown, even when it's the current one). Drives the chiclet color
     /// via <c>ConfigScopeToBrushConverter</c>.
     /// </summary>
-    [ObservableProperty] private ConfigScope _matchedScope;
+    [ObservableProperty] private ConfigScope _matchedScope = ConfigScope.Managed;
 
     /// <summary>Short scope name shown inside the chiclet (e.g. "User").</summary>
     [ObservableProperty]

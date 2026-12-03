@@ -39,7 +39,7 @@ public partial class McpServersEditorViewModel : PropertyEditorViewModel, IJsonP
     // Stored so OnResetToInherited can restore the saved on-disk state rather
     // than clearing entirely (which would lose the user's existing servers).
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     // Reset-bug fix (mirrors HooksEditorViewModel._baselineHooksValue
     // commit 6861748 + PermissionsEditorViewModel._baselinePermissionsValue).

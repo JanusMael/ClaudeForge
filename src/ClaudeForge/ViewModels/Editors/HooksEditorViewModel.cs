@@ -211,7 +211,7 @@ public partial class HooksEditorViewModel : PropertyEditorViewModel, IJsonPathSc
 
     // Stored so OnResetToInherited can restore the saved state instead of clearing.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope;
+    private ConfigScope _lastScope = ConfigScope.Managed;
 
     // Reset-bug fix.  Captured at LoadFromLayered as a deep clone of
     // the at-load 'hooks' value, so OnResetToInherited can RESTORE the workspace
