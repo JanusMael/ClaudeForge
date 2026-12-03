@@ -182,7 +182,7 @@ public class EffectiveSettingsShareCommandTests
         // in AgentForge.Sdk.csproj's InternalsVisibleTo for ClaudeForge.Tests.
         SettingsWorkspace ws = new([], ClaudeMergePolicy.Instance);
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     /// <remarks>

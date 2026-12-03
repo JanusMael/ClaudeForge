@@ -25,14 +25,14 @@ public sealed class TypedSurfaceStopATests
 {
     private static SettingsWorkspace MakeWorkspace(JsonObject settings)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", settings, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", settings, isReadOnly: false);
         return new SettingsWorkspace([doc], ClaudeMergePolicy.Instance);
     }
 
     private static ClaudeCodeClient MakeClient(SettingsWorkspace ws)
     {
         return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
     }
 
     // ── McpServer.Description ─────────────────────────────────────────────
@@ -104,7 +104,7 @@ public sealed class TypedSurfaceStopATests
             Command: "echo",
             Description: "programmatically set"));
 
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ClaudeConfigScopes.User)!;
         JsonObject entry = output["s"]!.AsObject();
         Assert.Equal("programmatically set", entry["description"]!.GetValue<string>());
 
@@ -131,7 +131,7 @@ public sealed class TypedSurfaceStopATests
         };
         client.McpServers.Set("s", server);
 
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ConfigScope.User)!;
+        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ClaudeConfigScopes.User)!;
         MessageAssert.Equal("fresh",
             output["s"]!.AsObject()["description"]!.GetValue<string>(),
             "Typed Description must win on collision with a PreservedFields entry of the same key.");
@@ -172,7 +172,7 @@ public sealed class TypedSurfaceStopATests
         SettingsWorkspace ws = MakeWorkspace(input);
         using ClaudeCodeClient client = MakeClient(ws);
 
-        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ConfigScope.User);
+        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ClaudeConfigScopes.User);
         Assert.Single(dirs);
         Assert.Equal("/scope/specific", dirs[0]);
     }
@@ -187,7 +187,7 @@ public sealed class TypedSurfaceStopATests
         client.Permissions.AddAdditionalDirectory("/bar");
         client.Permissions.AddAdditionalDirectory("/foo"); // dedup — no-op
 
-        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ConfigScope.User);
+        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ClaudeConfigScopes.User);
         Assert.Equal(2, dirs.Count);
         Assert.Equal(new[] { "/foo", "/bar" }, dirs.ToList());
     }
@@ -206,7 +206,7 @@ public sealed class TypedSurfaceStopATests
         using ClaudeCodeClient client = MakeClient(ws);
 
         Assert.True(client.Permissions.RemoveAdditionalDirectory("/bar"));
-        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ConfigScope.User);
+        IReadOnlyList<string> dirs = client.Permissions.AdditionalDirectoriesAt(ClaudeConfigScopes.User);
         Assert.Equal(new[] { "/foo", "/baz" }, dirs.ToList());
 
         Assert.False(client.Permissions.RemoveAdditionalDirectory("/notthere"));
@@ -233,7 +233,7 @@ public sealed class TypedSurfaceStopATests
 
         client.Permissions.RemoveAdditionalDirectory("/only");
 
-        JsonObject permissions = (JsonObject)client.GetScopeValue("permissions", ConfigScope.User)!;
+        JsonObject permissions = (JsonObject)client.GetScopeValue("permissions", ClaudeConfigScopes.User)!;
         Assert.False(permissions.ContainsKey("additionalDirectories"),
             "Empty additionalDirectories must be removed from permissions, not left as []");
         Assert.True(permissions.ContainsKey("defaultMode"),
@@ -261,7 +261,7 @@ public sealed class TypedSurfaceStopATests
 
         client.Permissions.AddAdditionalDirectory("/extra");
 
-        JsonObject permissions = (JsonObject)client.GetScopeValue("permissions", ConfigScope.User)!;
+        JsonObject permissions = (JsonObject)client.GetScopeValue("permissions", ClaudeConfigScopes.User)!;
         Assert.Equal("default", permissions["defaultMode"]!.GetValue<string>());
         Assert.Equal("Read", permissions["allow"]!.AsArray()[0]!.GetValue<string>());
         Assert.Equal("disable", permissions["disableBypassPermissionsMode"]!.GetValue<string>());

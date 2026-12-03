@@ -25,7 +25,7 @@ public class NumberPropertyEditorViewModelTests
     private static LibVm.NumberPropertyEditorViewModel NewVm(
         SchemaNode schema, ConfigScope? scope = null)
     {
-        return new LibVm.NumberPropertyEditorViewModel(new SchemaNodeAdapter(schema), ConfigScopeAdapter.For(scope ?? ConfigScope.User));
+        return new LibVm.NumberPropertyEditorViewModel(new SchemaNodeAdapter(schema), ConfigScopeAdapter.For(scope ?? ClaudeConfigScopes.User));
     }
 
     private static void Load(
@@ -70,7 +70,7 @@ public class NumberPropertyEditorViewModelTests
     public void LoadFromValue_SetsValue()
     {
         LibVm.NumberPropertyEditorViewModel vm = NewVm(IntSchema());
-        Load(vm, LayeredLong(ConfigScope.User, 42), ConfigScope.User);
+        Load(vm, LayeredLong(ClaudeConfigScopes.User, 42), ClaudeConfigScopes.User);
 
         Assert.Equal(42.0, vm.Value);
         Assert.True(vm.IsModified);

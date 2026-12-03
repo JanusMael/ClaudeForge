@@ -60,7 +60,7 @@ internal static class Program
             ctsRoot.Cancel();
         };
 
-        using ClaudeCodeClient client = new(ClaudeEnvironment.FromProcess(), defaultScope: ConfigScope.User);
+        using ClaudeCodeClient client = new(ClaudeEnvironment.FromProcess(), defaultScope: ClaudeConfigScopes.User);
 
         try
         {

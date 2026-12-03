@@ -35,10 +35,10 @@ public class McpFullRoundTripTests
                 rootObj["mcpServers"] = mcpServers.DeepClone();
             }
 
-            SettingsDocument doc = new(ConfigScope.User, "settings.json", rootObj, isReadOnly: false);
+            SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", rootObj, isReadOnly: false);
             SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
             ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-                ws, ConfigScope.User,
+                ws, ClaudeConfigScopes.User,
                 new SchemaRegistry());
             McpFixture fx = new(doc, ws, client);
             fx.RebuildEditor();
@@ -47,8 +47,8 @@ public class McpFullRoundTripTests
 
         private void RebuildEditor()
         {
-            Editor = new McpServersEditorViewModel(McpSchema(), ConfigScope.User, Client);
-            Editor.LoadFromLayered(BuildLayered(Doc.Root["mcpServers"]), ConfigScope.User);
+            Editor = new McpServersEditorViewModel(McpSchema(), ClaudeConfigScopes.User, Client);
+            Editor.LoadFromLayered(BuildLayered(Doc.Root["mcpServers"]), ClaudeConfigScopes.User);
         }
 
         public void SaveAndReload()
@@ -56,11 +56,11 @@ public class McpFullRoundTripTests
             JsonNode? emitted = Editor.ToJsonValue();
             if (emitted is not null)
             {
-                Client.SetValue("mcpServers", emitted, ConfigScope.User);
+                Client.SetValue("mcpServers", emitted, ClaudeConfigScopes.User);
             }
             else
             {
-                Client.RemoveValue("mcpServers", ConfigScope.User);
+                Client.RemoveValue("mcpServers", ClaudeConfigScopes.User);
             }
 
             RebuildEditor();
@@ -98,11 +98,11 @@ public class McpFullRoundTripTests
             return new LayeredValue("mcpServers", []);
         }
 
-        ScopeEntry entry = new(ConfigScope.User, mcpNode, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, mcpNode, "/fake");
         return new LayeredValue("mcpServers", [entry])
         {
             EffectiveValue = mcpNode,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 

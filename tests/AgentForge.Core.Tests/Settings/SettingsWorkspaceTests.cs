@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Abstractions.Configuration;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Settings;
 
@@ -10,8 +11,8 @@ public class SettingsWorkspaceTests
     public void GetLayeredValue_ReturnsAllEntries()
     {
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"sonnet"}"""),
-            (ConfigScope.Project, """{"model":"haiku"}"""));
+            (NeutralTestProduct.Personal, """{"model":"sonnet"}"""),
+            (NeutralTestProduct.Workspace, """{"model":"haiku"}"""));
 
         LayeredValue layered = workspace.GetLayeredValue("model");
 
@@ -27,33 +28,33 @@ public class SettingsWorkspaceTests
         // So Project's "haiku" must beat User's "sonnet" — Project is the
         // narrower scope that intentionally overrides the user-global default.
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"sonnet"}"""),
-            (ConfigScope.Project, """{"model":"haiku"}"""));
+            (NeutralTestProduct.Personal, """{"model":"sonnet"}"""),
+            (NeutralTestProduct.Workspace, """{"model":"haiku"}"""));
 
         LayeredValue layered = workspace.GetLayeredValue("model");
 
         Assert.Equal("haiku", layered.EffectiveValue!.GetValue<string>());
-        Assert.Equal(ConfigScope.Project, layered.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Workspace, layered.EffectiveScope);
     }
 
     [Fact]
     public void SetValue_MarksDocumentDirty()
     {
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{}"""));
+            (NeutralTestProduct.Personal, """{}"""));
 
-        workspace.SetValue("model", JsonValue.Create("opus"), ConfigScope.User);
+        workspace.SetValue("model", JsonValue.Create("opus"), NeutralTestProduct.Personal);
 
-        Assert.True(workspace.Documents.Single(d => d.Scope == ConfigScope.User).IsDirty);
+        Assert.True(workspace.Documents.Single(d => d.Scope == NeutralTestProduct.Personal).IsDirty);
     }
 
     [Fact]
     public void RemoveValue_RemovesKeyFromScope()
     {
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"sonnet"}"""));
+            (NeutralTestProduct.Personal, """{"model":"sonnet"}"""));
 
-        workspace.RemoveValue("model", ConfigScope.User);
+        workspace.RemoveValue("model", NeutralTestProduct.Personal);
 
         LayeredValue layered = workspace.GetLayeredValue("model");
         Assert.Empty(layered.Entries);
@@ -63,12 +64,12 @@ public class SettingsWorkspaceTests
     public void RemoveValue_AbsentKey_IsNoOp_DoesNotFireChanged()
     {
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{}""")); // key never set
+            (NeutralTestProduct.Personal, """{}""")); // key never set
 
         int eventCount = 0;
         workspace.Changed += (_, _) => eventCount++;
 
-        workspace.RemoveValue("model", ConfigScope.User); // key absent → should be a no-op
+        workspace.RemoveValue("model", NeutralTestProduct.Personal); // key absent → should be a no-op
 
         MessageAssert.Equal(0, eventCount, "Changed must not fire when key was not present");
         Assert.False(workspace.Documents[0].IsDirty, "document must not be marked dirty");
@@ -80,9 +81,9 @@ public class SettingsWorkspaceTests
         // Simulates: user opens page, clicks Reset on a field that was never set at this scope.
         // The document should remain clean (HasActualChanges = false) after the no-op remove.
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{}"""));
+            (NeutralTestProduct.Personal, """{}"""));
 
-        workspace.RemoveValue("model", ConfigScope.User);
+        workspace.RemoveValue("model", NeutralTestProduct.Personal);
 
         Assert.False(workspace.Documents[0].HasActualChanges());
     }
@@ -90,11 +91,11 @@ public class SettingsWorkspaceTests
     [Fact]
     public void SetValue_ReadOnlyScope_Throws()
     {
-        SettingsDocument doc = new(ConfigScope.Managed, "/managed.json", new JsonObject(), isReadOnly: true);
+        SettingsDocument doc = new(NeutralTestProduct.Policy, "/managed.json", new JsonObject(), isReadOnly: true);
         SettingsWorkspace workspace = new([doc], TestMergePolicy.Inferring);
 
         Assert.Throws<InvalidOperationException>(() =>
-            workspace.SetValue("model", JsonValue.Create("x"), ConfigScope.Managed));
+            workspace.SetValue("model", JsonValue.Create("x"), NeutralTestProduct.Policy));
     }
 
     [Fact]
@@ -108,8 +109,8 @@ public class SettingsWorkspaceTests
         //   language           — both define it → Project's "fr" wins
         //   cleanupPeriodDays  — only Project defines it → 60
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"sonnet","language":"en"}"""),
-            (ConfigScope.Project, """{"language":"fr","cleanupPeriodDays":60}"""));
+            (NeutralTestProduct.Personal, """{"model":"sonnet","language":"en"}"""),
+            (NeutralTestProduct.Workspace, """{"language":"fr","cleanupPeriodDays":60}"""));
 
         JsonObject effective = workspace.ComputeEffective();
 
@@ -133,8 +134,8 @@ public class SettingsWorkspaceTests
     {
         SettingsWorkspace workspace = MakeWorkspace(
             TestMergePolicy.Declaring("tools"),
-            (ConfigScope.Project, """{"tools":["b"]}"""),
-            (ConfigScope.User, """{"tools":["a"]}"""));
+            (NeutralTestProduct.Workspace, """{"tools":["b"]}"""),
+            (NeutralTestProduct.Personal, """{"tools":["a"]}"""));
 
         LayeredValue value = workspace.GetLayeredValue("tools");
 
@@ -152,8 +153,8 @@ public class SettingsWorkspaceTests
         // replaces the rest, and the lower scope's entry is absent rather than appended.
         SettingsWorkspace workspace = MakeWorkspace(
             TestMergePolicy.NeverUnions,
-            (ConfigScope.Project, """{"tools":["b"]}"""),
-            (ConfigScope.User, """{"tools":["a"]}"""));
+            (NeutralTestProduct.Workspace, """{"tools":["b"]}"""),
+            (NeutralTestProduct.Personal, """{"tools":["a"]}"""));
 
         LayeredValue value = workspace.GetLayeredValue("tools");
 
@@ -171,7 +172,7 @@ public class SettingsWorkspaceTests
     {
         // A defaulted policy is what would let a new product silently inherit Claude's
         // rules, so omitting one is a programmer error rather than a shrug.
-        SettingsDocument doc = new(ConfigScope.User, "/user.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/user.json", new JsonObject(), isReadOnly: false);
 
         Assert.Throws<ArgumentNullException>(() => new SettingsWorkspace([doc], null!));
     }

@@ -1,5 +1,6 @@
 ﻿using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.FileIO;
 
@@ -9,7 +10,7 @@ public class ConfigFileLoaderTests
     public async Task LoadAsync_NonExistentFile_ReturnsEmptyRoot()
     {
         DiscoveredFile file = new(
-            ConfigScope.User,
+            NeutralTestProduct.Personal,
             "settings",
             Path.Combine(Path.GetTempPath(), $"nonexistent_{Guid.NewGuid()}.json"),
             Exists: false,
@@ -30,7 +31,7 @@ public class ConfigFileLoaderTests
             await File.WriteAllTextAsync(path, """{"model":"sonnet","cleanupPeriodDays":30}""", TestContext.Current.CancellationToken);
 
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -51,7 +52,7 @@ public class ConfigFileLoaderTests
         try
         {
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: false, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -77,7 +78,7 @@ public class ConfigFileLoaderTests
     public async Task SaveAsync_ReadOnlyDoc_Throws()
     {
         DiscoveredFile file = new(
-            ConfigScope.Managed, "settings", "/some/path.json",
+            NeutralTestProduct.Policy, "settings", "/some/path.json",
             Exists: false, IsReadOnly: true);
 
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -100,7 +101,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "this { is { not / valid JSON", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -124,7 +125,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "42", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -146,7 +147,7 @@ public class ConfigFileLoaderTests
         {
             await File.WriteAllTextAsync(path, "[1, 2, 3]", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -173,7 +174,7 @@ public class ConfigFileLoaderTests
             await File.WriteAllTextAsync(path,
                 """{"//":"ClaudeForge wrote this on 2026-05-05","model":"sonnet"}""", TestContext.Current.CancellationToken);
             DiscoveredFile file = new(
-                ConfigScope.User, "settings", path,
+                NeutralTestProduct.Personal, "settings", path,
                 Exists: true, IsReadOnly: false);
 
             SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
@@ -201,8 +202,8 @@ public class ConfigFileLoaderTests
 
             List<DiscoveredFile> files =
             [
-                new(ConfigScope.User, "settings", pathA, true, false),
-                new(ConfigScope.Project, "settings", pathB, true, false),
+                new(NeutralTestProduct.Personal, "settings", pathA, true, false),
+                new(NeutralTestProduct.Workspace, "settings", pathB, true, false),
             ];
 
             SettingsWorkspace workspace = await ConfigFileLoader.LoadWorkspaceAsync(files, TestMergePolicy.Inferring, TestContext.Current.CancellationToken);
@@ -211,8 +212,8 @@ public class ConfigFileLoaderTests
             // Documents iterate in priority order. Project (= 2) outranks
             // User (= 3) per the merge-engine convention, so Project comes
             // first when sorted highest-priority-first.
-            Assert.Equal(ConfigScope.Project, workspace.Documents[0].Scope);
-            Assert.Equal(ConfigScope.User, workspace.Documents[1].Scope);
+            Assert.Equal(NeutralTestProduct.Workspace, workspace.Documents[0].Scope);
+            Assert.Equal(NeutralTestProduct.Personal, workspace.Documents[1].Scope);
         }
         finally
         {
@@ -240,13 +241,13 @@ public class ConfigFileLoaderTests
 
             List<DiscoveredFile> files =
             [
-                new(ConfigScope.User, "settings", pathA, true, false),
-                new(ConfigScope.Project, "settings", pathB, false, false),
+                new(NeutralTestProduct.Personal, "settings", pathA, true, false),
+                new(NeutralTestProduct.Workspace, "settings", pathB, false, false),
             ];
             SettingsWorkspace workspace = await ConfigFileLoader.LoadWorkspaceAsync(files, TestMergePolicy.Inferring, TestContext.Current.CancellationToken);
 
             // Mutate ONLY document A — B remains clean.
-            SettingsDocument docA = workspace.Documents.Single(d => d.Scope == ConfigScope.User);
+            SettingsDocument docA = workspace.Documents.Single(d => d.Scope == NeutralTestProduct.Personal);
             docA.Root["new"] = "set";
             docA.MarkDirty();
 

@@ -24,14 +24,14 @@ namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 /// </remarks>
 public sealed class ClaudeDesktopClient : ClaudeConfigClientBase
 {
-    /// <summary>Construct a client whose mutations target <see cref="ConfigScope.User"/>.</summary>
+    /// <summary>Construct a client whose mutations target <see cref="ClaudeConfigScopes.User"/>.</summary>
     /// <remarks>
     /// ⓘ <b>No <c>ClaudeEnvironment</c> here, unlike <see cref="ClaudeCodeClient"/>.</b> Claude
     /// Desktop's config lives in the OS application-data directory, which <c>CLAUDE_CONFIG_DIR</c>
     /// does not move — it relocates the Claude <i>Code</i> config directory and nothing else.
     /// </remarks>
     public ClaudeDesktopClient()
-        : this(ConfigScope.User)
+        : this(ClaudeConfigScopes.User)
     {
     }
 

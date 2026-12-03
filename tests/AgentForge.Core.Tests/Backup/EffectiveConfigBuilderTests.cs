@@ -1,6 +1,7 @@
 ﻿using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Backup;
 
@@ -14,7 +15,7 @@ public sealed class EffectiveConfigBuilderTests
     public void BuildEffective_StampIsFirstKey()
     {
         JsonObject userRoot = new() { ["theme"] = "dark", ["autoSave"] = true };
-        SettingsDocument userDoc = new(ConfigScope.User, "/tmp/settings.json", userRoot, isReadOnly: false);
+        SettingsDocument userDoc = new(NeutralTestProduct.Personal, "/tmp/settings.json", userRoot, isReadOnly: false);
         SettingsWorkspace ws = new([userDoc], TestMergePolicy.Inferring);
 
         JsonObject result = EffectiveConfigBuilder.BuildEffective(ws, "test stamp");
@@ -29,7 +30,7 @@ public sealed class EffectiveConfigBuilderTests
     [Fact]
     public void BuildEffective_EmptyWorkspaceStillProducesStamp()
     {
-        SettingsDocument doc = new(ConfigScope.User, "/tmp/settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, "/tmp/settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], TestMergePolicy.Inferring);
 
         JsonObject result = EffectiveConfigBuilder.BuildEffective(ws, "empty");

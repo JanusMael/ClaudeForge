@@ -189,7 +189,7 @@ public sealed class NeutralArtifactLayoutTests : IDisposable
         IReadOnlyList<FootprintCategoryStats> rows =
             await new FootprintService(Layout).GetStatsAsync(CancellationToken.None);
 
-        FootprintCategoryStats transcripts = rows.Single(r => r.Category == FootprintCategory.SessionTranscripts);
+        FootprintCategoryStats transcripts = rows.Single(r => r.Category == NeutralTestArtifactLayout.Transcripts);
         Assert.Equal(1, transcripts.FileCount);
         Assert.Equal(5, transcripts.TotalBytes);
     }

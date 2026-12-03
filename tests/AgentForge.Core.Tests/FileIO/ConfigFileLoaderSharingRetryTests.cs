@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.FileIO;
 
@@ -48,7 +49,7 @@ public sealed class ConfigFileLoaderSharingRetryTests : IDisposable
     private static SettingsDocument EditedDoc(string path)
     {
         JsonObject root = new() { ["model"] = "sonnet" };
-        SettingsDocument doc = new(ConfigScope.User, path, root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, path, root, isReadOnly: false);
         doc.Root["model"] = "opus";
         return doc;
     }

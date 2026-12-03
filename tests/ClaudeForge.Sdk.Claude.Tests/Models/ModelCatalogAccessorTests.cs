@@ -79,17 +79,17 @@ public sealed class ModelCatalogAccessorTests : IDisposable
         using ClaudeCodeClient client = await OpenAsync();
 
         // auto: needs an auto-capable model AND User scope.
-        Assert.True(client.Models.IsDefaultModeAllowed("auto", "claude-opus-4-8", ConfigScope.User));
-        Assert.False(client.Models.IsDefaultModeAllowed("auto", "claude-opus-4-8", ConfigScope.Project),
+        Assert.True(client.Models.IsDefaultModeAllowed("auto", "claude-opus-4-8", ClaudeConfigScopes.User));
+        Assert.False(client.Models.IsDefaultModeAllowed("auto", "claude-opus-4-8", ClaudeConfigScopes.Project),
             "auto is ignored outside User scope.");
-        Assert.False(client.Models.IsDefaultModeAllowed("auto", "claude-haiku-4-5", ConfigScope.User),
+        Assert.False(client.Models.IsDefaultModeAllowed("auto", "claude-haiku-4-5", ClaudeConfigScopes.User),
             "Haiku does not support auto.");
-        Assert.True(client.Models.IsDefaultModeAllowed("auto", null, ConfigScope.User),
+        Assert.True(client.Models.IsDefaultModeAllowed("auto", null, ClaudeConfigScopes.User),
             "Unset/unknown model is lenient — the default model is auto-capable.");
 
         // non-gated modes are allowed everywhere.
-        Assert.True(client.Models.IsDefaultModeAllowed("default", "claude-haiku-4-5", ConfigScope.Project));
-        Assert.True(client.Models.IsDefaultModeAllowed("bypassPermissions", null, ConfigScope.Project));
+        Assert.True(client.Models.IsDefaultModeAllowed("default", "claude-haiku-4-5", ClaudeConfigScopes.Project));
+        Assert.True(client.Models.IsDefaultModeAllowed("bypassPermissions", null, ClaudeConfigScopes.Project));
     }
 
     [Fact]

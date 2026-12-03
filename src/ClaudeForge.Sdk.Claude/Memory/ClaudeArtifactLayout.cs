@@ -53,11 +53,11 @@ public sealed class ClaudeArtifactLayout(Func<ClaudeArtifactPaths> paths) : IArt
 
     /// <inheritdoc/>
     /// <remarks>
-    /// ⚠ <b><see cref="FootprintCatalog.Default"/> is Claude's catalog, and it is still in the
+    /// ⚠ <b><see cref="ClaudeFootprint.Catalog"/> is Claude's catalog, and it is still in the
     /// neutral SDK.</b> It moves here with the <see cref="FootprintCategory"/> statics in
     /// <c>plans/00008</c> step 13; until then this layout is the one place that names it.
     /// </remarks>
-    public FootprintCatalog FootprintCatalog => FootprintCatalog.Default;
+    public FootprintCatalog FootprintCatalog => ClaudeFootprint.Catalog;
 
     /// <inheritdoc/>
     public FootprintRoots FootprintRoots => FootprintRoots.Single(FootprintRoots.Home, Paths.ClaudeHome);

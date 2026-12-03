@@ -38,7 +38,7 @@ public sealed class NavigationTreeBuilderThreadSafetyTests
     }
 
     private static SettingsWorkspace OneUserDocument() => new(
-        [new SettingsDocument(ConfigScope.User, "User.json", new JsonObject(), isReadOnly: false)],
+        [new SettingsDocument(ClaudeConfigScopes.User, "User.json", new JsonObject(), isReadOnly: false)],
         ClaudeMergePolicy.Instance);
 
     /// <summary>

@@ -58,7 +58,7 @@ internal sealed class ModelCatalogAccessor : IModelCatalogAccessor
             return false;
         }
 
-        if (info.UserScopeOnly && scope != ConfigScope.User)
+        if (info.UserScopeOnly && scope != ClaudeConfigScopes.User)
         {
             return false;
         }

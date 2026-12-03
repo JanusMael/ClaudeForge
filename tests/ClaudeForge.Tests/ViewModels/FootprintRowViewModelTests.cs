@@ -27,13 +27,13 @@ public sealed class FootprintRowViewModelTests
     public void PassthroughGetters_MirrorTheUnderlyingStats()
     {
         FootprintRowViewModel row = new(
-            Stats(FootprintCategory.PromptHistory,
+            Stats(ClaudeFootprint.PromptHistory,
                 path: "/home/u/.claude/history.jsonl",
                 fileCount: 3,
                 totalBytes: 4096,
                 inBackup: true));
 
-        Assert.Equal(FootprintCategory.PromptHistory, row.Category);
+        Assert.Equal(ClaudeFootprint.PromptHistory, row.Category);
         Assert.Equal("/home/u/.claude/history.jsonl", row.AbsolutePath);
         Assert.Equal(3, row.FileCount);
         Assert.Equal(4096, row.TotalBytes);
@@ -50,9 +50,9 @@ public sealed class FootprintRowViewModelTests
     [Fact]
     public void HumanLabel_EveryCategory_ReturnsNonEmptyLocalisedLabel()
     {
-        MessageAssert.Equal(7, FootprintCategory.All.Count, "Claude's catalog is seven categories.");
+        MessageAssert.Equal(7, ClaudeFootprint.All.Count, "Claude's catalog is seven categories.");
 
-        foreach (FootprintCategory category in FootprintCategory.All)
+        foreach (FootprintCategory category in ClaudeFootprint.All)
         {
             FootprintRowViewModel row = new(Stats(category));
             Assert.False(string.IsNullOrEmpty(row.HumanLabel),
@@ -78,7 +78,7 @@ public sealed class FootprintRowViewModelTests
     [Fact]
     public void Tooltip_EveryCategory_ReturnsNonEmptyDescription()
     {
-        foreach (FootprintCategory category in FootprintCategory.All)
+        foreach (FootprintCategory category in ClaudeFootprint.All)
         {
             FootprintRowViewModel row = new(Stats(category));
             Assert.False(string.IsNullOrEmpty(row.Tooltip),
@@ -94,7 +94,7 @@ public sealed class FootprintRowViewModelTests
     }
 
     /// <summary>
-    /// A category from a catalog that is not <see cref="FootprintCatalog.Default"/> — the stand-in
+    /// A category from a catalog that is not <see cref="ClaudeFootprint.Catalog"/> — the stand-in
     /// for a second product whose footprint this app has no labels for.
     /// </summary>
     private static FootprintCategory OtherProductCategory()
@@ -116,10 +116,10 @@ public sealed class FootprintRowViewModelTests
     [Fact]
     public void InStandardBackupLabel_True_ReturnsLocalisedYes()
     {
-        FootprintRowViewModel row = new(Stats(FootprintCategory.PromptHistory, inBackup: true));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.PromptHistory, inBackup: true));
         // The exact text depends on locale; just verify it's the Yes
         // branch — non-empty and != the No-branch text.
-        FootprintRowViewModel rowFalse = new(Stats(FootprintCategory.PromptHistory, inBackup: false));
+        FootprintRowViewModel rowFalse = new(Stats(ClaudeFootprint.PromptHistory, inBackup: false));
         Assert.False(string.IsNullOrEmpty(row.InStandardBackupLabel));
         MessageAssert.NotEqual(row.InStandardBackupLabel, rowFalse.InStandardBackupLabel,
             "Yes and No branches must produce distinct text.");
@@ -130,7 +130,7 @@ public sealed class FootprintRowViewModelTests
     [Fact]
     public void HumanSize_BytesUnder1Kb_RendersAsBytes()
     {
-        FootprintRowViewModel row = new(Stats(FootprintCategory.Todos, totalBytes: 512));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.Todos, totalBytes: 512));
         Assert.Equal("512 B", row.HumanSize);
     }
 
@@ -138,7 +138,7 @@ public sealed class FootprintRowViewModelTests
     public void HumanSize_KilobyteBracket_RendersAsKb()
     {
         // Just over 1 KB — exercises the KB branch (line 71).
-        FootprintRowViewModel row = new(Stats(FootprintCategory.Todos, totalBytes: 2 * 1024));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.Todos, totalBytes: 2 * 1024));
         Assert.Equal("2.0 KB", row.HumanSize);
     }
 
@@ -147,7 +147,7 @@ public sealed class FootprintRowViewModelTests
     {
         // 2.5 MB — exercises the MB branch (line 70).
         long bytes = (long)(2.5 * 1024 * 1024);
-        FootprintRowViewModel row = new(Stats(FootprintCategory.Todos, totalBytes: bytes));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.Todos, totalBytes: bytes));
         Assert.Equal("2.5 MB", row.HumanSize);
     }
 
@@ -157,7 +157,7 @@ public sealed class FootprintRowViewModelTests
         // 1.5 GB — exercises the GB branch (line 69).  This is also the
         // user-reported 3.3 GB scenario (smaller, but same bracket).
         long bytes = (long)(1.5 * 1024L * 1024 * 1024);
-        FootprintRowViewModel row = new(Stats(FootprintCategory.SessionTranscripts, totalBytes: bytes));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.SessionTranscripts, totalBytes: bytes));
         Assert.Equal("1.5 GB", row.HumanSize);
     }
 
@@ -166,7 +166,7 @@ public sealed class FootprintRowViewModelTests
     {
         // Edge case: a category with no files at all.  Must NOT crash on
         // the zero-bytes path.
-        FootprintRowViewModel row = new(Stats(FootprintCategory.Todos, totalBytes: 0));
+        FootprintRowViewModel row = new(Stats(ClaudeFootprint.Todos, totalBytes: 0));
         Assert.Equal("0 B", row.HumanSize);
     }
 }

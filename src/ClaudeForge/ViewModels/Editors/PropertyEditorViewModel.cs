@@ -5,6 +5,7 @@ using Bennewitz.Ninja.ClaudeForge.Adapters;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 
@@ -261,7 +262,7 @@ public abstract class PropertyEditorViewModel
     private static LayeredValue BuildFallbackLayeredValue(IEditorValue value, ConfigScope editingScope)
     {
         // Produce entries for the scopes that have an explicit value
-        IReadOnlyList<ConfigScope> allScopes = ConfigScope.All;
+        IReadOnlyList<ConfigScope> allScopes = ClaudeConfigScopes.All;
         List<ScopeEntry> entries = new();
         foreach (ConfigScope scope in allScopes)
         {

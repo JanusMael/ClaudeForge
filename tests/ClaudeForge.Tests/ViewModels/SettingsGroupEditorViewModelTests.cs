@@ -40,7 +40,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("maxTokens", "maxTokens", SchemaValueType.Integer),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -50,7 +50,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void SelectedTab_DefaultsToFirstTab()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         Assert.NotNull(vm.SelectedTab);
@@ -60,7 +60,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void SelectTab_SelectsById()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.SelectTab(GroupTab.JsonId);
@@ -71,12 +71,12 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void SelectedTab_PreservedAcrossRebuild()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
         vm.Activate(); // so EditingScope changes rebuild immediately
 
         vm.SelectTab(GroupTab.JsonId);
-        vm.EditingScope = ConfigScope.Project; // triggers RebuildEditors → RebuildTabs
+        vm.EditingScope = ClaudeConfigScopes.Project; // triggers RebuildEditors → RebuildTabs
 
         // The remembered tab survives the rebuild (Tabs is rebuilt with fresh
         // instances, matched back by Id).
@@ -91,7 +91,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("maxTokens", "maxTokens", SchemaValueType.Integer),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "";
@@ -108,7 +108,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "mod";
@@ -127,7 +127,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("permissions.deny", "deny"),
             MakeNode("model", "model"),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "permissions";
@@ -144,7 +144,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "zzznomatch";
@@ -174,7 +174,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "model.notARealSubProperty";
@@ -197,7 +197,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.FilterText = "model.something";
@@ -212,19 +212,19 @@ public partial class SettingsGroupEditorViewModelTests
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"sonnet"}"""),
-            (ConfigScope.Project, """{"model":"haiku"}"""));
+            (ClaudeConfigScopes.User, """{"model":"sonnet"}"""),
+            (ClaudeConfigScopes.Project, """{"model":"haiku"}"""));
 
         // Both Project and User must be in AvailableScopes before the scope change:
         // the guard in OnEditingScopeChanged rejects scopes not in the available set
         // (to defend against Avalonia binding artefacts during DataContext switches).
-        SharedScopeContext ctx = new(ConfigScope.User);
-        ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Project];
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
+        ctx.AvailableScopes = [ClaudeConfigScopes.User, ClaudeConfigScopes.Project];
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         Assert.Equal("sonnet", ((StringPropertyEditorViewModel)vm.Editors[0]).Value);
 
-        vm.EditingScope = ConfigScope.Project;
+        vm.EditingScope = ClaudeConfigScopes.Project;
 
         Assert.Equal("haiku", ((StringPropertyEditorViewModel)vm.Editors[0]).Value);
     }
@@ -233,7 +233,7 @@ public partial class SettingsGroupEditorViewModelTests
     public void ApplyToWorkspace_FlushesEditorValuesToWorkspace()
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         ((StringPropertyEditorViewModel)vm.Editors[0]).Value = "opus";
@@ -273,7 +273,7 @@ public partial class SettingsGroupEditorViewModelTests
         // editor) that aggregates the whole env object as a single value —
         // mirrors the production scenario.
         List<SchemaNode> nodes = [MakeNode("env", "env", SchemaValueType.Complex)];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User,
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User,
             """{"env":{"EXISTING":"keep"}}"""));
 
         // Construct the group editor — this loads the env editor, which
@@ -292,7 +292,7 @@ public partial class SettingsGroupEditorViewModelTests
             ["EXISTING"] = "keep",
             ["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] = "60000",
         };
-        workspace.SetValue("env", newEnv, ConfigScope.User);
+        workspace.SetValue("env", newEnv, ClaudeConfigScopes.User);
 
         // ApplyToWorkspace must NOT flush the env editor's stale snapshot
         // back over our out-of-band write.
@@ -335,7 +335,7 @@ public partial class SettingsGroupEditorViewModelTests
             Properties = [MakeNode("env.ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY")],
         };
 
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User,
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User,
             """{"env":{"ANTHROPIC_API_KEY":"old","MY_CUSTOM_TOOL_PATH":"/opt/thing","RETEST_MARKER":"marker"}}"""));
 
         SettingsGroupEditorViewModel vm = new("Environment", [env], workspace,
@@ -376,12 +376,12 @@ public partial class SettingsGroupEditorViewModelTests
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace ws = MakeWorkspace(
-            (ConfigScope.Project, """{"model":"opus"}"""),
-            (ConfigScope.User, "{}"));
+            (ClaudeConfigScopes.Project, """{"model":"opus"}"""),
+            (ClaudeConfigScopes.User, "{}"));
         using AgentConfigClientCore sdk = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
 
-        SharedScopeContext ctx = new(ConfigScope.User);
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
         SettingsGroupEditorViewModel vm = new("General", nodes, ws, ctx, ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create(),sdkClient: sdk);
 
         StringPropertyEditorViewModel editor = (StringPropertyEditorViewModel)vm.Editors[0];
@@ -391,7 +391,7 @@ public partial class SettingsGroupEditorViewModelTests
         editor.Value = "opus"; // user pins the inherited value explicitly at User scope
         vm.ApplyToWorkspace();
 
-        MessageAssert.Equal("opus", sdk.GetScopeValue("model", ConfigScope.User)?.GetValue<string>(),
+        MessageAssert.Equal("opus", sdk.GetScopeValue("model", ClaudeConfigScopes.User)?.GetValue<string>(),
             "The explicit User-scope pin must survive even though Project shadows it with an equal value.");
     }
 
@@ -405,11 +405,11 @@ public partial class SettingsGroupEditorViewModelTests
     public void WriteEditorValue_SdkBranch_BlankString_DoesNotPinEmptyValue()
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace ws = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace ws = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         using AgentConfigClientCore sdk = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
 
-        SharedScopeContext ctx = new(ConfigScope.User);
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
         SettingsGroupEditorViewModel vm = new("General", nodes, ws, ctx, ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create(),sdkClient: sdk);
 
         StringPropertyEditorViewModel editor = (StringPropertyEditorViewModel)vm.Editors[0];
@@ -417,7 +417,7 @@ public partial class SettingsGroupEditorViewModelTests
         editor.Value = "";     // ...then clears it back to blank
         vm.ApplyToWorkspace();
 
-        MessageAssert.Null(sdk.GetScopeValue("model", ConfigScope.User),
+        MessageAssert.Null(sdk.GetScopeValue("model", ClaudeConfigScopes.User),
             "A blank selection must leave model unset, never pin model=\"\".");
     }
 
@@ -428,22 +428,22 @@ public partial class SettingsGroupEditorViewModelTests
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"u"}"""),
-            (ConfigScope.Project, """{"model":"p"}"""));
+            (ClaudeConfigScopes.User, """{"model":"u"}"""),
+            (ClaudeConfigScopes.Project, """{"model":"p"}"""));
 
-        SharedScopeContext ctx = new(ConfigScope.User);
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
         SettingsGroupEditorViewModel vm1 = new("G1", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
         SettingsGroupEditorViewModel vm2 = new("G2", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         // Both start at User scope
-        Assert.Equal(ConfigScope.User, vm1.EditingScope);
-        Assert.Equal(ConfigScope.User, vm2.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.User, vm1.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.User, vm2.EditingScope);
 
         // Changing the shared context should propagate to both VMs
-        ctx.EditingScope = ConfigScope.Project;
+        ctx.EditingScope = ClaudeConfigScopes.Project;
 
-        Assert.Equal(ConfigScope.Project, vm1.EditingScope);
-        Assert.Equal(ConfigScope.Project, vm2.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Project, vm1.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Project, vm2.EditingScope);
     }
 
     [Fact]
@@ -451,34 +451,34 @@ public partial class SettingsGroupEditorViewModelTests
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"u"}"""),
-            (ConfigScope.Local, """{"model":"l"}"""));
+            (ClaudeConfigScopes.User, """{"model":"u"}"""),
+            (ClaudeConfigScopes.Local, """{"model":"l"}"""));
 
-        SharedScopeContext ctx = new(ConfigScope.User);
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
         // Reflect real-world state: AvailableScopes must include Local before the
         // user can select it (set by UpdateScopeContextScopes when a project is open).
-        ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Local];
+        ctx.AvailableScopes = [ClaudeConfigScopes.User, ClaudeConfigScopes.Local];
 
         SettingsGroupEditorViewModel vm1 = new("G1", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
         SettingsGroupEditorViewModel vm2 = new("G2", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         // Changing scope on vm1 should sync vm2 and the shared context
-        vm1.EditingScope = ConfigScope.Local;
+        vm1.EditingScope = ClaudeConfigScopes.Local;
 
-        Assert.Equal(ConfigScope.Local, vm2.EditingScope);
-        Assert.Equal(ConfigScope.Local, ctx.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Local, vm2.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Local, ctx.EditingScope);
     }
 
     [Fact]
     public void SharedScopeContext_NewVMInheritsCurrentScope()
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.Project, """{"model":"p"}"""));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.Project, """{"model":"p"}"""));
 
-        SharedScopeContext ctx = new(ConfigScope.Project);
+        SharedScopeContext ctx = new(ClaudeConfigScopes.Project);
         SettingsGroupEditorViewModel vm = new("G1", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
-        Assert.Equal(ConfigScope.Project, vm.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Project, vm.EditingScope);
     }
 
     // ── Cross-product scope-bleed regression ──────────────────────────────────
@@ -498,23 +498,23 @@ public partial class SettingsGroupEditorViewModelTests
     {
         // Simulate a Desktop-style context: only User scope is available.
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, """{"model":"u"}"""));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, """{"model":"u"}"""));
 
-        SharedScopeContext ctx = new(ConfigScope.User);
-        ctx.AvailableScopes = [ConfigScope.User]; // Desktop: single scope
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
+        ctx.AvailableScopes = [ClaudeConfigScopes.User]; // Desktop: single scope
 
         SettingsGroupEditorViewModel vm = new("MCP Servers", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         // Simulate Avalonia binding pushing a stale "Local" from the previous
         // CC page into this Desktop VM during the DataContext switch.
-        vm.EditingScope = ConfigScope.Local;
+        vm.EditingScope = ClaudeConfigScopes.Local;
 
         // The guard should have rejected Local and snapped back to User.
-        MessageAssert.Equal(ConfigScope.User, vm.EditingScope,
+        MessageAssert.Equal(ClaudeConfigScopes.User, vm.EditingScope,
             "EditingScope should be snapped back to User when Local is not available.");
 
         // The shared context must NOT have been contaminated.
-        MessageAssert.Equal(ConfigScope.User, ctx.EditingScope,
+        MessageAssert.Equal(ClaudeConfigScopes.User, ctx.EditingScope,
             "Shared context EditingScope must not be set to an unavailable scope.");
     }
 
@@ -524,17 +524,17 @@ public partial class SettingsGroupEditorViewModelTests
         // Confirm that the guard does NOT block a legitimate scope change.
         List<SchemaNode> nodes = [MakeNode("model", "model")];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"model":"u"}"""),
-            (ConfigScope.Local, """{"model":"l"}"""));
+            (ClaudeConfigScopes.User, """{"model":"u"}"""),
+            (ClaudeConfigScopes.Local, """{"model":"l"}"""));
 
-        SharedScopeContext ctx = new(ConfigScope.User);
-        ctx.AvailableScopes = [ConfigScope.User, ConfigScope.Local];
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
+        ctx.AvailableScopes = [ClaudeConfigScopes.User, ClaudeConfigScopes.Local];
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace, ctx,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
-        vm.EditingScope = ConfigScope.Local;
+        vm.EditingScope = ClaudeConfigScopes.Local;
 
-        Assert.Equal(ConfigScope.Local, vm.EditingScope);
-        Assert.Equal(ConfigScope.Local, ctx.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Local, vm.EditingScope);
+        Assert.Equal(ClaudeConfigScopes.Local, ctx.EditingScope);
     }
 
     // ── EffectiveRows: unset rows are filtered ────────────────────────────────
@@ -551,7 +551,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"), // set at User
             MakeNode("verbose", "verbose", SchemaValueType.Boolean), // unset everywhere
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, """{"model":"sonnet"}"""));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, """{"model":"sonnet"}"""));
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -570,7 +570,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -584,7 +584,7 @@ public partial class SettingsGroupEditorViewModelTests
     public void GroupDescription_DefaultsToEmpty()
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -596,8 +596,8 @@ public partial class SettingsGroupEditorViewModelTests
     public void GroupDescription_RoundTripsThroughConstructor()
     {
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
-        SharedScopeContext ctx = new(ConfigScope.User);
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
+        SharedScopeContext ctx = new(ClaudeConfigScopes.User);
 
         SettingsGroupEditorViewModel vm = new(
             "General", nodes, workspace, ctx, ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create(),
@@ -625,7 +625,7 @@ public partial class SettingsGroupEditorViewModelTests
         [
             MakeNode("enabledPlugins", "enabledPlugins", SchemaValueType.Complex),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Plugins", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create())
         {
@@ -648,7 +648,7 @@ public partial class SettingsGroupEditorViewModelTests
         [
             MakeNode("permissions", "permissions", SchemaValueType.Complex),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Permissions", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create())
         {
@@ -673,7 +673,7 @@ public partial class SettingsGroupEditorViewModelTests
             ValueType = SchemaValueType.Object,
             Properties = [child],
         };
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Parent", [parent], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create())
         {
@@ -708,7 +708,7 @@ public partial class SettingsGroupEditorViewModelTests
             MakeNode("model", "model"),
             MakeNode("verbose", "verbose", SchemaValueType.Boolean),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         // Capture references to the editor instances after the first load.
@@ -738,13 +738,13 @@ public partial class SettingsGroupEditorViewModelTests
         // this fires workspace.Changed → OnWorkspaceChanged → RebuildEditors.
         // The instance must survive.
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         PropertyEditorViewModel firstEditor = vm.Editors[0];
 
         // Simulate an external write that fires workspace.Changed.
-        workspace.SetValue("model", "claude-sonnet-4-5", ConfigScope.User);
+        workspace.SetValue("model", "claude-sonnet-4-5", ClaudeConfigScopes.User);
 
         PropertyEditorViewModel secondEditor = vm.Editors[0];
         MessageAssert.Same(firstEditor, secondEditor,
@@ -832,7 +832,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void ApplyNavigationFilter_SetsFilterAndNavFlag()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.ApplyNavigationFilter("model");
@@ -844,7 +844,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void UserEditingFilter_DropsNavFlag()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
         vm.ApplyNavigationFilter("model");
         Assert.True(vm.FilterFromNavigation);
@@ -857,7 +857,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void ClearingFilter_DropsNavFlag()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
         vm.ApplyNavigationFilter("model");
 
@@ -870,7 +870,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void ApplyNavigationFilter_NullOrEmpty_DoesNotFlag()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
         vm.ApplyNavigationFilter(null);
@@ -914,7 +914,7 @@ public partial class SettingsGroupEditorViewModelTests
                 MakeNode("statusLine.somethingElse", "somethingElse", SchemaValueType.Boolean),
             ],
         };
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [parent], workspace,
             ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -942,7 +942,7 @@ public partial class SettingsGroupEditorViewModelTests
     [Fact]
     public void ClearingTheFilter_DismissesTransientHints()
     {
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("Permissions",
             [MakeNode("permissions", "permissions", SchemaValueType.Object)], workspace,
             ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
@@ -984,7 +984,7 @@ public partial class SettingsGroupEditorViewModelTests
             TabProperties = "P", TabEffective = "E",
             TabJsonAll = "ALL-marker", TabJsonActive = "ACTIVE-marker",
         };
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
         SettingsGroupEditorViewModel vm = new("General", [MakeNode("model", "model")], workspace,
             ClaudeEditorFactoryConfig.CreateDefault(), text);
 

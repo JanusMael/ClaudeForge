@@ -22,11 +22,11 @@ public sealed class McpServersEditorRoundTripTests
 
     private static LayeredValue LayeredWith(JsonObject obj)
     {
-        ScopeEntry entry = new(ConfigScope.User, obj, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, obj, "/fake");
         return new LayeredValue("mcpServers", [entry])
         {
             EffectiveValue = obj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 
@@ -56,14 +56,14 @@ public sealed class McpServersEditorRoundTripTests
         };
 
         JsonObject initialRoot = new() { ["mcpServers"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
         // Editor LOAD via SDK path.
-        McpServersEditorViewModel vm = new(McpServersSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpServersSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         // Editor FLUSH (what ApplyToWorkspace does).
         JsonNode? flushed = vm.ToJsonValue();
@@ -128,13 +128,13 @@ public sealed class McpServersEditorRoundTripTests
         };
 
         JsonObject initialRoot = new() { ["mcpServers"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
-        McpServersEditorViewModel vm = new(McpServersSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpServersSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonNode? flushed = vm.ToJsonValue();
         client.SetValue("mcpServers", flushed!);
@@ -167,14 +167,14 @@ public sealed class McpServersEditorRoundTripTests
 
         // Wrap in workspace + SDK client.
         JsonObject initialRoot = new() { ["mcpServers"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
         // Construct editor WITH the SDK client (production path).
-        McpServersEditorViewModel vm = new(McpServersSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        McpServersEditorViewModel vm = new(McpServersSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         // Round-trip: emit the editor's view of the data.
         JsonObject? output = vm.ToJsonValue() as JsonObject;

@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Danger;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.Adapters;
 
@@ -160,7 +161,7 @@ public static class ClaudeDangerTable
     /// too would put a red dot on the correct answer.
     /// </remarks>
     private static bool IsGitCommittedScope(string? scopeId) =>
-        string.Equals(scopeId, ConfigScope.Project.Id, StringComparison.OrdinalIgnoreCase);
+        string.Equals(scopeId, ClaudeConfigScopes.Project.Id, StringComparison.OrdinalIgnoreCase);
 
     // ── Table assembly ────────────────────────────────────────────────────────
 

@@ -66,13 +66,13 @@ public abstract class ClaudeConfigClientBase : AgentConfigClientCore, IClaudeCon
     /// A ladder is the vocabulary of possible rungs, not a claim that every rung is populated.
     /// </para>
     /// <para>
-    /// This is <see cref="ScopeLadder.Default"/> rather than a fresh instance, and that is
+    /// This is <see cref="ClaudeConfigScopes.Ladder"/> rather than a fresh instance, and that is
     /// load-bearing: scopes from the default ladder are the ones the <c>ConfigScope</c> statics
     /// hand out, so a client returning its own copy here would produce scopes that compare
-    /// unequal to <c>ConfigScope.User</c> at every one of the ~1,100 sites that name it.
+    /// unequal to <c>ClaudeConfigScopes.User</c> at every one of the ~1,100 sites that name it.
     /// </para>
     /// </remarks>
-    protected override ScopeLadder Scopes => ScopeLadder.Default;
+    protected override ScopeLadder Scopes => ClaudeConfigScopes.Ladder;
 
     private IPermissionsAccessor? _permissionsAccessor;
     private IHooksAccessor? _hooksAccessor;

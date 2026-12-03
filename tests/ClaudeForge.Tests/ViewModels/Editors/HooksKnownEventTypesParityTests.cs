@@ -29,7 +29,7 @@ public sealed class HooksKnownEventTypesParityTests
 
     private static SettingsWorkspace WorkspaceWithEvent(string eventName)
     {
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         JsonObject hooks = new()
         {
@@ -43,7 +43,7 @@ public sealed class HooksKnownEventTypesParityTests
                 }),
             }),
         };
-        ws.SetValue("hooks", hooks, ConfigScope.User);
+        ws.SetValue("hooks", hooks, ClaudeConfigScopes.User);
         return ws;
     }
 

@@ -64,12 +64,12 @@ public sealed class HookValidationDeltaTests
         {
             ["hooks"] = hooksObject,
         };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         // Unrelated edit (e.g. user changed permissions.defaultMode in the
         // app — but for these tests, anything that dirties the doc without
         // touching hooks works).
-        ws.SetValue("model", JsonValue.Create("opus"), ConfigScope.User);
+        ws.SetValue("model", JsonValue.Create("opus"), ClaudeConfigScopes.User);
         return ws;
     }
 
@@ -149,7 +149,7 @@ public sealed class HookValidationDeltaTests
     {
         using SchemaRegistry registry = CreateRegistry();
         // Baseline: clean (no hooks).
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
 
         // User adds a new malformed hook via the editor.
@@ -158,7 +158,7 @@ public sealed class HookValidationDeltaTests
             ["Stop"] = HookEventArray("Bash",
                 new JsonObject { ["type"] = "command" /* no command */ }),
         };
-        ws.SetValue("hooks", hooks, ConfigScope.User);
+        ws.SetValue("hooks", hooks, ClaudeConfigScopes.User);
 
         IReadOnlyList<SchemaValidationError> errors = await registry.ValidateWorkspaceAsync(ws, product: ClaudeProducts.ClaudeCodeProductFor(ClaudeEnvironment.Empty), ct: TestContext.Current.CancellationToken);
 

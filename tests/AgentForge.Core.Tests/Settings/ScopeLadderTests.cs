@@ -1,4 +1,5 @@
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Settings;
 
@@ -90,16 +91,16 @@ public sealed class ScopeLadderTests
     [Fact]
     public void ScopesFromDifferentLadders_AreNotEqual()
     {
-        // Ordinal 3 is "User" on Claude's ladder and "Project" on the six-rung one. If these
-        // compared equal, a process hosting both products could use one product's scope as a
-        // dictionary key for the other's and silently resolve the wrong layer.
-        ConfigScope claudeOrdinal3 = ConfigScope.User;
+        // Ordinal 3 is "Personal" on the neutral test product's ladder and "Project" on the
+        // six-rung one. If these compared equal, a process hosting both products could use one
+        // product's scope as a dictionary key for the other's and silently resolve the wrong layer.
+        ConfigScope neutralOrdinal3 = NeutralTestProduct.Personal;
         ConfigScope otherOrdinal3 = SixRungLadder().ScopeAt(3);
 
-        MessageAssert.Equal(claudeOrdinal3.Ordinal, otherOrdinal3.Ordinal,
+        MessageAssert.Equal(neutralOrdinal3.Ordinal, otherOrdinal3.Ordinal,
             "Precondition: the same ordinal, so only the ladder distinguishes them.");
-        Assert.NotEqual(claudeOrdinal3, otherOrdinal3);
-        Assert.True(claudeOrdinal3 != otherOrdinal3);
+        Assert.NotEqual(neutralOrdinal3, otherOrdinal3);
+        Assert.True(neutralOrdinal3 != otherOrdinal3);
     }
 
     [Fact]
@@ -119,42 +120,15 @@ public sealed class ScopeLadderTests
     {
         // Documents the consequence of ladder identity being by instance: two structurally
         // identical ladders still produce distinct scopes. This is why ClaudeConfigClientBase
-        // returns ScopeLadder.Default rather than constructing its own copy — a product must
+        // returns ClaudeConfigScopes.Ladder rather than constructing its own copy — a product must
         // hold ONE ladder instance and hand it out, not rebuild it per call.
         MessageAssert.NotEqual(SixRungLadder().ScopeAt(0), SixRungLadder().ScopeAt(0),
             "If this ever becomes equal, ladder identity moved to structural equality — "
-            + "re-check that ScopeLadder.Default is still distinguishable from a "
-            + "hand-built copy of Claude's four rungs.");
+            + "re-check that a product's ladder is still distinguishable from a "
+            + "hand-built copy of its rungs.");
     }
 
-    // ── The default ladder ───────────────────────────────────────────────
-
-    [Fact]
-    public void DefaultLadder_ProducesExactlyTheConfigScopeStatics()
-    {
-        // The invariant that keeps ~1,100 existing test sites meaningful: a scope obtained
-        // from the default ladder must be indistinguishable from the matching static. Every
-        // scope carries its ladder instance, so this holds by reference equality.
-        Assert.Equal(
-            new[] { ConfigScope.Managed, ConfigScope.Local, ConfigScope.Project, ConfigScope.User },
-            ScopeLadder.Default.All.ToArray());
-
-        Assert.Equal(ConfigScope.User, ScopeLadder.Default.ScopeAt(3));
-        MessageAssert.NotEqual(default, ScopeLadder.Default.ScopeAt(0),
-            "default(ConfigScope) must NOT equal Managed since plans/00008 step 13b: a default "
-            + "names no ladder. Phase 3 measured why a silent default is dangerous — a shape "
-            + "that changed its meaning passed 2,791 of 2,792 tests.");
-    }
-
-    [Fact]
-    public void DefaultLadder_IsClaudesFourRungs()
-    {
-        Assert.Equal(4, ScopeLadder.Default.Count);
-        MessageAssert.Equal("claude", ScopeLadder.Default.Id,
-            "Named for what it is. AgentForge.Core must not grow a Claude vocabulary in its "
-            + "API, but pretending the default ladder is product-neutral would be worse — a "
-            + "second product is meant to supply its own, not inherit this.");
-    }
+    // ── A scope's ladder ─────────────────────────────────────────────────
 
     [Fact]
     public void EveryScope_KnowsItsOwnLadder()
@@ -162,7 +136,7 @@ public sealed class ScopeLadderTests
         ScopeLadder ladder = SixRungLadder();
 
         Assert.Same(ladder, ladder.ScopeAt(0).Ladder);
-        Assert.Same(ScopeLadder.Default, ConfigScope.User.Ladder);
+        Assert.Same(NeutralTestProduct.Ladder, NeutralTestProduct.Personal.Ladder);
         Assert.Throws<InvalidOperationException>(() => default(ConfigScope).Ladder);
     }
 

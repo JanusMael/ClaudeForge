@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Settings;
 
@@ -14,8 +15,8 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Managed, JsonValue.Create("policy"), "/managed.json"),
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Policy, JsonValue.Create("policy"), "/managed.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
@@ -28,8 +29,8 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user"), "/user.json"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("project"), "/project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create("project"), "/project.json"),
         ];
 
         LayeredValue layered = new("model", entries);
@@ -46,7 +47,7 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("sonnet"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("sonnet"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
@@ -59,8 +60,8 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("sonnet"), "/user.json"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("haiku"), "/project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("sonnet"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create("haiku"), "/project.json"),
         ];
 
         LayeredValue layered = new("model", entries);
@@ -77,14 +78,14 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-val"), "/user.json"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("project-val"), "/project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user-val"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create("project-val"), "/project.json"),
         ];
 
         LayeredValue layered = new("model", entries);
 
-        Assert.Equal("user-val", layered.GetValueAt(ConfigScope.User)!.GetValue<string>());
-        Assert.Equal("project-val", layered.GetValueAt(ConfigScope.Project)!.GetValue<string>());
+        Assert.Equal("user-val", layered.GetValueAt(NeutralTestProduct.Personal)!.GetValue<string>());
+        Assert.Equal("project-val", layered.GetValueAt(NeutralTestProduct.Workspace)!.GetValue<string>());
     }
 
     [Fact]
@@ -92,12 +93,12 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-val"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user-val"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
 
-        Assert.Null(layered.GetValueAt(ConfigScope.Local));
+        Assert.Null(layered.GetValueAt(NeutralTestProduct.Machine));
     }
 
     // -----------------------------------------------------------------------
@@ -109,12 +110,12 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-val"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user-val"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
 
-        Assert.True(layered.IsDefinedAt(ConfigScope.User));
+        Assert.True(layered.IsDefinedAt(NeutralTestProduct.Personal));
     }
 
     [Fact]
@@ -122,12 +123,12 @@ public class LayeredValueTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-val"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user-val"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
 
-        Assert.False(layered.IsDefinedAt(ConfigScope.Project));
+        Assert.False(layered.IsDefinedAt(NeutralTestProduct.Workspace));
     }
 
     // -----------------------------------------------------------------------
@@ -141,9 +142,9 @@ public class LayeredValueTests
         // the constructor must sort by scope value (lower = higher priority).
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Local, JsonValue.Create("local"), "/local.json"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("project"), "/project.json"),
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Machine, JsonValue.Create("local"), "/local.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create("project"), "/project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user"), "/user.json"),
         ];
 
         LayeredValue layered = new("model", entries);
@@ -152,9 +153,9 @@ public class LayeredValueTests
         // (Scope priority was corrected post-Project-scope addition: Local
         // is the highest-priority user-editable scope, then Project, then
         // User. Lower numeric value = higher priority. See ConfigScope.cs.)
-        Assert.Equal(ConfigScope.Local, layered.Entries[0].Scope);
-        Assert.Equal(ConfigScope.Project, layered.Entries[1].Scope);
-        Assert.Equal(ConfigScope.User, layered.Entries[2].Scope);
+        Assert.Equal(NeutralTestProduct.Machine, layered.Entries[0].Scope);
+        Assert.Equal(NeutralTestProduct.Workspace, layered.Entries[1].Scope);
+        Assert.Equal(NeutralTestProduct.Personal, layered.Entries[2].Scope);
     }
 
     [Fact]
@@ -163,13 +164,13 @@ public class LayeredValueTests
         // When Managed is present it must be first (priority 0).
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user"), "/user.json"),
-            new ScopeEntry(ConfigScope.Managed, JsonValue.Create("managed"), "/managed.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user"), "/user.json"),
+            new ScopeEntry(NeutralTestProduct.Policy, JsonValue.Create("managed"), "/managed.json"),
         ];
 
         LayeredValue layered = new("model", entries);
 
-        Assert.Equal(ConfigScope.Managed, layered.Entries[0].Scope);
-        Assert.Equal(ConfigScope.User, layered.Entries[1].Scope);
+        Assert.Equal(NeutralTestProduct.Policy, layered.Entries[0].Scope);
+        Assert.Equal(NeutralTestProduct.Personal, layered.Entries[1].Scope);
     }
 }

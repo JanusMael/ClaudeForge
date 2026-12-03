@@ -66,10 +66,10 @@ public class HooksFullRoundTripTests
                 rootObj["hooks"] = hooks.DeepClone();
             }
 
-            SettingsDocument doc = new(ConfigScope.User, "settings.json", rootObj, isReadOnly: false);
+            SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", rootObj, isReadOnly: false);
             SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
             ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-                ws, ConfigScope.User,
+                ws, ClaudeConfigScopes.User,
                 new SchemaRegistry());
             HooksFixture fx = new(doc, ws, client);
             fx.RebuildEditor();
@@ -84,8 +84,8 @@ public class HooksFullRoundTripTests
         /// </summary>
         private void RebuildEditor()
         {
-            Editor = new HooksEditorViewModel(HooksSchema(), ConfigScope.User, Client);
-            Editor.LoadFromLayered(BuildLayered(Doc.Root["hooks"]), ConfigScope.User);
+            Editor = new HooksEditorViewModel(HooksSchema(), ClaudeConfigScopes.User, Client);
+            Editor.LoadFromLayered(BuildLayered(Doc.Root["hooks"]), ClaudeConfigScopes.User);
         }
 
         /// <summary>
@@ -99,11 +99,11 @@ public class HooksFullRoundTripTests
             JsonNode? emitted = Editor.ToJsonValue();
             if (emitted is not null)
             {
-                Client.SetValue("hooks", emitted, ConfigScope.User);
+                Client.SetValue("hooks", emitted, ClaudeConfigScopes.User);
             }
             else
             {
-                Client.RemoveValue("hooks", ConfigScope.User);
+                Client.RemoveValue("hooks", ClaudeConfigScopes.User);
             }
 
             RebuildEditor();
@@ -149,11 +149,11 @@ public class HooksFullRoundTripTests
             return new LayeredValue("hooks", []);
         }
 
-        ScopeEntry entry = new(ConfigScope.User, hooksNode, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, hooksNode, "/fake");
         return new LayeredValue("hooks", [entry])
         {
             EffectiveValue = hooksNode,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 

@@ -340,7 +340,6 @@ class Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCatalog [sealed]
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory> All { get; }
     System.Int32 Count { get; }
     System.Nullable<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory> TryGetById(System.String id)
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCatalog Default { get; }
 struct Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory implements System.IEquatable<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory>
     Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCatalog Catalog { get; }
     Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategoryDefinition Definition { get; }
@@ -352,16 +351,8 @@ struct Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory implements System
     System.String Id { get; }
     System.String ToString()
     const System.String NoCategoryText
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory BashCommandLog { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory CostTrackerLog { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory FileEditHistory { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory PromptHistory { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory SessionMetadata { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory SessionTranscripts { get; }
-    static Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory Todos { get; }
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory left, Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory left, Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory right)
-    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory> All { get; }
 class Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategoryDefinition [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategoryDefinition>
     .ctor(System.String Id, System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintSource> Sources, Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintSource Anchor, System.Boolean IsInStandardBackup)
     Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategoryDefinition <Clone>$()

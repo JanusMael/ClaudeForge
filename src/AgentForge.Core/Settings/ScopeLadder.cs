@@ -35,8 +35,13 @@ public readonly record struct ScopeRung(string Name, bool IsReadOnly);
 /// <see cref="ConfigScope.Id"/>.
 /// </para>
 /// <para>
-/// <b>Every scope carries its ladder instance, <see cref="Default"/>'s included.</b> Until
-/// plans/00008 step 13b, a scope on <see cref="Default"/> stored <see langword="null"/> so
+/// <b>Core holds no ladder of its own.</b> Claude's lived here as <c>ScopeLadder.Default</c>
+/// until plans/00008 step 13c moved it to <c>ClaudeConfigScopes.Ladder</c> in the product's SDK;
+/// every ladder now comes from the product that owns it.
+/// </para>
+/// <para>
+/// <b>Every scope carries its ladder instance.</b> Until plans/00008 step 13b, a scope on the
+/// default ladder stored <see langword="null"/> so
 /// that <c>default(ConfigScope)</c> equalled <c>ConfigScope.Managed</c>: a dozen
 /// uninitialised <c>private ConfigScope _lastScope;</c> fields relied on it. Those fields now
 /// say what they start at, and a default <see cref="ConfigScope"/> names no ladder and throws
@@ -51,22 +56,6 @@ public readonly record struct ScopeRung(string Name, bool IsReadOnly);
 /// </remarks>
 public sealed class ScopeLadder
 {
-    /// <summary>
-    /// Claude's ladder: <c>Managed &gt; Local &gt; Project &gt; User</c>, one read-only rung.
-    /// </summary>
-    /// <remarks>
-    /// Named <c>Default</c> rather than <c>Claude</c> because <c>AgentForge.Core</c> must not
-    /// grow a Claude vocabulary — but it <i>is</i> Claude's ladder, and a second product must
-    /// supply its own rather than inherit this one. Step 13c of plans/00008 moves it to the
-    /// product.
-    /// </remarks>
-    public static ScopeLadder Default { get; } = new(
-        "claude",
-        new ScopeRung("Managed", IsReadOnly: true),
-        new ScopeRung("Local", IsReadOnly: false),
-        new ScopeRung("Project", IsReadOnly: false),
-        new ScopeRung("User", IsReadOnly: false));
-
     private readonly ScopeRung[] _rungs;
 
     /// <param name="id">

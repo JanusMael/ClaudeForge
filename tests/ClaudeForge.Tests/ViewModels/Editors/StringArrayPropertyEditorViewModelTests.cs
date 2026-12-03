@@ -22,7 +22,7 @@ public class StringArrayPropertyEditorViewModelTests
         SchemaNode? schema = null, ConfigScope? scope = null)
     {
         return new LibVm.StringArrayPropertyEditorViewModel(new SchemaNodeAdapter(schema ?? ArraySchema()),
-            ConfigScopeAdapter.For(scope ?? ConfigScope.User));
+            ConfigScopeAdapter.For(scope ?? ClaudeConfigScopes.User));
     }
 
     private static void Load(
@@ -95,7 +95,7 @@ public class StringArrayPropertyEditorViewModelTests
     public void LoadFromValue_PopulatesItems()
     {
         LibVm.StringArrayPropertyEditorViewModel vm = NewVm();
-        Load(vm, LayeredWithArray(ConfigScope.User, "x", "y", "z"), ConfigScope.User);
+        Load(vm, LayeredWithArray(ClaudeConfigScopes.User, "x", "y", "z"), ClaudeConfigScopes.User);
 
         MessageAssert.SameElements(new[] { "x", "y", "z" }, vm.Items.ToArray());
         Assert.True(vm.IsModified);

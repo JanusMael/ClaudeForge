@@ -50,7 +50,7 @@ public sealed class EffectiveRowDangerTests
             {
                 Tier = AppSeverity.Caution,
                 Why = "A credential in this file is readable by anything that reads the file.",
-                EscalatesAt = id => string.Equals(id, ConfigScope.Project.Id, StringComparison.OrdinalIgnoreCase),
+                EscalatesAt = id => string.Equals(id, ClaudeConfigScopes.Project.Id, StringComparison.OrdinalIgnoreCase),
                 EscalatedTier = AppSeverity.Critical,
             },
             [ToggleKey] = new()
@@ -102,22 +102,22 @@ public sealed class EffectiveRowDangerTests
     /// </summary>
     /// <remarks>
     /// ⛔ Delegating to the editor would report Caution here — the editor is bound to
-    /// <see cref="ConfigScope.User"/> — while the value the agent actually reads comes from the
+    /// <see cref="ClaudeConfigScopes.User"/> — while the value the agent actually reads comes from the
     /// git-committed project file and is Critical. The whole column exists to say that.
     /// </remarks>
     [Fact]
     public void EffectiveRow_IsAssessedAtTheWinningScope_NotTheEditingScope()
     {
         SettingsWorkspace workspace = Workspace(
-            (ConfigScope.User, $$"""{"{{EscalatingKey}}":"sk-user"}"""),
-            (ConfigScope.Project, $$"""{"{{EscalatingKey}}":"sk-project"}"""));
+            (ClaudeConfigScopes.User, $$"""{"{{EscalatingKey}}":"sk-user"}"""),
+            (ClaudeConfigScopes.Project, $$"""{"{{EscalatingKey}}":"sk-project"}"""));
 
         SettingsGroupEditorViewModel vm =
-            Group(workspace, Table(), ConfigScope.User, Node(EscalatingKey));
+            Group(workspace, Table(), ClaudeConfigScopes.User, Node(EscalatingKey));
 
         EffectivePropertyRow row = Row(vm, EscalatingKey);
 
-        MessageAssert.Equal(ConfigScope.Project, row.Scope,
+        MessageAssert.Equal(ClaudeConfigScopes.Project, row.Scope,
             "precondition: the project file must be the one that wins, or this test proves nothing");
         MessageAssert.Equal(AppSeverity.Critical, row.Danger.Severity,
             "the effective row must be assessed at the scope that WON (Project → escalated), not "
@@ -138,10 +138,10 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_AgreesWithTheEditorWhenTheEditedScopeIsTheWinner()
     {
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.Project, $$"""{"{{EscalatingKey}}":"sk-project"}"""));
+            Workspace((ClaudeConfigScopes.Project, $$"""{"{{EscalatingKey}}":"sk-project"}"""));
 
         SettingsGroupEditorViewModel vm =
-            Group(workspace, Table(), ConfigScope.Project, Node(EscalatingKey));
+            Group(workspace, Table(), ClaudeConfigScopes.Project, Node(EscalatingKey));
 
         Assert.Equal(AppSeverity.Critical, Row(vm, EscalatingKey).Danger.Severity);
         Assert.Equal(AppSeverity.Critical, vm.Editors.Single().Danger.Severity);
@@ -162,9 +162,9 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_ValueReachesThePredicateInEditorCurrency()
     {
         SettingsWorkspace workspace = Workspace(
-            (ConfigScope.User, $$"""{"{{ToggleKey}}":true,"timeoutMs":90000}"""));
+            (ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true,"timeoutMs":90000}"""));
 
-        SettingsGroupEditorViewModel vm = Group(workspace, Table(), ConfigScope.User,
+        SettingsGroupEditorViewModel vm = Group(workspace, Table(), ClaudeConfigScopes.User,
             Node(ToggleKey, SchemaValueType.Boolean),
             Node("timeoutMs", SchemaValueType.Integer));
 
@@ -179,10 +179,10 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_SafeValueKeepsTheTierButIsNotDangerNow()
     {
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.User, $$"""{"{{ToggleKey}}":false}"""));
+            Workspace((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":false}"""));
 
         SettingsGroupEditorViewModel vm =
-            Group(workspace, Table(), ConfigScope.User, Node(ToggleKey, SchemaValueType.Boolean));
+            Group(workspace, Table(), ClaudeConfigScopes.User, Node(ToggleKey, SchemaValueType.Boolean));
 
         EffectivePropertyRow row = Row(vm, ToggleKey);
         Assert.Equal(AppSeverity.Critical, row.Danger.Severity);
@@ -206,7 +206,7 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_ClassifiesTheJsonPath_NotTheDisplayTitle()
     {
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.User, $$"""{"{{ToggleKey}}":true}"""));
+            Workspace((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true}"""));
 
         SchemaNode titled = new(ToggleKey, ToggleKey)
         {
@@ -214,7 +214,7 @@ public sealed class EffectiveRowDangerTests
             Title = "Skip Permission Prompts",
         };
 
-        SettingsGroupEditorViewModel vm = Group(workspace, Table(), ConfigScope.User, titled);
+        SettingsGroupEditorViewModel vm = Group(workspace, Table(), ClaudeConfigScopes.User, titled);
 
         EffectivePropertyRow row = vm.EffectiveRows.Single();
         MessageAssert.Equal("Skip Permission Prompts", row.Property,
@@ -233,9 +233,9 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_WithoutATable_IsUnremarkable()
     {
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.User, $$"""{"{{ToggleKey}}":true}"""));
+            Workspace((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true}"""));
 
-        SettingsGroupEditorViewModel vm = Group(workspace, danger: null, ConfigScope.User,
+        SettingsGroupEditorViewModel vm = Group(workspace, danger: null, ClaudeConfigScopes.User,
             Node(ToggleKey, SchemaValueType.Boolean));
 
         EffectivePropertyRow row = vm.EffectiveRows.Single();
@@ -250,10 +250,10 @@ public sealed class EffectiveRowDangerTests
     [Fact]
     public void EffectiveRow_UnclassifiedKey_RendersNoDot()
     {
-        SettingsWorkspace workspace = Workspace((ConfigScope.User, """{"model":"sonnet"}"""));
+        SettingsWorkspace workspace = Workspace((ClaudeConfigScopes.User, """{"model":"sonnet"}"""));
 
         SettingsGroupEditorViewModel vm =
-            Group(workspace, Table(), ConfigScope.User, Node("model"));
+            Group(workspace, Table(), ClaudeConfigScopes.User, Node("model"));
 
         Assert.False(vm.EffectiveRows.Single().HasDangerSeverity);
     }
@@ -268,10 +268,10 @@ public sealed class EffectiveRowDangerTests
     public void EffectiveRow_AccessibleTextNamesTheTierAndTheConsequence()
     {
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.User, $$"""{"{{ToggleKey}}":true}"""));
+            Workspace((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true}"""));
 
         SettingsGroupEditorViewModel vm =
-            Group(workspace, Table(), ConfigScope.User, Node(ToggleKey, SchemaValueType.Boolean));
+            Group(workspace, Table(), ClaudeConfigScopes.User, Node(ToggleKey, SchemaValueType.Boolean));
 
         EffectivePropertyRow row = vm.EffectiveRows.Single();
         Assert.Equal(
@@ -301,7 +301,7 @@ public sealed class EffectiveRowDangerTests
             "the factory must surface the very classifier it stamps onto its editors");
 
         SettingsWorkspace workspace =
-            Workspace((ConfigScope.User, $$"""{"{{ToggleKey}}":true}"""));
+            Workspace((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true}"""));
         SettingsGroupEditorViewModel vm = new(
             "General",
             [Node(ToggleKey, SchemaValueType.Boolean)],
@@ -332,7 +332,7 @@ public sealed class EffectiveRowDangerTests
                 ClaudeMergePolicy.Instance);
 
             return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-                ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+                ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
         }
 
         private static EffectivePropertyRow Row(EffectiveSettingsViewModel vm, string property) =>
@@ -348,13 +348,13 @@ public sealed class EffectiveRowDangerTests
         {
             EffectiveSettingsViewModel vm = new(
                 Client(
-                    (ConfigScope.User, $$"""{"{{EscalatingKey}}":"sk-user"}"""),
-                    (ConfigScope.Project, $$"""{"{{EscalatingKey}}":"sk-project"}""")),
+                    (ClaudeConfigScopes.User, $$"""{"{{EscalatingKey}}":"sk-user"}"""),
+                    (ClaudeConfigScopes.Project, $$"""{"{{EscalatingKey}}":"sk-project"}""")),
                 danger: Table());
 
             EffectivePropertyRow row = Row(vm, EscalatingKey);
 
-            MessageAssert.Equal(ConfigScope.Project, row.Scope,
+            MessageAssert.Equal(ClaudeConfigScopes.Project, row.Scope,
                 "precondition: the project file must win, or this test proves nothing");
             MessageAssert.Equal(AppSeverity.Critical, row.Danger.Severity,
                 "passing a null scope here would silently drop every escalation — an unknown "
@@ -369,7 +369,7 @@ public sealed class EffectiveRowDangerTests
         public void Rows_ValueReachesThePredicateInEditorCurrency()
         {
             EffectiveSettingsViewModel vm = new(
-                Client((ConfigScope.User, $$"""{"{{ToggleKey}}":true,"timeoutMs":90000}""")),
+                Client((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true,"timeoutMs":90000}""")),
                 danger: Table());
 
             Assert.True(Row(vm, ToggleKey).Danger.IsDangerNow, "a JSON true must arrive as a bool");
@@ -380,7 +380,7 @@ public sealed class EffectiveRowDangerTests
         public void Rows_WithoutATable_AreUnremarkable()
         {
             EffectiveSettingsViewModel vm = new(
-                Client((ConfigScope.User, $$"""{"{{ToggleKey}}":true}""")));
+                Client((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":true}""")));
 
             Assert.Same(DangerAssessment.Unremarkable, Row(vm, ToggleKey).Danger);
         }
@@ -394,7 +394,7 @@ public sealed class EffectiveRowDangerTests
         public void Rows_AreExactMatches_SoPredicatesActuallyRun()
         {
             EffectiveSettingsViewModel vm = new(
-                Client((ConfigScope.User, $$"""{"{{ToggleKey}}":false}""")),
+                Client((ClaudeConfigScopes.User, $$"""{"{{ToggleKey}}":false}""")),
                 danger: Table());
 
             EffectivePropertyRow row = Row(vm, ToggleKey);

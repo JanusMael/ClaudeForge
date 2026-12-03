@@ -23,7 +23,7 @@ public sealed class GroupTabCustomizerTests
     ];
 
     private static PermissionsEditorViewModel MakePermissionsEditor() =>
-        new(new SchemaNode("permissions", "permissions"), ConfigScope.User);
+        new(new SchemaNode("permissions", "permissions"), ClaudeConfigScopes.User);
 
     [Fact]
     public void Customize_NonPermissionsGroup_LeavesBuiltInsUnchanged()
@@ -124,7 +124,7 @@ public sealed class GroupTabCustomizerTests
     public void Customize_HooksGroup_InsertsFlowTabAfterProperties_AndWiresLink()
     {
         List<GroupTab> tabs = SeedBuiltIns();
-        HooksEditorViewModel hooks = new(new SchemaNode("hooks", "hooks"), ConfigScope.User);
+        HooksEditorViewModel hooks = new(new SchemaNode("hooks", "hooks"), ClaudeConfigScopes.User);
         string? navigated = null;
 
         ClaudeGroupTabCustomizer.Instance.Customize(

@@ -56,7 +56,7 @@ public static class ConfigFileDiscoverer
         // Managed scope — read all managed settings files (unaffected by profile)
         if (File.Exists(managedSettings))
         {
-            files.Add(Describe(ConfigScope.Managed, ConfigFileType.ClaudeCodeSettings,
+            files.Add(Describe(ClaudeConfigScopes.Managed, ConfigFileType.ClaudeCodeSettings,
                 managedSettings, readOnly: true));
         }
 
@@ -76,7 +76,7 @@ public static class ConfigFileDiscoverer
 
             foreach (string f in dropIns)
             {
-                files.Add(Describe(ConfigScope.Managed, ConfigFileType.ClaudeCodeSettings, f, readOnly: true));
+                files.Add(Describe(ClaudeConfigScopes.Managed, ConfigFileType.ClaudeCodeSettings, f, readOnly: true));
             }
         }
 
@@ -87,14 +87,14 @@ public static class ConfigFileDiscoverer
         string userPath = string.IsNullOrEmpty(profileName)
             ? ClaudePaths.UserSettingsPath(env)
             : ClaudePaths.ProfileSettingsPath(env, profileName);
-        files.Add(Describe(ConfigScope.User, ConfigFileType.ClaudeCodeSettings, userPath, readOnly: false));
+        files.Add(Describe(ClaudeConfigScopes.User, ConfigFileType.ClaudeCodeSettings, userPath, readOnly: false));
 
         // Project + Local scopes (only when a project root is provided)
         if (projectRoot != null)
         {
-            files.Add(Describe(ConfigScope.Project, ConfigFileType.ClaudeCodeSettings,
+            files.Add(Describe(ClaudeConfigScopes.Project, ConfigFileType.ClaudeCodeSettings,
                 ClaudePaths.ProjectSettingsPath(projectRoot), readOnly: false));
-            files.Add(Describe(ConfigScope.Local, ConfigFileType.ClaudeCodeSettings,
+            files.Add(Describe(ClaudeConfigScopes.Local, ConfigFileType.ClaudeCodeSettings,
                 ClaudePaths.LocalSettingsPath(projectRoot), readOnly: false));
         }
 
@@ -114,7 +114,7 @@ public static class ConfigFileDiscoverer
         string path = string.IsNullOrEmpty(profileName)
             ? ClaudePaths.DesktopConfigPath
             : ClaudePaths.DesktopProfileConfigPath(profileName);
-        return Describe(ConfigScope.User, ConfigFileType.ClaudeDesktopConfig, path, readOnly: false);
+        return Describe(ClaudeConfigScopes.User, ConfigFileType.ClaudeDesktopConfig, path, readOnly: false);
     }
 
     /// <summary>
@@ -136,12 +136,12 @@ public static class ConfigFileDiscoverer
 
         List<DiscoveredFile> files =
         [
-            Describe(ConfigScope.User, ConfigFileType.McpJson, userMcpPath, readOnly: false),
+            Describe(ClaudeConfigScopes.User, ConfigFileType.McpJson, userMcpPath, readOnly: false),
         ];
 
         if (projectRoot != null)
         {
-            files.Add(Describe(ConfigScope.Project, ConfigFileType.McpJson, ClaudePaths.ProjectMcpPath(projectRoot),
+            files.Add(Describe(ClaudeConfigScopes.Project, ConfigFileType.McpJson, ClaudePaths.ProjectMcpPath(projectRoot),
                 readOnly: false));
         }
 
@@ -157,7 +157,7 @@ public static class ConfigFileDiscoverer
         foreach (string profile in ClaudePaths.DiscoverProfiles(env))
         {
             files.Add(new DiscoveredFile(
-                ConfigScope.User,
+                ClaudeConfigScopes.User,
                 ConfigFileType.ProfileSettings,
                 ClaudePaths.ProfileSettingsPath(env, profile),
                 File.Exists(ClaudePaths.ProfileSettingsPath(env, profile)),
@@ -165,7 +165,7 @@ public static class ConfigFileDiscoverer
                 ProfileName: profile));
 
             files.Add(new DiscoveredFile(
-                ConfigScope.User,
+                ClaudeConfigScopes.User,
                 ConfigFileType.ProfileMcp,
                 ClaudePaths.ProfileMcpPath(env, profile),
                 File.Exists(ClaudePaths.ProfileMcpPath(env, profile)),

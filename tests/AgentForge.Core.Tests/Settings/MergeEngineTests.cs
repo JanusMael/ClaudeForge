@@ -1,5 +1,6 @@
 ﻿using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.Settings;
 
@@ -14,14 +15,14 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Managed, JsonValue.Create("managed-value"), "managed.json"),
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user-value"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Policy, JsonValue.Create("managed-value"), "managed.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user-value"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.NeverUnions);
 
         Assert.Equal("managed-value", result.EffectiveValue?.GetValue<string>());
-        Assert.Equal(ConfigScope.Managed, result.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Policy, result.EffectiveScope);
     }
 
     [Fact]
@@ -29,14 +30,14 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("user"), "user.json"),
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create("project"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("user"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create("project"), "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.NeverUnions);
 
         Assert.Equal("user", result.EffectiveValue?.GetValue<string>());
-        Assert.Equal(ConfigScope.User, result.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Personal, result.EffectiveScope);
     }
 
     [Fact]
@@ -44,13 +45,13 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Local, JsonValue.Create(42), "local.json"),
+            new ScopeEntry(NeutralTestProduct.Machine, JsonValue.Create(42), "local.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.NeverUnions);
 
         Assert.Equal(42, result.EffectiveValue?.GetValue<int>());
-        Assert.Equal(ConfigScope.Local, result.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Machine, result.EffectiveScope);
     }
 
     [Fact]
@@ -75,15 +76,15 @@ public class MergeEngineTests
         // With inference, a MIXED set falls through to highest-priority-scope-wins.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Project, JsonValue.Create(true), "project.json"),
-            new ScopeEntry(ConfigScope.User, new JsonArray("comp-a"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, JsonValue.Create(true), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("comp-a"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
 
         Assert.True(result.EffectiveValue is JsonValue jv && jv.GetValue<bool>(),
             "The higher-priority Project bool must win over the lower-priority User array.");
-        Assert.Equal(ConfigScope.Project, result.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Workspace, result.EffectiveScope);
     }
 
     [Fact]
@@ -93,8 +94,8 @@ public class MergeEngineTests
         // inferred (not schema-declared), must still union across scopes.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, new JsonArray("a"), "user.json"),
-            new ScopeEntry(ConfigScope.Project, new JsonArray("b"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("a"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("b"), "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
@@ -113,9 +114,9 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, new JsonArray("a", "b"), "user.json"),
-            new ScopeEntry(ConfigScope.Project, new JsonArray("b", "c"), "project.json"),
-            new ScopeEntry(ConfigScope.Local, new JsonArray("c", "d"), "local.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("a", "b"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("b", "c"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Machine, new JsonArray("c", "d"), "local.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.AlwaysUnions);
@@ -130,8 +131,8 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, new JsonArray("x", "y"), "user.json"),
-            new ScopeEntry(ConfigScope.Project, new JsonArray("x", "z"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("x", "y"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("x", "z"), "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.AlwaysUnions);
@@ -147,10 +148,10 @@ public class MergeEngineTests
         // key orderings were both retained.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User,
+            new ScopeEntry(NeutralTestProduct.Personal,
                 new JsonArray(new JsonObject { ["a"] = 1, ["b"] = 2 }),
                 "user.json"),
-            new ScopeEntry(ConfigScope.Project,
+            new ScopeEntry(NeutralTestProduct.Workspace,
                 new JsonArray(new JsonObject { ["b"] = 2, ["a"] = 1 }), // same value, reordered
                 "project.json"),
         ];
@@ -172,8 +173,8 @@ public class MergeEngineTests
 
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, user, "user.json"),
-            new ScopeEntry(ConfigScope.Project, project, "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, user, "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, project, "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
@@ -193,8 +194,8 @@ public class MergeEngineTests
     {
         SettingsDocument[] docs =
         [
-            MakeDoc(ConfigScope.User, """{"model":"sonnet","cleanupPeriodDays":30}"""),
-            MakeDoc(ConfigScope.Project, """{"cleanupPeriodDays":90,"language":"en"}"""),
+            MakeDoc(NeutralTestProduct.Personal, """{"model":"sonnet","cleanupPeriodDays":30}"""),
+            MakeDoc(NeutralTestProduct.Workspace, """{"cleanupPeriodDays":90,"language":"en"}"""),
         ];
 
         JsonObject effective = MergeEngine.ComputeEffective(docs, TestMergePolicy.Inferring);
@@ -219,9 +220,9 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Managed, null, "managed.json"),
-            new ScopeEntry(ConfigScope.User, null, "user.json"),
-            new ScopeEntry(ConfigScope.Project, null, "project.json"),
+            new ScopeEntry(NeutralTestProduct.Policy, null, "managed.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, null, "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, null, "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.NeverUnions);
@@ -239,8 +240,8 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Managed, new JsonArray(), "managed.json"),
-            new ScopeEntry(ConfigScope.User, new JsonArray("a", "b"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Policy, new JsonArray(), "managed.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("a", "b"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.AlwaysUnions);
@@ -249,7 +250,7 @@ public class MergeEngineTests
         List<string> items = arr.Select(x => x!.GetValue<string>()).OrderBy(s => s).ToList();
         Assert.Contains("a", items);
         Assert.Contains("b", items);
-        MessageAssert.Equal(ConfigScope.User, result.EffectiveScope,
+        MessageAssert.Equal(NeutralTestProduct.Personal, result.EffectiveScope,
             "Effective scope is the first scope with a non-empty array contribution.");
     }
 
@@ -262,8 +263,8 @@ public class MergeEngineTests
     {
         SettingsDocument[] docs =
         [
-            MakeDoc(ConfigScope.User, """{"permissions":{"allow":["Bash(*)","Read(*)"]}}"""),
-            MakeDoc(ConfigScope.Project, """{"permissions":{"allow":["Edit(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Personal, """{"permissions":{"allow":["Bash(*)","Read(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Workspace, """{"permissions":{"allow":["Edit(*)"]}}"""),
         ];
 
         JsonObject effective = MergeEngine.ComputeEffective(docs, TestMergePolicy.Declaring("permissions.allow"));
@@ -284,8 +285,8 @@ public class MergeEngineTests
     {
         SettingsDocument[] docs =
         [
-            MakeDoc(ConfigScope.User, """{"permissions":{"allow":["Bash(*)","Read(*)"]}}"""),
-            MakeDoc(ConfigScope.Project, """{"permissions":{"allow":["Edit(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Personal, """{"permissions":{"allow":["Bash(*)","Read(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Workspace, """{"permissions":{"allow":["Edit(*)"]}}"""),
         ];
 
         // The policy declares nothing, so the nested allow is unioned only if inference
@@ -323,8 +324,8 @@ public class MergeEngineTests
             // User contributes the top-level object, but its child "model" is absent.
             // Constructing key-entries: User's JsonObject has no "model", so only Project
             // participates in the child merge — Project's value must appear.
-            new ScopeEntry(ConfigScope.User, user, "user.json"),
-            new ScopeEntry(ConfigScope.Project, project, "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, user, "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, project, "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
@@ -347,8 +348,8 @@ public class MergeEngineTests
 
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, user, "user.json"),
-            new ScopeEntry(ConfigScope.Project, project, "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, user, "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, project, "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
@@ -371,8 +372,8 @@ public class MergeEngineTests
         // An inferring policy derives array semantics from the actual values.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, new JsonArray("alpha", "beta"), "user.json"),
-            new ScopeEntry(ConfigScope.Project, new JsonArray("beta", "gamma"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("alpha", "beta"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("beta", "gamma"), "project.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "key", TestMergePolicy.Inferring);
@@ -399,8 +400,8 @@ public class MergeEngineTests
         // because order is the whole subject. Every other union test here sorts first.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Project, new JsonArray("proj"), "project.json"),
-            new ScopeEntry(ConfigScope.User, new JsonArray("user"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("proj"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("user"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "instructions", TestMergePolicy.Inferring);
@@ -421,8 +422,8 @@ public class MergeEngineTests
         // engine has to be able to produce this without an OpenCode policy existing.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Project, new JsonArray("proj"), "project.json"),
-            new ScopeEntry(ConfigScope.User, new JsonArray("user"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("proj"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("user"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(entries, "instructions", TestMergePolicy.InferringLowestFirst);
@@ -433,7 +434,7 @@ public class MergeEngineTests
             arr.Select(x => x!.GetValue<string>()).ToArray(),
             "Lowest-priority contributions lead when the policy says so.");
 
-        MessageAssert.Equal(ConfigScope.Project, result.EffectiveScope,
+        MessageAssert.Equal(NeutralTestProduct.Workspace, result.EffectiveScope,
             "Union order describes where the result starts, NOT which scope is credited: "
             + "the effective scope stays the highest-priority contributor either way.");
     }
@@ -447,8 +448,8 @@ public class MergeEngineTests
         // user disabled. This is why inference is the policy's call and not the engine's.
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.Project, new JsonArray("openai"), "project.json"),
-            new ScopeEntry(ConfigScope.User, new JsonArray("anthropic"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Workspace, new JsonArray("openai"), "project.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, new JsonArray("anthropic"), "user.json"),
         ];
 
         MergeResult result = MergeEngine.Merge(
@@ -459,7 +460,7 @@ public class MergeEngineTests
             new[] { "openai" },
             arr.Select(x => x!.GetValue<string>()).ToArray(),
             "An undeclared path must be replaced when the policy does not infer.");
-        Assert.Equal(ConfigScope.Project, result.EffectiveScope);
+        Assert.Equal(NeutralTestProduct.Workspace, result.EffectiveScope);
     }
 
     [Fact]
@@ -471,8 +472,8 @@ public class MergeEngineTests
         // have to come from the path actually being matched.
         SettingsDocument[] docs =
         [
-            MakeDoc(ConfigScope.User, """{"permissions":{"allow":["Bash(*)"],"deny":["Edit(*)"]}}"""),
-            MakeDoc(ConfigScope.Project, """{"permissions":{"allow":["Read(*)"],"deny":["Write(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Personal, """{"permissions":{"allow":["Bash(*)"],"deny":["Edit(*)"]}}"""),
+            MakeDoc(NeutralTestProduct.Workspace, """{"permissions":{"allow":["Read(*)"],"deny":["Write(*)"]}}"""),
         ];
 
         JsonObject effective = MergeEngine.ComputeEffective(
@@ -497,7 +498,7 @@ public class MergeEngineTests
     {
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, JsonValue.Create("x"), "user.json"),
+            new ScopeEntry(NeutralTestProduct.Personal, JsonValue.Create("x"), "user.json"),
         ];
 
         Assert.Throws<ArgumentNullException>(() => MergeEngine.Merge(entries, "key", null!));

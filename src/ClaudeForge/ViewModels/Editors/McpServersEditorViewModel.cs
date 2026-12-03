@@ -13,6 +13,7 @@ using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 using McpServer = Bennewitz.Ninja.AgentForge.Sdk.McpServers.McpServer;
 using McpTransport = Bennewitz.Ninja.AgentForge.Sdk.McpServers.McpTransport;
 
@@ -39,7 +40,7 @@ public partial class McpServersEditorViewModel : PropertyEditorViewModel, IJsonP
     // Stored so OnResetToInherited can restore the saved on-disk state rather
     // than clearing entirely (which would lose the user's existing servers).
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope = ConfigScope.Managed;
+    private ConfigScope _lastScope = ClaudeConfigScopes.Managed;
 
     // Reset-bug fix (mirrors HooksEditorViewModel._baselineHooksValue
     // commit 6861748 + PermissionsEditorViewModel._baselinePermissionsValue).
@@ -242,7 +243,7 @@ public partial class McpServersEditorViewModel : PropertyEditorViewModel, IJsonP
         // Compute which OTHER scopes also have MCP servers so the view can show badge indicators.
         // .Distinct() guards against duplicate-scope entries in the layered value — possible when
         // e.g. multiple ~/.claude/managed-settings.d/*.json files both define `mcpServers`,
-        // each producing its own ScopeEntry at ConfigScope.Managed. Without dedup the user sees
+        // each producing its own ScopeEntry at ClaudeConfigScopes.Managed. Without dedup the user sees
         // two identical "Managed" chiclets in the "Defined in scopes" row of the editor header.
         OtherScopesWithData = layered.Entries
                                      .Where(e => e.Scope != editingScope && e.Value is JsonObject jo && jo.Count > 0)

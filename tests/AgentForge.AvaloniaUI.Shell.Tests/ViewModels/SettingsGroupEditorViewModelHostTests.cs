@@ -2,6 +2,7 @@ using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Danger;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
+using Bennewitz.Ninja.AgentForge.Testing;
 using PropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.PropertyEditorViewModel;
 using StringPropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.StringPropertyEditorViewModel;
 
@@ -31,7 +32,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
     private static SettingsGroupEditorViewModel Page(
         IReadOnlyList<SchemaNode> nodes, SettingsWorkspace workspace, SharedScopeContext? scope = null,
         ISchemaEditorFactory? factory = null) =>
-        new("Group", nodes, workspace, scope ?? new SharedScopeContext(ConfigScope.User),
+        new("Group", nodes, workspace, scope ?? new SharedScopeContext(NeutralTestProduct.Personal),
             factory ?? new TestEditorFactory(), TestSettingsGroupText.Create());
 
     // ── Danger ───────────────────────────────────────────────────────────────
@@ -39,7 +40,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void AssessDanger_AnswersFromTheEditorThatOwnsThePath_AndNullForAPathNoneOwns()
     {
-        SettingsGroupEditorViewModel vm = Page([Node("alpha"), Node("beta")], MakeWorkspace((ConfigScope.User, "{}")));
+        SettingsGroupEditorViewModel vm = Page([Node("alpha"), Node("beta")], MakeWorkspace((NeutralTestProduct.Personal, "{}")));
 
         PropertyEditorViewModel beta = vm.Editors.Single(e => e.Path == "beta");
         Assert.Equal(beta.AssessDanger("beta"), vm.AssessDanger("beta"));
@@ -58,13 +59,13 @@ public sealed class SettingsGroupEditorViewModelHostTests
             {
                 Tier = AppSeverity.Info,
                 Why = "risky setting",
-                EscalatesAt = id => id == ConfigScope.Project.Id,
+                EscalatesAt = id => id == NeutralTestProduct.Workspace.Id,
                 EscalatedTier = AppSeverity.Critical,
             },
         });
         SettingsWorkspace ws = MakeWorkspace(
-            (ConfigScope.Project, """{"risky":"on"}"""),
-            (ConfigScope.User, "{}"));
+            (NeutralTestProduct.Workspace, """{"risky":"on"}"""),
+            (NeutralTestProduct.Personal, "{}"));
 
         SettingsGroupEditorViewModel vm = Page([Node("risky")], ws,
             factory: new TestEditorFactory { Danger = classifier });
@@ -77,7 +78,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void EffectiveRows_WithNoHostClassifier_AreUnremarkable()
     {
-        SettingsGroupEditorViewModel vm = Page([Node("risky")], MakeWorkspace((ConfigScope.User, """{"risky":"on"}""")));
+        SettingsGroupEditorViewModel vm = Page([Node("risky")], MakeWorkspace((NeutralTestProduct.Personal, """{"risky":"on"}""")));
 
         EffectivePropertyRow row = vm.EffectiveRows.Single(r => r.Property == "risky");
         Assert.Equal(DangerAssessment.Unremarkable, row.Danger);
@@ -89,14 +90,14 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void AvailableScopes_FollowTheSharedContext_AndRaiseTheirChange()
     {
-        SharedScopeContext shared = new(ConfigScope.User);
-        SettingsGroupEditorViewModel vm = Page([Node("alpha")], MakeWorkspace((ConfigScope.User, "{}")), shared);
+        SharedScopeContext shared = new(NeutralTestProduct.Personal);
+        SettingsGroupEditorViewModel vm = Page([Node("alpha")], MakeWorkspace((NeutralTestProduct.Personal, "{}")), shared);
         List<string?> raised = [];
         vm.PropertyChanged += (_, e) => raised.Add(e.PropertyName);
 
-        shared.AvailableScopes = [ConfigScope.User, ConfigScope.Project];
+        shared.AvailableScopes = [NeutralTestProduct.Personal, NeutralTestProduct.Workspace];
 
-        Assert.Equal([ConfigScope.User, ConfigScope.Project], vm.AvailableScopes);
+        Assert.Equal([NeutralTestProduct.Personal, NeutralTestProduct.Workspace], vm.AvailableScopes);
         Assert.Contains(nameof(SettingsGroupEditorViewModel.AvailableScopes), raised);
     }
 
@@ -104,16 +105,16 @@ public sealed class SettingsGroupEditorViewModelHostTests
     public void RemovingTheScopeBeingEdited_FallsBackToTheFirstAvailable()
     {
         // Closing a project removes Project from the list while a page may be editing it.
-        SharedScopeContext shared = new(ConfigScope.Project) { AvailableScopes = [ConfigScope.User, ConfigScope.Project] };
+        SharedScopeContext shared = new(NeutralTestProduct.Workspace) { AvailableScopes = [NeutralTestProduct.Personal, NeutralTestProduct.Workspace] };
         SettingsGroupEditorViewModel vm = Page([Node("alpha")],
-            MakeWorkspace((ConfigScope.Project, "{}"), (ConfigScope.User, "{}")), shared);
+            MakeWorkspace((NeutralTestProduct.Workspace, "{}"), (NeutralTestProduct.Personal, "{}")), shared);
         vm.Activate();
-        Assert.Equal(ConfigScope.Project, vm.EditingScope);
+        Assert.Equal(NeutralTestProduct.Workspace, vm.EditingScope);
 
-        shared.AvailableScopes = [ConfigScope.User];
+        shared.AvailableScopes = [NeutralTestProduct.Personal];
 
-        Assert.Equal(ConfigScope.User, shared.EditingScope);
-        Assert.Equal(ConfigScope.User, vm.EditingScope);
+        Assert.Equal(NeutralTestProduct.Personal, shared.EditingScope);
+        Assert.Equal(NeutralTestProduct.Personal, vm.EditingScope);
     }
 
     // ── Navigation lifecycle ─────────────────────────────────────────────────
@@ -121,7 +122,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void LeavingThePage_ClearsTheFilter()
     {
-        SettingsGroupEditorViewModel vm = Page([Node("alpha"), Node("beta")], MakeWorkspace((ConfigScope.User, "{}")));
+        SettingsGroupEditorViewModel vm = Page([Node("alpha"), Node("beta")], MakeWorkspace((NeutralTestProduct.Personal, "{}")));
         vm.OnNavigatedTo();
         vm.FilterText = "alp";
         Assert.Single(vm.FilteredEditors);
@@ -135,10 +136,10 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void AScopeChangeWhileAway_IsAppliedOnReturn()
     {
-        SharedScopeContext shared = new(ConfigScope.User) { AvailableScopes = [ConfigScope.User, ConfigScope.Project] };
+        SharedScopeContext shared = new(NeutralTestProduct.Personal) { AvailableScopes = [NeutralTestProduct.Personal, NeutralTestProduct.Workspace] };
         SettingsGroupEditorViewModel vm = Page([Node("alpha")],
-            MakeWorkspace((ConfigScope.Project, """{"alpha":"from-project"}"""),
-                          (ConfigScope.User, """{"alpha":"from-user"}""")), shared);
+            MakeWorkspace((NeutralTestProduct.Workspace, """{"alpha":"from-project"}"""),
+                          (NeutralTestProduct.Personal, """{"alpha":"from-user"}""")), shared);
         vm.OnNavigatedTo();
         StringPropertyEditorViewModel editor = Assert.IsType<StringPropertyEditorViewModel>(vm.Editors[0]);
         Assert.Equal("from-user", editor.Value);
@@ -146,7 +147,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
 
         // Editors are reused by path and RELOADED on a rebuild, so what a deferred rebuild changes
         // is the value an editor shows, not its identity.
-        shared.EditingScope = ConfigScope.Project;
+        shared.EditingScope = NeutralTestProduct.Workspace;
         Assert.Equal("from-user", editor.Value);   // deferred while the page is not shown
 
         vm.OnNavigatedTo();
@@ -160,19 +161,19 @@ public sealed class SettingsGroupEditorViewModelHostTests
     [Fact]
     public void Dispose_StopsFollowingTheSharedScope_AndIsIdempotent()
     {
-        SharedScopeContext shared = new(ConfigScope.User) { AvailableScopes = [ConfigScope.User, ConfigScope.Project] };
+        SharedScopeContext shared = new(NeutralTestProduct.Personal) { AvailableScopes = [NeutralTestProduct.Personal, NeutralTestProduct.Workspace] };
         // `using`, so the page is disposed even if Activate throws. The two explicit calls below are
         // the behaviour under test (dispose, then dispose again); the using's is a third, which the
         // idempotence being asserted makes harmless.
         using SettingsGroupEditorViewModel vm = Page([Node("alpha")],
-            MakeWorkspace((ConfigScope.Project, "{}"), (ConfigScope.User, "{}")), shared);
+            MakeWorkspace((NeutralTestProduct.Workspace, "{}"), (NeutralTestProduct.Personal, "{}")), shared);
         vm.Activate();
 
         vm.Dispose();
         vm.Dispose();
-        shared.EditingScope = ConfigScope.Project;
+        shared.EditingScope = NeutralTestProduct.Workspace;
 
-        Assert.Equal(ConfigScope.User, vm.EditingScope);
+        Assert.Equal(NeutralTestProduct.Personal, vm.EditingScope);
     }
 
     // ── JSON placeholders ────────────────────────────────────────────────────
@@ -188,7 +189,7 @@ public sealed class SettingsGroupEditorViewModelHostTests
                 Node("home", SchemaValueType.Path),
                 Node("list", SchemaValueType.Array),
             ],
-            MakeWorkspace((ConfigScope.User, "{}")));
+            MakeWorkspace((NeutralTestProduct.Personal, "{}")));
 
         vm.ShowJsonPlaceholders = true;
 

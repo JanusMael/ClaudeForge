@@ -38,8 +38,8 @@ public class HooksEditorViewModelTests
     [Fact]
     public void LoadFromLayered_CreatesAllKnownEventGroups()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         Assert.Equal(HookEventCatalog.CuratedOrder.Count, vm.EventGroups.Count);
     }
@@ -55,8 +55,8 @@ public class HooksEditorViewModelTests
             }
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         HookEventGroup preGroup = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         Assert.Single(preGroup.Hooks);
@@ -67,8 +67,8 @@ public class HooksEditorViewModelTests
     [Fact]
     public void AddHook_CreatesNewEntry()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PostToolUse");
         group.AddHookCommand.Execute(null);
@@ -80,8 +80,8 @@ public class HooksEditorViewModelTests
     [Fact]
     public void RemoveHook_RemovesEntry()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "Stop");
         group.AddHookCommand.Execute(null);
@@ -94,8 +94,8 @@ public class HooksEditorViewModelTests
     [Fact]
     public void ToJsonValue_ReturnsNull_WhenNoHooks()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         Assert.Null(vm.ToJsonValue());
     }
@@ -103,8 +103,8 @@ public class HooksEditorViewModelTests
     [Fact]
     public void ToJsonValue_IncludesOnlyGroupsWithHooks()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         group.AddHookCommand.Execute(null);
@@ -155,8 +155,8 @@ public class HooksEditorViewModelTests
             }),
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, loaded), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         // User navigates to Stop and adds a hook.
         HookEventGroup stop = vm.EventGroups.First(g => g.EventName == "Stop");
@@ -166,7 +166,7 @@ public class HooksEditorViewModelTests
 
         // Save flow runs, which somewhere along the way reloads the editor
         // (workspace.Changed → RebuildEditors → LoadFromLayered).
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, loaded), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         Assert.NotNull(vm.SelectedGroup);
         MessageAssert.Equal("Stop", vm.SelectedGroup!.EventName,
@@ -190,8 +190,8 @@ public class HooksEditorViewModelTests
             }),
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, loaded), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         Assert.NotNull(vm.SelectedGroup);
         MessageAssert.Equal("Stop", vm.SelectedGroup!.EventName,
@@ -216,11 +216,11 @@ public class HooksEditorViewModelTests
             }),
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, loaded), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         vm.SelectedGroup = vm.EventGroups.First(g => g.EventName == "UnknownEvent");
 
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, loaded), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         MessageAssert.Equal("UnknownEvent", vm.SelectedGroup?.EventName,
             "Selection by name should match across reloads even for non-KnownEventTypes entries.");
@@ -239,8 +239,8 @@ public class HooksEditorViewModelTests
             }
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, savedObj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, savedObj), ClaudeConfigScopes.User);
 
         // Simulate an unsaved change: add a hook to PostToolUse group
         HookEventGroup postGroup = vm.EventGroups.First(g => g.EventName == "PostToolUse");
@@ -266,11 +266,11 @@ public class HooksEditorViewModelTests
         // reset re-loads from the saved state and clears all hooks.
         // NOTE: _lastLayered is non-null here (set by LoadFromLayered); this tests the
         // reload path, not the bare-VM-no-load fallback path.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
         // Load with a null JSON node at the scope: _lastLayered is set but scopeValue is null.
         vm.LoadFromLayered(
-            LayeredWithHooks(ConfigScope.User, null),
-            ConfigScope.User);
+            LayeredWithHooks(ClaudeConfigScopes.User, null),
+            ClaudeConfigScopes.User);
 
         // Manually add a hook via the group (simulates an unsaved new hook).
         HookEventGroup preGroup = vm.EventGroups.First(g => g.EventName == "PreToolUse");
@@ -288,7 +288,7 @@ public class HooksEditorViewModelTests
         // Edge case: reset is called on a freshly-constructed VM where LoadFromLayered
         // was never invoked.  _lastLayered is null, so the fallback else-branch runs:
         // all hooks should be cleared and IsModified should be false.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
 
         // IsModified starts false and CanReset is false, so the command is a no-op
         // unless we manually set IsModified to enable the command.
@@ -316,8 +316,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "*", ["command"] = "echo x" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         Assert.Empty(vm.OtherScopesWithData);
     }
 
@@ -341,16 +341,16 @@ public class HooksEditorViewModelTests
         };
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Project, projObj, "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, projObj, "/p"),
         ];
         LayeredValue layered = new("hooks", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
         Assert.Single(vm.OtherScopesWithData);
         // Step 3a: OtherScopesWithData is now IReadOnlyList<IEditorScope>; compare via Id.
         Assert.Equal("project", vm.OtherScopesWithData[0].Id);
@@ -370,16 +370,16 @@ public class HooksEditorViewModelTests
         JsonObject projObj = new(); // empty
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Project, projObj, "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, projObj, "/p"),
         ];
         LayeredValue layered = new("hooks", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
         Assert.Empty(vm.OtherScopesWithData);
     }
 
@@ -404,16 +404,16 @@ public class HooksEditorViewModelTests
         };
         ScopeEntry[] entries =
         [
-            new ScopeEntry(ConfigScope.User, userObj, "/u"),
-            new ScopeEntry(ConfigScope.Project, projObj, "/p"),
+            new ScopeEntry(ClaudeConfigScopes.User, userObj, "/u"),
+            new ScopeEntry(ClaudeConfigScopes.Project, projObj, "/p"),
         ];
         LayeredValue layered = new("hooks", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         // Add an unsaved hook to PostToolUse.
         vm.EventGroups.First(g => g.EventName == "PostToolUse")
@@ -441,8 +441,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "*", ["command"] = "original" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, savedObj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, savedObj), ClaudeConfigScopes.User);
 
         // Simulate inline edit: user types a new command string into the text box.
         HookEventGroup preGroup = vm.EventGroups.First(g => g.EventName == "PreToolUse");
@@ -467,8 +467,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "Bash", ["command"] = "echo x" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, savedObj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, savedObj), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PostToolUse");
         HookEntry entry = group.Hooks[0];
@@ -491,8 +491,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "*", ["command"] = "echo stop" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, savedObj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, savedObj), ClaudeConfigScopes.User);
 
         // Reload with a different value — simulates a workspace reload.
         JsonObject savedObj2 = new()
@@ -502,7 +502,7 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "Bash", ["command"] = "echo stop2" }
             }
         };
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, savedObj2), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, savedObj2), ClaudeConfigScopes.User);
 
         HookEventGroup stopGroup = vm.EventGroups.First(g => g.EventName == "Stop");
         vm.IsModified = false;
@@ -523,8 +523,8 @@ public class HooksEditorViewModelTests
         // baseline and the save button enables.  The save-time schema
         // validator surfaces the minLength:1 violation when the user
         // tries to save without filling in the command.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         group.AddHookCommand.Execute(null);
@@ -549,8 +549,8 @@ public class HooksEditorViewModelTests
     {
         // Companion to the above: a group whose entries are all empty IS
         // emitted (each entry shows the user there's a pending hook to fill in).
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PostToolUse");
         group.AddHookCommand.Execute(null); // entry 1 — empty command
@@ -589,8 +589,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "Bash", ["command"] = "echo pre" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Setup: load with non-null scope value sets IsModified=true.");
 
         int fired = 0;
@@ -621,8 +621,8 @@ public class HooksEditorViewModelTests
                 new JsonObject { ["matcher"] = "Bash", ["command"] = "echo pre" }
             }
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -736,10 +736,10 @@ public class HooksEditorViewModelTests
                     },
                 },
             };
-            LayeredValue layered = LayeredWithHooks(ConfigScope.User, divergent);
+            LayeredValue layered = LayeredWithHooks(ClaudeConfigScopes.User, divergent);
 
-            HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             // The PreToolUse group must contain the SDK-backed hook;
             // PostToolUse must NOT have the divergent layered hook.
@@ -793,10 +793,10 @@ public class HooksEditorViewModelTests
                 },
             },
         };
-        LayeredValue layered = LayeredWithHooks(ConfigScope.User, legacy);
+        LayeredValue layered = LayeredWithHooks(ClaudeConfigScopes.User, legacy);
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         HookEventGroup? pre = vm.EventGroups.FirstOrDefault(g => g.EventName == "PreToolUse");
         Assert.NotNull(pre);
@@ -813,8 +813,8 @@ public class HooksEditorViewModelTests
         // A schema exposing a curated event plus one we don't curate: the editor
         // must offer BOTH (the schema drives the list, not a hardcoded mirror),
         // curated first.
-        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse", "BrandNewEvent"), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse", "BrandNewEvent"), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         string[] names = vm.EventGroups.Select(g => g.EventName).ToArray();
         MessageAssert.SameElements(new[] { "PreToolUse", "BrandNewEvent" }, names);
@@ -830,8 +830,8 @@ public class HooksEditorViewModelTests
             ["PreToolUse"] = new JsonArray(new JsonObject { ["matcher"] = "*", ["command"] = "echo ok" }),
             ["DeprecatedEvent"] = new JsonArray(new JsonObject { ["matcher"] = "*", ["command"] = "echo old" }),
         };
-        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse"), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse"), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         MessageAssert.NotNull(vm.UnrecognizedEventsNotice, "An event not in the schema must raise the notice.");
         OrdinalAssert.Contains("DeprecatedEvent", vm.UnrecognizedEventsNotice!);
@@ -846,8 +846,8 @@ public class HooksEditorViewModelTests
         {
             ["PreToolUse"] = new JsonArray(new JsonObject { ["matcher"] = "*", ["command"] = "echo ok" }),
         };
-        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse", "Stop"), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchemaWith("PreToolUse", "Stop"), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         MessageAssert.Null(vm.UnrecognizedEventsNotice, "All-recognised config must not raise the notice.");
     }
@@ -860,8 +860,8 @@ public class HooksEditorViewModelTests
         {
             ["TotallyMadeUp"] = new JsonArray(new JsonObject { ["matcher"] = "*", ["command"] = "echo x" }),
         };
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithHooks(ConfigScope.User, obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithHooks(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         MessageAssert.Null(vm.UnrecognizedEventsNotice,
             "A bare/offline schema (no event set) must not flag anything — forgiving by default.");
@@ -879,8 +879,8 @@ public class HooksEditorViewModelTests
                 new SchemaNode("hooks.CwdChanged", "CwdChanged") { Description = "Hooks that run when the working directory changes" },
             },
         };
-        HooksEditorViewModel vm = new(schema, ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(schema, ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup cwd = vm.EventGroups.First(g => g.EventName == "CwdChanged");
         Assert.Equal("Hooks that run when the working directory changes", cwd.Description);
@@ -888,8 +888,8 @@ public class HooksEditorViewModelTests
 
         // A bare schema node (no descriptions) yields no per-event description,
         // so the tooltip + detail label stay hidden.
-        HooksEditorViewModel bare = new(HooksSchema(), ConfigScope.User);
-        bare.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel bare = new(HooksSchema(), ClaudeConfigScopes.User);
+        bare.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
         Assert.False(bare.EventGroups.First().HasDescription);
     }
 
@@ -910,8 +910,8 @@ public class HooksEditorViewModelTests
             using ClaudeCodeClient client = new(ClaudeEnvironment.Empty);
             await client.OpenAsync(projectRoot: null, ct: CancellationToken.None);
 
-            HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+            HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
             HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
             group.AddHookCommand.Execute(null); // creates a HookEntry via the group
@@ -945,8 +945,8 @@ public class HooksEditorViewModelTests
     {
         // No client (unit-test fixture / offline): the picker degrades to the hardcoded
         // DefaultCommandTypeInfos rather than showing nothing.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         group.AddHookCommand.Execute(null);

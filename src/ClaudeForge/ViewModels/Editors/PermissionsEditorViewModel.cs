@@ -180,7 +180,7 @@ public partial class PermissionsEditorViewModel : PropertyEditorViewModel, IJson
     // Stored so OnResetToInherited can restore the on-disk state (same pattern as
     // McpServersEditorViewModel and HooksEditorViewModel).
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope = ConfigScope.Managed;
+    private ConfigScope _lastScope = ClaudeConfigScopes.Managed;
 
     // Reset-bug fix (mirrors HooksEditorViewModel._baselineHooksValue,
     // commit 6861748).  Captured at LoadFromLayered as a deep clone of the at-load

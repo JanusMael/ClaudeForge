@@ -36,7 +36,7 @@ public sealed class DeprecatedFilterTests
             new("model", "model") { ValueType = SchemaValueType.String },
 
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Git", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -59,7 +59,7 @@ public sealed class DeprecatedFilterTests
 
         ];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"includeCoAuthoredBy":true}"""));
+            (ClaudeConfigScopes.User, """{"includeCoAuthoredBy":true}"""));
 
         SettingsGroupEditorViewModel vm = new("Git", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 
@@ -76,7 +76,7 @@ public sealed class DeprecatedFilterTests
         [
             new("model", "model") { ValueType = SchemaValueType.String },
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((ClaudeConfigScopes.User, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Models", nodes, workspace,ClaudeEditorFactoryConfig.CreateDefault(), ClaudeSettingsGroupText.Create());
 

@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using PropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.PropertyEditorViewModel;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 
@@ -35,7 +36,7 @@ public sealed class DeprecatedFilterTests
             new("model", "model") { ValueType = SchemaValueType.String },
 
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((NeutralTestProduct.Personal, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Git", nodes, workspace,new TestEditorFactory(), TestSettingsGroupText.Create());
 
@@ -58,7 +59,7 @@ public sealed class DeprecatedFilterTests
 
         ];
         SettingsWorkspace workspace = MakeWorkspace(
-            (ConfigScope.User, """{"includeCoAuthoredBy":true}"""));
+            (NeutralTestProduct.Personal, """{"includeCoAuthoredBy":true}"""));
 
         SettingsGroupEditorViewModel vm = new("Git", nodes, workspace,new TestEditorFactory(), TestSettingsGroupText.Create());
 
@@ -75,7 +76,7 @@ public sealed class DeprecatedFilterTests
         [
             new("model", "model") { ValueType = SchemaValueType.String },
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((NeutralTestProduct.Personal, "{}"));
 
         SettingsGroupEditorViewModel vm = new("Models", nodes, workspace,new TestEditorFactory(), TestSettingsGroupText.Create());
 

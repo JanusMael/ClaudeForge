@@ -1,6 +1,7 @@
 using Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions.Matching;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Tests.Permissions;
 
@@ -21,7 +22,7 @@ public sealed class PermissionTesterViewModelTests
     {
         var src = new FakeSource
         {
-            Editing = FakeSource.Scope(ConfigScope.User,
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User,
                 allow: ["Bash(git *)"], deny: ["Bash(git push *)"]),
         };
         PermissionTesterViewModel vm = New(src);
@@ -37,7 +38,7 @@ public sealed class PermissionTesterViewModelTests
     {
         var src = new FakeSource
         {
-            Editing = FakeSource.Scope(ConfigScope.User, allow: ["Bash(npm *)"]),
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash(npm *)"]),
         };
         PermissionTesterViewModel vm = New(src);
         vm.SelectedTool = PermissionBuilderTool.Bash;
@@ -64,7 +65,7 @@ public sealed class PermissionTesterViewModelTests
         // The reported case: Bash(git push:*) should match candidate "git push".
         var src = new FakeSource
         {
-            Editing = FakeSource.Scope(ConfigScope.User, allow: ["Bash(git push:*)"]),
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash(git push:*)"]),
         };
         PermissionTesterViewModel vm = New(src);
         vm.SelectedTool = PermissionBuilderTool.Bash;
@@ -76,8 +77,8 @@ public sealed class PermissionTesterViewModelTests
     public void MergedView_DenyInManagedScope_Wins()
     {
         var src = new FakeSource();
-        src.All.Add(FakeSource.Scope(ConfigScope.Managed, deny: ["Bash(git push *)"]));
-        src.All.Add(FakeSource.Scope(ConfigScope.User, allow: ["Bash(git push *)"]));
+        src.All.Add(FakeSource.Scope(ClaudeConfigScopes.Managed, deny: ["Bash(git push *)"]));
+        src.All.Add(FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash(git push *)"]));
 
         PermissionTesterViewModel vm = New(src);
         vm.UseMergedView = true;
@@ -96,8 +97,8 @@ public sealed class PermissionTesterViewModelTests
     {
         var src = new FakeSource
         {
-            EditingScope = ConfigScope.User,
-            Editing = FakeSource.Scope(ConfigScope.User, allow: ["Bash(npm *)"]),
+            EditingScope = ClaudeConfigScopes.User,
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash(npm *)"]),
         };
         PermissionTesterViewModel vm = New(src);
         vm.SelectedTool = PermissionBuilderTool.Bash;
@@ -111,7 +112,7 @@ public sealed class PermissionTesterViewModelTests
     [Fact]
     public void Default_StillShowsEditingScope()
     {
-        var src = new FakeSource { EditingScope = ConfigScope.Project };
+        var src = new FakeSource { EditingScope = ClaudeConfigScopes.Project };
         PermissionTesterViewModel vm = New(src);
         vm.SelectedTool = PermissionBuilderTool.Bash;
         vm.CommandText = "obscure-cmd";
@@ -126,14 +127,14 @@ public sealed class PermissionTesterViewModelTests
         // changes the verdict — modeling unsaved-edit reflection.
         var src = new FakeSource
         {
-            Editing = FakeSource.Scope(ConfigScope.User),
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User),
         };
         PermissionTesterViewModel vm = New(src);
         vm.SelectedTool = PermissionBuilderTool.Bash;
         vm.CommandText = "npm test";
         Assert.Equal(PermissionOutcome.Default, vm.Outcome);
 
-        src.Editing = FakeSource.Scope(ConfigScope.User, allow: ["Bash(npm *)"]);
+        src.Editing = FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash(npm *)"]);
         vm.Recompute();
         Assert.Equal(PermissionOutcome.Allow, vm.Outcome);
     }
@@ -164,7 +165,7 @@ public sealed class PermissionTesterViewModelTests
         Assert.True(vm.HasResult);
         Assert.Equal(PermissionOutcome.Default, vm.Outcome);
 
-        src.Editing = FakeSource.Scope(ConfigScope.User, allow: ["Bash"]);
+        src.Editing = FakeSource.Scope(ClaudeConfigScopes.User, allow: ["Bash"]);
         vm.Recompute();
         Assert.Equal(PermissionOutcome.Allow, vm.Outcome);
     }
@@ -184,7 +185,7 @@ public sealed class PermissionTesterViewModelTests
     {
         var src = new FakeSource
         {
-            Editing = FakeSource.Scope(ConfigScope.User,
+            Editing = FakeSource.Scope(ClaudeConfigScopes.User,
                 allow: ["Bash(npm *)"], deny: ["Bash(rm *)"]),
         };
         PermissionTesterViewModel vm = New(src);

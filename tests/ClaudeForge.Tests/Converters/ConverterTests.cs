@@ -165,9 +165,9 @@ public class ScopeToTooltipConverterTests
     [Fact]
     public void Convert_ConfigScopeEnum_Works()
     {
-        // ConfigScope.User should produce the same non-empty tooltip as the
+        // ClaudeConfigScopes.User should produce the same non-empty tooltip as the
         // IEditorScope("user") path does.
-        string? viaEnum = Convert(ConfigScope.User) as string;
+        string? viaEnum = Convert(ClaudeConfigScopes.User) as string;
         string? viaStub = Convert(new StubScope("user")) as string;
         Assert.NotNull(viaEnum);
         Assert.Equal(viaStub, viaEnum);
@@ -176,7 +176,7 @@ public class ScopeToTooltipConverterTests
     [Fact]
     public void Convert_AllConfigScopeValues_ReturnNonNullStrings()
     {
-        foreach (ConfigScope scope in ConfigScope.All)
+        foreach (ConfigScope scope in ClaudeConfigScopes.All)
         {
             string? result = Convert(scope) as string;
             Assert.False(string.IsNullOrWhiteSpace(result),

@@ -30,8 +30,8 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void LoadFromLayered_EmptyObject_LeavesPluginsEmpty()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, new JsonObject()), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, new JsonObject()), ClaudeConfigScopes.User);
 
         Assert.Empty(vm.Plugins);
         Assert.False(vm.IsModified);
@@ -46,8 +46,8 @@ public class EnabledPluginsEditorViewModelTests
             ["b@m"] = false,
         };
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, obj), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Equal(2, vm.Plugins.Count);
 
@@ -66,7 +66,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void AddPlugin_AddsEntryWithEnabledTrue()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
         vm.NewPluginRef = "p@market";
         vm.AddPluginCommand.Execute(null);
 
@@ -78,7 +78,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void AddPlugin_DoesNotAddEmpty()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
         vm.NewPluginRef = "  ";
         vm.AddPluginCommand.Execute(null);
 
@@ -88,7 +88,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void AddPlugin_DoesNotAddDuplicate()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
 
         vm.NewPluginRef = "p@m";
         vm.AddPluginCommand.Execute(null);
@@ -102,7 +102,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void AddPlugin_ClearsNewPluginRef()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
         vm.NewPluginRef = "p@m";
         vm.AddPluginCommand.Execute(null);
 
@@ -112,7 +112,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void AddPlugin_SetsIsModified()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
 
         Assert.False(vm.IsModified);
 
@@ -129,7 +129,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void RemovePlugin_RemovesEntry()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
         vm.NewPluginRef = "p@m";
         vm.AddPluginCommand.Execute(null);
 
@@ -145,7 +145,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void OnResetToInherited_ClearsPlugins_AndSetsIsModifiedFalse()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
         vm.NewPluginRef = "p@m";
         vm.AddPluginCommand.Execute(null);
 
@@ -172,8 +172,8 @@ public class EnabledPluginsEditorViewModelTests
             ["y@m"] = false,
         };
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, loaded), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         MessageAssert.Equal(2, vm.Plugins.Count, "Precondition: load populated 2 plugins.");
         Assert.True(vm.IsModified);
 
@@ -202,7 +202,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void ToJsonValue_ReturnsNull_WhenEmpty()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
 
         Assert.Null(vm.ToJsonValue());
     }
@@ -210,7 +210,7 @@ public class EnabledPluginsEditorViewModelTests
     [Fact]
     public void ToJsonValue_IncludesEnabledAndDisabledEntries()
     {
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
 
         // Add an enabled entry via the command
         vm.NewPluginRef = "enabled@m";
@@ -255,10 +255,10 @@ public class EnabledPluginsEditorViewModelTests
             // A LayeredValue carrying a DIFFERENT plugin — the editor should
             // ignore this and read from the SDK instead.
             JsonObject divergent = new() { ["from-layered@m"] = false };
-            LayeredValue layered = LayeredWithPlugins(ConfigScope.User, divergent);
+            LayeredValue layered = LayeredWithPlugins(ClaudeConfigScopes.User, divergent);
 
-            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             MessageAssert.Equal(1, vm.Plugins.Count, "SDK path should yield exactly 1 plugin (the SDK-set entry).");
             MessageAssert.Equal("from-sdk@m", vm.Plugins[0].PluginRef,
@@ -290,10 +290,10 @@ public class EnabledPluginsEditorViewModelTests
         // (the pre-4.3.6b behaviour). This guards the fallback path that
         // unit-test fixtures and any non-migrated call site rely on.
         JsonObject legacy = new() { ["legacy-only@m"] = true };
-        LayeredValue layered = LayeredWithPlugins(ConfigScope.User, legacy);
+        LayeredValue layered = LayeredWithPlugins(ClaudeConfigScopes.User, legacy);
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         Assert.Single(vm.Plugins);
         Assert.Equal("legacy-only@m", vm.Plugins[0].PluginRef);
@@ -309,8 +309,8 @@ public class EnabledPluginsEditorViewModelTests
             ["b@m"] = false,
         };
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, original), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, original), ClaudeConfigScopes.User);
 
         JsonObject? result = vm.ToJsonValue() as JsonObject;
 
@@ -338,8 +338,8 @@ public class EnabledPluginsEditorViewModelTests
             ["array@m"] = new JsonArray("comp-a", "comp-b"),
         };
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, loaded), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         JsonObject? result = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(result);
@@ -364,8 +364,8 @@ public class EnabledPluginsEditorViewModelTests
         // leaves the UI visually unchanged — must not lose data either.
         JsonObject loaded = new() { ["array@m"] = new JsonArray("comp-a") };
 
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, loaded), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
 
         PluginEntry entry = vm.Plugins.Single(p => p.PluginRef == "array@m");
         Assert.True(entry.HasPreservedValue, "An array-valued row must carry its preserved value.");
@@ -400,10 +400,10 @@ public class EnabledPluginsEditorViewModelTests
 
             // Accessor sees no plugins; the raw scope carries an array-valued one.
             JsonObject rawScope = new() { ["array@m"] = new JsonArray("comp-a", "comp-b") };
-            LayeredValue layered = LayeredWithPlugins(ConfigScope.User, rawScope);
+            LayeredValue layered = LayeredWithPlugins(ClaudeConfigScopes.User, rawScope);
 
-            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             Assert.True(vm.Plugins.Any(p => p.PluginRef == "array@m"),
                 "An array-valued plugin omitted by the SDK accessor must be recovered from the raw scope JSON.");
@@ -450,10 +450,10 @@ public class EnabledPluginsEditorViewModelTests
             client.Plugins.Set(new EnabledPlugin("comp/plugin", Enabled: true, Components: ["a", "b"]));
 
             JsonObject rawScope = new() { ["comp/plugin"] = new JsonArray("a", "b") };
-            LayeredValue layered = LayeredWithPlugins(ConfigScope.User, rawScope);
+            LayeredValue layered = LayeredWithPlugins(ClaudeConfigScopes.User, rawScope);
 
-            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             PluginEntry entry = vm.Plugins.Single(p => p.PluginRef == "comp/plugin");
             Assert.True(entry.HasPreservedValue, "The SDK-surfaced array row must get PreservedValue attached.");
@@ -492,8 +492,8 @@ public class EnabledPluginsEditorViewModelTests
             ["x@m"] = true,
             ["y@m"] = false,
         };
-        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPlugins(ConfigScope.User, loaded), ConfigScope.User);
+        EnabledPluginsEditorViewModel vm = new(PluginsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPlugins(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Precondition: load with two plugins flags IsModified=true.");
 
         int fired = 0;

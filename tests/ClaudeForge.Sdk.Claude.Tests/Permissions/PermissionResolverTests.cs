@@ -135,8 +135,8 @@ public sealed class PermissionResolverTests
     {
         var scopes = new List<ScopedPermissionRules>
         {
-            new(ConfigScope.Managed, Rules(), Rules("Bash(git push *)"), Rules()),
-            new(ConfigScope.User, Rules("Bash(git push *)"), Rules(), Rules()),
+            new(ClaudeConfigScopes.Managed, Rules(), Rules("Bash(git push *)"), Rules()),
+            new(ClaudeConfigScopes.User, Rules("Bash(git push *)"), Rules(), Rules()),
         };
 
         PermissionDecision d = PermissionResolver.ResolveMerged(
@@ -146,7 +146,7 @@ public sealed class PermissionResolverTests
             Ctx);
 
         Assert.Equal(PermissionOutcome.Deny, d.Outcome);
-        Assert.Equal(ConfigScope.Managed, d.MatchedScope);
+        Assert.Equal(ClaudeConfigScopes.Managed, d.MatchedScope);
     }
 
     [Fact]
@@ -155,8 +155,8 @@ public sealed class PermissionResolverTests
         // Same allow rule in Project (2) and User (3); Project wins attribution.
         var scopes = new List<ScopedPermissionRules>
         {
-            new(ConfigScope.User, Rules("Bash(npm *)"), Rules(), Rules()),
-            new(ConfigScope.Project, Rules("Bash(npm *)"), Rules(), Rules()),
+            new(ClaudeConfigScopes.User, Rules("Bash(npm *)"), Rules(), Rules()),
+            new(ClaudeConfigScopes.Project, Rules("Bash(npm *)"), Rules(), Rules()),
         };
 
         PermissionDecision d = PermissionResolver.ResolveMerged(
@@ -166,7 +166,7 @@ public sealed class PermissionResolverTests
             Ctx);
 
         Assert.Equal(PermissionOutcome.Allow, d.Outcome);
-        Assert.Equal(ConfigScope.Project, d.MatchedScope);
+        Assert.Equal(ClaudeConfigScopes.Project, d.MatchedScope);
     }
 
     [Fact]
@@ -176,8 +176,8 @@ public sealed class PermissionResolverTests
         // (Managed). Deny must still win — bucket order dominates scope order.
         var scopes = new List<ScopedPermissionRules>
         {
-            new(ConfigScope.Managed, Rules("Bash(git *)"), Rules(), Rules()),
-            new(ConfigScope.User, Rules(), Rules("Bash(git push *)"), Rules()),
+            new(ClaudeConfigScopes.Managed, Rules("Bash(git *)"), Rules(), Rules()),
+            new(ClaudeConfigScopes.User, Rules(), Rules("Bash(git push *)"), Rules()),
         };
 
         PermissionDecision d = PermissionResolver.ResolveMerged(
@@ -187,7 +187,7 @@ public sealed class PermissionResolverTests
             Ctx);
 
         Assert.Equal(PermissionOutcome.Deny, d.Outcome);
-        Assert.Equal(ConfigScope.User, d.MatchedScope);
+        Assert.Equal(ClaudeConfigScopes.User, d.MatchedScope);
     }
 
     [Fact]
@@ -245,8 +245,8 @@ public sealed class PermissionResolverTests
         // even though User is listed first in the input.
         var scopes = new List<ScopedPermissionRules>
         {
-            new(ConfigScope.User, Rules(), Rules("Bash(git push *)"), Rules()),
-            new(ConfigScope.Managed, Rules(), Rules("Bash(git push *)"), Rules()),
+            new(ClaudeConfigScopes.User, Rules(), Rules("Bash(git push *)"), Rules()),
+            new(ClaudeConfigScopes.Managed, Rules(), Rules("Bash(git push *)"), Rules()),
         };
 
         PermissionDecision d = PermissionResolver.ResolveMerged(
@@ -256,7 +256,7 @@ public sealed class PermissionResolverTests
             Ctx);
 
         Assert.Equal(PermissionOutcome.Deny, d.Outcome);
-        Assert.Equal(ConfigScope.Managed, d.MatchedScope);
+        Assert.Equal(ClaudeConfigScopes.Managed, d.MatchedScope);
     }
 
     // ── B8: compound restrictiveness ranking (Ask > Default > Allow) ─────────

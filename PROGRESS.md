@@ -877,7 +877,41 @@ step 3. The items below are kept in order; those marked ✅ are done.
    `packages-v2026.4.1204`** (run `47178522214`; five of five on the feed; package mode
    3,492 / 0) and pinned. ⓘ Tagged on 2026-12-03 under the next day's name, with the
    maintainer's approval, so 1204 is spent too.
-   ▶ **Next:** step 13c, the defaults and statics move to `ClaudeForge.Sdk.Claude`.
+   ✅ **Step 13c, the defaults and statics move (2026-12-03, branch
+   `refactor/claude-scope-statics-to-sdk-claude`):** `ScopeLadder.Default` and the five
+   `ConfigScope` statics became `ClaudeConfigScopes` (`Ladder`, `Managed`, `Local`, `Project`,
+   `User`, `All`); `FootprintCatalog.Default` and the eight `FootprintCategory` statics became
+   `ClaudeFootprint` (`Catalog`, the seven categories, `All`) — both in `ClaudeForge.Sdk.Claude`'s
+   root namespace. The definitions were moved verbatim (checked block for block against `HEAD`).
+   - **The rewrite is one script** (1,558 references in 134 files, plus 50 in the 3 moved test
+     files on a second, idempotent pass): Claude-side code and tests name the new types; the three
+     neutral test projects and `tests/Shared` name the neutral test product's.
+   - **The neutral test product has its own ladder and catalog.** `NeutralTestProduct.Ladder`
+     (`neutral-test`: `Policy` read-only, `Machine`, `Workspace`, `Personal`) and
+     `NeutralTestArtifactLayout.Catalog` (seven `neutral-*` ids over the relative paths the footprint
+     tests already write). Same shape as Claude's, every name different.
+   - **14 tests moved with the data they pin** to `ClaudeForge.Sdk.Claude.Tests`, keeping their class
+     and method names: 6 of Core's `ConfigScopeTests`, 2 of its `ScopeLadderTests`, 6 of Sdk's
+     `FootprintCatalogTests`. The tests of the types themselves stay, on the neutral product.
+     `ProductScopeLadderTests.UnloadedClient_WithClaudesLadder_StillOffersUser` is renamed
+     `…WithAFourRungLadder_StillOffersItsLowestRung`, because it no longer uses Claude's ladder.
+   - **Decision 1(c) has no allow-list.** `ProductNeutralityTests.AgentForgeConstructsNoLadderOrCatalog`
+     fails on any `newobj` of either constructor in an AgentForge assembly; the two `shape` entries
+     and `ScopeLadder.cs`'s `"claude",` left `allow-list.tsv`, which now holds words only.
+   - **Prose:** historical sentences the script rewrote were put back to the names they meant, and
+     Core's `Settings/AGENTS.md` and the root `AGENTS.md` rows on the ladder and the catalog no longer
+     describe the null encoding 13b removed.
+   - **The plan's checks:** the scopes-per-page golden matches unchanged; the shapes guard passes
+     with its allow-list empty and removed, and is red (1 of 1, naming the planted `.cctor`) with one
+     `new ScopeLadder(` planted in Core; the suite is otherwise unchanged.
+   - **Measured:** Debug build 0 warnings; suite 3,493, 0 failed, 12 skipped. Against `main`: 14
+     moved (all paired clean), 1 renamed, 1 added. The surface diff is the 15 removed statics and
+     nothing else. Trimmed win-x64 Release publish 0 IL diagnostics; `Smoke-PublishedBinary.ps1`
+     booted it with no errors logged. `package-canary.ps1` 3,493 / 0. ⚠ A canary restored from a copy keeps the copy's old timestamp, so the next
+     incremental build reused the canary's `AgentForge.Core.dll` and the guard stayed red on a clean
+     tree until the source was touched; restore by content and then touch, or rebuild.
+   ▶ **Next:** step 14 (Phase E), after 13c merges; `Published Version` stays red by design until
+   a package release carries 13c.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

@@ -18,9 +18,9 @@ public sealed class EssentialsModelEffortConstraintTests
     private static ClaudeConfigClientBase MakeClient(string userJson)
     {
         JsonObject root = (JsonObject)JsonNode.Parse(userJson)!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
-        return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ConfigScope.User, schemaRegistry: new SchemaRegistry());
+        return ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry());
     }
 
     private static async Task<(EssentialsViewModel vm, ClaudeConfigClientBase client)> OpenAsync(string userJson)

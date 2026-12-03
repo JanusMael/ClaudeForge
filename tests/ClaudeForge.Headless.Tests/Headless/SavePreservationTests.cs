@@ -135,7 +135,7 @@ public sealed class SavePreservationTests : IDisposable
                 MessageAssert.Equal("sonnet", vm.ClaudeCodeSdk.GetEffective<string>("model"),
                     "The commented file must load with its values intact, not as empty.");
 
-                vm.ClaudeCodeSdk.SetValue("cleanupPeriodDays", 45, ConfigScope.User);
+                vm.ClaudeCodeSdk.SetValue("cleanupPeriodDays", 45, ClaudeConfigScopes.User);
                 await vm.SaveForBackupOrRestoreAsync(isRestoreContext: false);
 
                 return await File.ReadAllTextAsync(CcSettingsPath);
@@ -185,7 +185,7 @@ public sealed class SavePreservationTests : IDisposable
                     ["FOO"] = "changed",
                     ["CARRIED"] = "untouched",
                 };
-                vm.ClaudeCodeSdk.SetValue("env", env, ConfigScope.User);
+                vm.ClaudeCodeSdk.SetValue("env", env, ClaudeConfigScopes.User);
                 await vm.SaveForBackupOrRestoreAsync(isRestoreContext: false);
 
                 return await File.ReadAllTextAsync(CcSettingsPath);
@@ -227,7 +227,7 @@ public sealed class SavePreservationTests : IDisposable
                 await vm.LoadAllWorkspacesAsync();
                 Assert.NotNull(vm.ClaudeCodeSdk);
 
-                vm.ClaudeCodeSdk.SetValue("cleanupPeriodDays", 45, ConfigScope.User);
+                vm.ClaudeCodeSdk.SetValue("cleanupPeriodDays", 45, ClaudeConfigScopes.User);
                 await vm.SaveForBackupOrRestoreAsync(isRestoreContext: false);
 
                 return await File.ReadAllTextAsync(CcSettingsPath);
@@ -261,9 +261,9 @@ public sealed class SavePreservationTests : IDisposable
                     + "would satisfy the assertions below by default.");
 
                 // One edit per product, then ONE save through the GUI's own path.
-                vm.ClaudeCodeSdk!.SetValue("cleanupPeriodDays", 45, ConfigScope.User);
+                vm.ClaudeCodeSdk!.SetValue("cleanupPeriodDays", 45, ClaudeConfigScopes.User);
                 vm.ClaudeDesktopSdk!.SetValue(
-                    "preferences", new JsonObject { ["theme"] = "dark" }, ConfigScope.User);
+                    "preferences", new JsonObject { ["theme"] = "dark" }, ClaudeConfigScopes.User);
 
                 await vm.SaveForBackupOrRestoreAsync(isRestoreContext: false);
 
@@ -295,7 +295,7 @@ public sealed class SavePreservationTests : IDisposable
                 Assert.False(vm.HasUnsavedChanges, "Precondition: a fresh load is clean.");
 
                 vm.Sections[^1].Client!.SetValue(
-                    "preferences", new JsonObject { ["theme"] = "dark" }, ConfigScope.User);
+                    "preferences", new JsonObject { ["theme"] = "dark" }, ClaudeConfigScopes.User);
 
                 return vm.HasUnsavedChanges;
             },

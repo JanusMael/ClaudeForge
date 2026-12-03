@@ -2,6 +2,7 @@ using Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions.Matching;
 using Bennewitz.Ninja.AppServices.Abstractions;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.AvaloniaUI.Tests.Permissions;
 
@@ -38,10 +39,10 @@ internal sealed class FakeSink : IPermissionRuleSink
 /// <summary>Returns canned, test-controlled rule lists.</summary>
 internal sealed class FakeSource : IPermissionRuleSource
 {
-    public ConfigScope EditingScope { get; set; } = ConfigScope.User;
+    public ConfigScope EditingScope { get; set; } = ClaudeConfigScopes.User;
     public PermissionDefaultMode? DefaultMode { get; set; } = PermissionDefaultMode.Default;
     public ScopedPermissionRules Editing { get; set; } =
-        new(ConfigScope.User, [], [], []);
+        new(ClaudeConfigScopes.User, [], [], []);
     public List<ScopedPermissionRules> All { get; } = [];
 
     public ScopedPermissionRules GetEditingScopeRules() => Editing;

@@ -133,7 +133,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         client.SetValue("model", "opus");
         Assert.Equal("opus", client.GetEffective<string>("model"));
 
-        client.RemoveValue("model", ConfigScope.User);
+        client.RemoveValue("model", ClaudeConfigScopes.User);
 
         Assert.Null(client.GetEffective<string>("model"));
     }
@@ -147,7 +147,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         client.SetValue("permissions.defaultMode", "auto");
         client.SetValue("permissions.allow", new JsonArray("Read"));
 
-        client.RemoveValue("permissions.defaultMode", ConfigScope.User);
+        client.RemoveValue("permissions.defaultMode", ClaudeConfigScopes.User);
 
         // defaultMode gone; allow survives.
         Assert.Null(client.GetEffective<string>("permissions.defaultMode"));
@@ -274,12 +274,12 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
     {
         // Construct with a non-default DefaultScope so we can distinguish from
         // the User-scope default.
-        using ClaudeCodeClient client = new(ClaudeEnvironment.Empty, defaultScope: ConfigScope.User);
+        using ClaudeCodeClient client = new(ClaudeEnvironment.Empty, defaultScope: ClaudeConfigScopes.User);
         await client.OpenAsync(projectRoot: null, CancellationToken.None);
 
         client.SetValue("model", "opus");
 
-        Assert.Equal(ConfigScope.User, client.DefaultScope);
+        Assert.Equal(ClaudeConfigScopes.User, client.DefaultScope);
         Assert.Equal("opus", client.GetEffective<string>("model"));
     }
 
@@ -338,7 +338,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         Assert.NotNull(workspaceField);
         SettingsWorkspace workspace = (SettingsWorkspace)workspaceField!.GetValue(client)!;
 
-        workspace.SetValue("model", JsonValue.Create("opus"), ConfigScope.User);
+        workspace.SetValue("model", JsonValue.Create("opus"), ClaudeConfigScopes.User);
 
         MessageAssert.Equal(1, events.Count,
             "Direct workspace.SetValue must propagate via the SDK's Changed forwarder.");
@@ -355,7 +355,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         IReadOnlyList<ConfigScope> scopes = client.EditableScopes;
 
         Assert.Single(scopes);
-        Assert.Equal(ConfigScope.User, scopes[0]);
+        Assert.Equal(ClaudeConfigScopes.User, scopes[0]);
     }
 
     [Fact]
@@ -369,7 +369,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         IReadOnlyList<ConfigScope> scopes = client.EditableScopes;
 
         Assert.Single(scopes);
-        Assert.Equal(ConfigScope.User, scopes[0]);
+        Assert.Equal(ClaudeConfigScopes.User, scopes[0]);
     }
 
     [Fact]
@@ -394,7 +394,7 @@ public class ClaudeCodeClientLifecycleTests : IDisposable
         // Managed is always excluded (read-only). Order matches
         // ConfigScope's int values: Local=1, Project=2, User=3.
         Assert.Equal(
-            new[] { ConfigScope.Local, ConfigScope.Project, ConfigScope.User },
+            new[] { ClaudeConfigScopes.Local, ClaudeConfigScopes.Project, ClaudeConfigScopes.User },
             scopes.ToArray());
     }
 }

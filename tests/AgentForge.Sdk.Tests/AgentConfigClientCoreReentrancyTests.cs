@@ -1,4 +1,5 @@
 using Bennewitz.Ninja.AgentForge.Core.Platform;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 // ⓘ xUnit1031 ("do not block on a task") is the POINT of this file: each test blocks the calling
 // thread on purpose, with a bounded Wait, to prove the reentrant lock does not deadlock a
@@ -95,7 +96,7 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
 
         // Bound by a generous timeout — a regression would manifest as
         // the test hanging.
-        bool done = Task.Run(() => { client.SetValue("model", "opus", ConfigScope.User); }, TestContext.Current.CancellationToken)
+        bool done = Task.Run(() => { client.SetValue("model", "opus", NeutralTestProduct.Personal); }, TestContext.Current.CancellationToken)
                         .Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         Assert.True(done, "SetValue must complete; reentrant lock is broken if this hangs.");
@@ -111,7 +112,7 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
         Task openTask = client.OpenAsync(projectRoot: null, ct: CancellationToken.None);
         openTask.Wait(TimeSpan.FromSeconds(10), TestContext.Current.CancellationToken);
 
-        client.SetValue("model", "sonnet", ConfigScope.User);
+        client.SetValue("model", "sonnet", NeutralTestProduct.Personal);
 
         bool nestedRead = false;
         client.Changed += (_, _) =>
@@ -125,7 +126,7 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
             nestedRead = true;
         };
 
-        bool done = Task.Run(() => { client.SetValue("model", "opus", ConfigScope.User); }, TestContext.Current.CancellationToken)
+        bool done = Task.Run(() => { client.SetValue("model", "opus", NeutralTestProduct.Personal); }, TestContext.Current.CancellationToken)
                         .Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         Assert.True(done);
@@ -147,14 +148,14 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
         {
             for (int i = 0; i < iterations; i++)
             {
-                client.SetValue("a", $"t1-{i}", ConfigScope.User);
+                client.SetValue("a", $"t1-{i}", NeutralTestProduct.Personal);
             }
         }, TestContext.Current.CancellationToken);
         Task t2 = Task.Run(() =>
         {
             for (int i = 0; i < iterations; i++)
             {
-                client.SetValue("b", $"t2-{i}", ConfigScope.User);
+                client.SetValue("b", $"t2-{i}", NeutralTestProduct.Personal);
             }
         }, TestContext.Current.CancellationToken);
 
@@ -188,11 +189,11 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
             // (the inner SetValue + its own Changed handler invocation).
             if (handlerInvocations == 1)
             {
-                client.SetValue("nested", "value", ConfigScope.User);
+                client.SetValue("nested", "value", NeutralTestProduct.Personal);
             }
         };
 
-        bool done = Task.Run(() => { client.SetValue("model", "outer", ConfigScope.User); }, TestContext.Current.CancellationToken)
+        bool done = Task.Run(() => { client.SetValue("model", "outer", NeutralTestProduct.Personal); }, TestContext.Current.CancellationToken)
                         .Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
 
         Assert.True(done, "Nested re-entry must not deadlock.");
@@ -200,7 +201,7 @@ public sealed class AgentConfigClientCoreReentrancyTests : IDisposable
 
         // After full unwinding the lock must be free — verified by a
         // fresh write succeeding without hanging.
-        Task.Run(() => client.SetValue("post", "x", ConfigScope.User), TestContext.Current.CancellationToken).Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Task.Run(() => client.SetValue("post", "x", NeutralTestProduct.Personal), TestContext.Current.CancellationToken).Wait(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
         Assert.Equal("x", client.GetEffective<string>("post"));
     }
 }

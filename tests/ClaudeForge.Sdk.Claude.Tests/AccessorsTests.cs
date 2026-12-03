@@ -235,10 +235,10 @@ public class AccessorsTests : IDisposable
         client.Permissions.AddAllow(new PermissionRule("Bash(git status)"));
         client.Permissions.DefaultMode = PermissionDefaultMode.AcceptEdits;
 
-        IReadOnlyList<PermissionRule> allowAtUser = client.Permissions.AllowAt(ConfigScope.User);
-        IReadOnlyList<PermissionRule> allowAtProject = client.Permissions.AllowAt(ConfigScope.Project);
-        PermissionDefaultMode? modeAtUser = client.Permissions.GetDefaultModeAt(ConfigScope.User);
-        PermissionDefaultMode? modeAtProject = client.Permissions.GetDefaultModeAt(ConfigScope.Project);
+        IReadOnlyList<PermissionRule> allowAtUser = client.Permissions.AllowAt(ClaudeConfigScopes.User);
+        IReadOnlyList<PermissionRule> allowAtProject = client.Permissions.AllowAt(ClaudeConfigScopes.Project);
+        PermissionDefaultMode? modeAtUser = client.Permissions.GetDefaultModeAt(ClaudeConfigScopes.User);
+        PermissionDefaultMode? modeAtProject = client.Permissions.GetDefaultModeAt(ClaudeConfigScopes.Project);
 
         Assert.Single(allowAtUser);
         Assert.Equal("Bash(git status)", allowAtUser[0].Value);
@@ -253,8 +253,8 @@ public class AccessorsTests : IDisposable
         using ClaudeCodeClient client = await OpenAsync();
         client.Hooks.Add(new HookEvent("PreToolUse", "Bash", HookCommandType.Command, "echo hi"));
 
-        IReadOnlyList<HookEvent> atUser = client.Hooks.EventsAt(ConfigScope.User);
-        IReadOnlyList<HookEvent> atProject = client.Hooks.EventsAt(ConfigScope.Project);
+        IReadOnlyList<HookEvent> atUser = client.Hooks.EventsAt(ClaudeConfigScopes.User);
+        IReadOnlyList<HookEvent> atProject = client.Hooks.EventsAt(ClaudeConfigScopes.Project);
 
         Assert.Single(atUser);
         Assert.Equal("PreToolUse", atUser[0].EventName);
@@ -270,8 +270,8 @@ public class AccessorsTests : IDisposable
         client.McpServers.Set("local",
             new McpServer("local", McpTransport.Stdio, Command: "node", Args: ["server.js"]));
 
-        IReadOnlyDictionary<string, McpServer> atUser = client.McpServers.GetAt(ConfigScope.User);
-        IReadOnlyDictionary<string, McpServer> atProject = client.McpServers.GetAt(ConfigScope.Project);
+        IReadOnlyDictionary<string, McpServer> atUser = client.McpServers.GetAt(ClaudeConfigScopes.User);
+        IReadOnlyDictionary<string, McpServer> atProject = client.McpServers.GetAt(ClaudeConfigScopes.Project);
 
         Assert.Single(atUser);
         Assert.True(atUser.ContainsKey("local"));
@@ -317,8 +317,8 @@ public class AccessorsTests : IDisposable
         client.Marketplaces.Set(new MarketplaceEntry(
             "user-only", MarketplaceSourceKind.Url, "https://u.example/m"));
 
-        IReadOnlyList<MarketplaceEntry> atUser = client.Marketplaces.GetAt(ConfigScope.User);
-        IReadOnlyList<MarketplaceEntry> atProject = client.Marketplaces.GetAt(ConfigScope.Project);
+        IReadOnlyList<MarketplaceEntry> atUser = client.Marketplaces.GetAt(ClaudeConfigScopes.User);
+        IReadOnlyList<MarketplaceEntry> atProject = client.Marketplaces.GetAt(ClaudeConfigScopes.Project);
 
         Assert.Single(atUser);
         Assert.Equal("user-only", atUser[0].Name);
@@ -364,8 +364,8 @@ public class AccessorsTests : IDisposable
         using ClaudeCodeClient client = await OpenAsync();
         client.Plugins.Set(new EnabledPlugin("only-at-user/x", Enabled: true));
 
-        IReadOnlyList<EnabledPlugin> atUser = client.Plugins.GetAt(ConfigScope.User);
-        IReadOnlyList<EnabledPlugin> atProject = client.Plugins.GetAt(ConfigScope.Project);
+        IReadOnlyList<EnabledPlugin> atUser = client.Plugins.GetAt(ClaudeConfigScopes.User);
+        IReadOnlyList<EnabledPlugin> atProject = client.Plugins.GetAt(ClaudeConfigScopes.Project);
 
         Assert.Single(atUser);
         Assert.Equal("only-at-user/x", atUser[0].PluginRef);

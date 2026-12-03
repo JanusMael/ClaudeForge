@@ -135,10 +135,10 @@ public sealed class EnvAccessorTests : IDisposable
         // Locks the per-scope read path: GetAt(scope) reads only the
         // value stored at that scope, no merging across other scopes.
         using TestConfigClient client = await OpenAsync();
-        client.Env.SetAt("SCOPED_KEY", "user-scope-value", ConfigScope.User);
+        client.Env.SetAt("SCOPED_KEY", "user-scope-value", NeutralTestProduct.Personal);
 
-        Assert.Equal("user-scope-value", client.Env.GetAt("SCOPED_KEY", ConfigScope.User));
-        IReadOnlyDictionary<string, string> snapshot = client.Env.AllAt(ConfigScope.User);
+        Assert.Equal("user-scope-value", client.Env.GetAt("SCOPED_KEY", NeutralTestProduct.Personal));
+        IReadOnlyDictionary<string, string> snapshot = client.Env.AllAt(NeutralTestProduct.Personal);
         Assert.Single(snapshot);
         Assert.Equal("user-scope-value", snapshot["SCOPED_KEY"]);
     }

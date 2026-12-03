@@ -19,10 +19,11 @@ namespace Bennewitz.Ninja.AgentForge.Testing;
 /// the layout.
 /// </para>
 /// <para>
-/// ⚠ <b>Its footprint catalog is <see cref="FootprintCatalog.Default"/> until step 13</b>, which
-/// moves Claude's catalog out of the SDK; its transcript directory follows that catalog's
-/// session-transcripts category, so the two agree. The home they resolve against is still its
-/// own.
+/// ⚠ <b>Its footprint catalog is its own instance with its own ids</b> (since plans/00008 step
+/// 13c, which moved Claude's out of the SDK), so a service that reached for Claude's catalog
+/// would hand out categories equal to none of these. Its sources keep the relative paths the
+/// footprint tests write, and its transcript category agrees with
+/// <see cref="ProjectTranscriptsDirectory"/>; the home they resolve against is its own.
 /// </para>
 /// <para>
 /// ⛔ Linked into each test project that needs it, never copied, so there is one definition.
@@ -62,6 +63,81 @@ internal sealed class NeutralTestArtifactLayout(Func<string> home) : IArtifactLa
 
     /// <summary>The vendor scope.</summary>
     public static readonly ArtifactScope Vendor = new("neutral-vendor", "Neutral vendor", 0);
+
+    /// <summary>
+    /// The product's own footprint catalog; see the class remarks for why its sources are where
+    /// they are.
+    /// </summary>
+    public static FootprintCatalog Catalog { get; } = new(
+    [
+        new FootprintCategoryDefinition(
+            Id: "neutral-transcripts",
+            Sources: [FootprintSource.Directory(FootprintRoots.Home, "projects", "*.jsonl")],
+            Anchor: FootprintSource.Directory(FootprintRoots.Home, "projects"),
+            IsInStandardBackup: false),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-session-state",
+            Sources:
+            [
+                FootprintSource.Directory(FootprintRoots.Home, "sessions"),
+                FootprintSource.Directory(FootprintRoots.Home, "session-data"),
+                FootprintSource.Directory(FootprintRoots.Home, "session-env"),
+            ],
+            Anchor: FootprintSource.Directory(FootprintRoots.Home, string.Empty),
+            IsInStandardBackup: true),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-history",
+            Sources: [FootprintSource.File(FootprintRoots.Home, "history.jsonl")],
+            Anchor: FootprintSource.File(FootprintRoots.Home, "history.jsonl"),
+            IsInStandardBackup: true),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-shell-log",
+            Sources: [FootprintSource.File(FootprintRoots.Home, "bash-commands.log")],
+            Anchor: FootprintSource.File(FootprintRoots.Home, "bash-commands.log"),
+            IsInStandardBackup: true),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-usage-log",
+            Sources: [FootprintSource.File(FootprintRoots.Home, "cost-tracker.log")],
+            Anchor: FootprintSource.File(FootprintRoots.Home, "cost-tracker.log"),
+            IsInStandardBackup: true),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-tasks",
+            Sources: [FootprintSource.Directory(FootprintRoots.Home, "todos")],
+            Anchor: FootprintSource.Directory(FootprintRoots.Home, "todos"),
+            IsInStandardBackup: true),
+
+        new FootprintCategoryDefinition(
+            Id: "neutral-edit-history",
+            Sources: [FootprintSource.Directory(FootprintRoots.Home, "file-history")],
+            Anchor: FootprintSource.Directory(FootprintRoots.Home, "file-history"),
+            IsInStandardBackup: true),
+    ]);
+
+    /// <summary>Session transcripts, the one category a Standard backup skips.</summary>
+    public static FootprintCategory Transcripts => Catalog.CategoryAt(0);
+
+    /// <summary>Session state, three sibling directories revealed through their parent.</summary>
+    public static FootprintCategory SessionState => Catalog.CategoryAt(1);
+
+    /// <summary>The prompt history file.</summary>
+    public static FootprintCategory History => Catalog.CategoryAt(2);
+
+    /// <summary>The shell command log.</summary>
+    public static FootprintCategory ShellLog => Catalog.CategoryAt(3);
+
+    /// <summary>The usage log.</summary>
+    public static FootprintCategory UsageLog => Catalog.CategoryAt(4);
+
+    /// <summary>The task snapshots.</summary>
+    public static FootprintCategory Tasks => Catalog.CategoryAt(5);
+
+    /// <summary>The file-edit snapshots.</summary>
+    public static FootprintCategory EditHistory => Catalog.CategoryAt(6);
 
     private readonly Func<string> _home = home ?? throw new ArgumentNullException(nameof(home));
 
@@ -133,7 +209,7 @@ internal sealed class NeutralTestArtifactLayout(Func<string> home) : IArtifactLa
     }
 
     /// <inheritdoc/>
-    public FootprintCatalog FootprintCatalog => FootprintCatalog.Default;
+    public FootprintCatalog FootprintCatalog => Catalog;
 
     /// <inheritdoc/>
     public FootprintRoots FootprintRoots => FootprintRoots.Single(FootprintRoots.Home, Home);

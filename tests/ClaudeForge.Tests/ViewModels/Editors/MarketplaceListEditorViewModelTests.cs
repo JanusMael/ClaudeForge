@@ -34,7 +34,7 @@ public class MarketplaceListEditorViewModelTests
 
     private static MarketplaceListEditorViewModel NewVm()
     {
-        return new MarketplaceListEditorViewModel(ArraySchema(), ConfigScope.User);
+        return new MarketplaceListEditorViewModel(ArraySchema(), ClaudeConfigScopes.User);
     }
 
     // -----------------------------------------------------------------------
@@ -43,7 +43,7 @@ public class MarketplaceListEditorViewModelTests
     public void Initial_NoLayeredEntry_NoRows_NotModified()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
         Assert.False(vm.IsModified);
         Assert.Null(vm.ToJsonValue());
@@ -65,7 +65,7 @@ public class MarketplaceListEditorViewModelTests
         ];
 
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         Assert.Equal(8, vm.Items.Count);
         Assert.Equal("acme/plugins", vm.Items.Single(i => i.Source == "github").PrimaryValue);
@@ -81,7 +81,7 @@ public class MarketplaceListEditorViewModelTests
     public void ToJsonValue_RebuildsSchemaCorrectObjects()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewSource = "github";
         vm.NewPrimaryValue = "acme/plugins";
@@ -132,7 +132,7 @@ public class MarketplaceListEditorViewModelTests
         ];
 
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         JsonArray written = (JsonArray)vm.ToJsonValue()!;
         JsonObject gh = (JsonObject)written[0]!;
@@ -148,7 +148,7 @@ public class MarketplaceListEditorViewModelTests
     public void EmptyItems_ReturnsNull_PreservingUndefinedSemantics()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.Null(vm.ToJsonValue());
     }
 
@@ -158,12 +158,12 @@ public class MarketplaceListEditorViewModelTests
         JsonArray arr = [JsonValue.Create("bare-string-from-old-fallback")];
         MarketplaceListEditorViewModel vm = NewVm();
         LayeredValue lv = new("strictKnownMarketplaces",
-            [new ScopeEntry(ConfigScope.User, arr.DeepClone(), "/fake")])
+            [new ScopeEntry(ClaudeConfigScopes.User, arr.DeepClone(), "/fake")])
         {
             EffectiveValue = arr.DeepClone(),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        vm.LoadFromLayered(lv, ConfigScope.User);
+        vm.LoadFromLayered(lv, ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
     }
 
@@ -172,7 +172,7 @@ public class MarketplaceListEditorViewModelTests
     {
         JsonArray arr = [new JsonObject { ["repo"] = "acme/plugins" }];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
     }
 
@@ -186,7 +186,7 @@ public class MarketplaceListEditorViewModelTests
             new JsonObject { ["source"] = "future-source-kind", ["something"] = "x" },
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
         Assert.Empty(vm.Items);
     }
 
@@ -194,7 +194,7 @@ public class MarketplaceListEditorViewModelTests
     public void Add_DisabledWhenPrimaryValueBlank()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         Assert.False(vm.AddEntryCommand.CanExecute(null));
         vm.NewPrimaryValue = "  ";
         Assert.False(vm.AddEntryCommand.CanExecute(null));
@@ -206,7 +206,7 @@ public class MarketplaceListEditorViewModelTests
     public void BlankRow_SkippedOnSave()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "github";
         vm.NewPrimaryValue = "acme/plugins";
         vm.AddEntryCommand.Execute(null);
@@ -221,7 +221,7 @@ public class MarketplaceListEditorViewModelTests
     {
         MarketplaceListEditorViewModel vm = NewVm();
         JsonArray arr = [new JsonObject { ["source"] = "github", ["repo"] = "a/b" }];
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -244,7 +244,7 @@ public class MarketplaceListEditorViewModelTests
             new JsonObject { ["source"] = "github", ["repo"] = "a/b" },
             new JsonObject { ["source"] = "github", ["repo"] = "c/d" },
         ];
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -267,7 +267,7 @@ public class MarketplaceListEditorViewModelTests
         // for the rationale and pattern.
         MarketplaceListEditorViewModel vm = NewVm();
         JsonArray arr = [new JsonObject { ["source"] = "github", ["repo"] = "a/b" }];
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
         MessageAssert.Equal(1, vm.Items.Count, "precondition: load populated 1 row");
 
         // User edits transient inputs.
@@ -322,7 +322,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         MarketplaceListEntryViewModel entry = vm.Items.Single();
         Assert.Equal("v2.0", entry.Ref);
@@ -334,7 +334,7 @@ public class MarketplaceListEditorViewModelTests
     public void Edit_RefAndPath_RoundTripsToOnDiskShape()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "github";
         vm.NewPrimaryValue = "acme/plugins";
         vm.AddEntryCommand.Execute(null);
@@ -366,7 +366,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         // Simulate the user clearing the ref field.
         vm.Items.Single().Ref = string.Empty;
@@ -386,7 +386,7 @@ public class MarketplaceListEditorViewModelTests
         // ShowGitFields is now false — the npm variant must round-trip
         // as `{source: npm, package: ...}` with no extra keys.
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "github";
         vm.NewPrimaryValue = "acme/plugins";
         vm.AddEntryCommand.Execute(null);
@@ -413,7 +413,7 @@ public class MarketplaceListEditorViewModelTests
     {
         JsonArray arr = [new JsonObject { ["source"] = "github", ["repo"] = "a/b" }];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         int fired = 0;
         vm.PropertyChanged += (_, e) =>
@@ -453,7 +453,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         MarketplaceListEntryViewModel entry = vm.Items.Single();
         Assert.True(entry.ShowHeadersField);
@@ -479,7 +479,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         JsonArray written = (JsonArray)vm.ToJsonValue()!;
         JsonObject obj = (JsonObject)written[0]!;
@@ -491,7 +491,7 @@ public class MarketplaceListEditorViewModelTests
     public void AddHeader_AppendsRow_AndFiresModifiedOnParent()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "url";
         vm.NewPrimaryValue = "https://x/m.json";
         vm.AddEntryCommand.Execute(null);
@@ -533,7 +533,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         MarketplaceListEntryViewModel entry = vm.Items.Single();
         int fired = 0;
@@ -570,7 +570,7 @@ public class MarketplaceListEditorViewModelTests
 
         ];
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ConfigScope.User, arr), ConfigScope.User);
+        vm.LoadFromLayered(WithArray("strictKnownMarketplaces", ClaudeConfigScopes.User, arr), ClaudeConfigScopes.User);
 
         MarketplaceListEntryViewModel entry = vm.Items.Single();
         StringMapEntryViewModel b = entry.Headers.Single(h => h.Key == "B");
@@ -589,7 +589,7 @@ public class MarketplaceListEditorViewModelTests
         // User adds a url entry, no headers — on-disk shape must NOT
         // include `headers: {}` (schema lets the field be absent).
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "url";
         vm.NewPrimaryValue = "https://x/m.json";
         vm.AddEntryCommand.Execute(null);
@@ -607,7 +607,7 @@ public class MarketplaceListEditorViewModelTests
         // ToVariantObject must omit headers because ShowHeadersField is
         // now false — git source has no headers in the schema.
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "url";
         vm.NewPrimaryValue = "https://x/m.json";
         vm.AddEntryCommand.Execute(null);
@@ -633,7 +633,7 @@ public class MarketplaceListEditorViewModelTests
     public void AddHeader_DuplicateName_OverwritesValue()
     {
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "url";
         vm.NewPrimaryValue = "https://x/m.json";
         vm.AddEntryCommand.Execute(null);
@@ -657,7 +657,7 @@ public class MarketplaceListEditorViewModelTests
         // Direct mutation simulates a row whose name was blanked after
         // add — ToVariantObject must drop it rather than emit `"":""`.
         MarketplaceListEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
         vm.NewSource = "url";
         vm.NewPrimaryValue = "https://x/m.json";
         vm.AddEntryCommand.Execute(null);

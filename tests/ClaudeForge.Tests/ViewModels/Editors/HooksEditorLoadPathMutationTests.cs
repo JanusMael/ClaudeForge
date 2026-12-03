@@ -39,11 +39,11 @@ public sealed class HooksEditorLoadPathMutationTests
 
     private static LayeredValue LayeredWith(JsonObject obj)
     {
-        ScopeEntry entry = new(ConfigScope.User, obj, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, obj, "/fake");
         return new LayeredValue("hooks", [entry])
         {
             EffectiveValue = obj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 
@@ -115,8 +115,8 @@ public sealed class HooksEditorLoadPathMutationTests
         // (1+1). NOT more — phantom entries would surface here as inflated
         // counts before any save round-trip muddies the picture.
         JsonObject input = BuildUserStopAndSessionEnd();
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         HookEventGroup stop = vm.EventGroups.First(g => g.EventName == "Stop");
         HookEventGroup sessionEnd = vm.EventGroups.First(g => g.EventName == "SessionEnd");
@@ -138,8 +138,8 @@ public sealed class HooksEditorLoadPathMutationTests
         // 7th entry in Stop[0].hooks where only 6 should exist. Drive the
         // round-trip and prove that index 6 is OUT OF BOUNDS in the output.
         JsonObject input = BuildUserStopAndSessionEnd();
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
         MessageAssert.NotNull(output, "ToJsonValue must return a JsonObject when there are entries.");
@@ -157,8 +157,8 @@ public sealed class HooksEditorLoadPathMutationTests
     public void RoundTrip_UserShape_SessionEndArrayPreservesOneHookAtIndexZero()
     {
         JsonObject input = BuildUserStopAndSessionEnd();
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(output);
@@ -178,8 +178,8 @@ public sealed class HooksEditorLoadPathMutationTests
         // Lock the matcher-vs-no-matcher distinction. Stop should round-trip
         // to TWO outer groups: one with matcher "*", one with no matcher.
         JsonObject input = BuildUserStopAndSessionEnd();
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
         JsonArray stop = output!["Stop"]!.AsArray();
@@ -205,8 +205,8 @@ public sealed class HooksEditorLoadPathMutationTests
         // produce a JsonObject byte-equal to the input. Any phantom entry,
         // dropped field, or matcher rewrite would surface here.
         JsonObject input = BuildUserStopAndSessionEnd();
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
 
@@ -239,16 +239,16 @@ public sealed class HooksEditorLoadPathMutationTests
 
         // Wrap in a workspace + SDK client (production code path).
         JsonObject initialRoot = new() { ["hooks"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
 
         // Build a LayeredValue compatible with the legacy path so SetScopeState
         // is happy; the SDK branch reads via _client.Hooks.EventsAt regardless.
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(output);
@@ -274,16 +274,16 @@ public sealed class HooksEditorLoadPathMutationTests
         JsonObject input = BuildUserStopAndSessionEnd();
 
         JsonObject initialRoot = new() { ["hooks"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
         // Snapshot BEFORE editor construction.
         JsonObject before = (JsonObject)doc.Root.DeepClone();
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         // Snapshot AFTER editor construction + load.
         JsonObject after = doc.Root;
@@ -316,13 +316,13 @@ public sealed class HooksEditorLoadPathMutationTests
         JsonObject input = BuildUserStopAndSessionEnd();
 
         JsonObject initialRoot = new() { ["hooks"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         // Confirm the parity contract is in effect (proves the test is
         // actually exercising the post-load flush case).
@@ -354,13 +354,13 @@ public sealed class HooksEditorLoadPathMutationTests
         JsonObject input = BuildUserStopAndSessionEnd();
 
         JsonObject initialRoot = new() { ["hooks"] = (JsonObject)input.DeepClone() };
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", initialRoot, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", initialRoot, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User, client);
-        vm.LoadFromLayered(LayeredWith(input), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User, client);
+        vm.LoadFromLayered(LayeredWith(input), ClaudeConfigScopes.User);
 
         JsonObject? output = vm.ToJsonValue() as JsonObject;
         JsonObject stopFirst = output!["Stop"]!.AsArray()[0]!.AsObject();

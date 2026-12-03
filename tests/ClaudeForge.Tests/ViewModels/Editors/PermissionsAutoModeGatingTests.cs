@@ -51,7 +51,7 @@ public sealed class PermissionsAutoModeGatingTests
     [Fact]
     public void Auto_OnAutoCapableModel_AtUserScope_IsKeptAndOffered()
     {
-        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ConfigScope.User, "claude-opus-4-8", "auto");
+        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ClaudeConfigScopes.User, "claude-opus-4-8", "auto");
         using (client)
         {
             Assert.Equal("auto", vm.DefaultMode);
@@ -63,7 +63,7 @@ public sealed class PermissionsAutoModeGatingTests
     [Fact]
     public void Auto_OnNonAutoModel_IsAdvised_NotCoerced()
     {
-        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ConfigScope.User, "claude-haiku-4-5", "auto");
+        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ClaudeConfigScopes.User, "claude-haiku-4-5", "auto");
         using (client)
         {
             MessageAssert.Equal("auto", vm.DefaultMode, "Persisted auto is preserved, not coerced.");
@@ -78,7 +78,7 @@ public sealed class PermissionsAutoModeGatingTests
     {
         // The high-severity regression: opus IS auto-capable, but auto is userScopeOnly,
         // so at Project scope it's ineligible. It must NOT be silently rewritten to "default".
-        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ConfigScope.Project, "claude-opus-4-8", "auto");
+        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ClaudeConfigScopes.Project, "claude-opus-4-8", "auto");
         using (client)
         {
             MessageAssert.Equal("auto", vm.DefaultMode, "auto at Project scope is preserved.");
@@ -92,7 +92,7 @@ public sealed class PermissionsAutoModeGatingTests
     public void Auto_IsNotOfferedAsAFreshChoice_WhenIneligible()
     {
         // Current mode is 'default' (not auto), so auto is not re-added — it's simply filtered out.
-        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ConfigScope.Project, "claude-opus-4-8", "default");
+        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ClaudeConfigScopes.Project, "claude-opus-4-8", "default");
         using (client)
         {
             MessageAssert.DoesNotContain("auto", ModeValues(vm),
@@ -104,7 +104,7 @@ public sealed class PermissionsAutoModeGatingTests
     [Fact]
     public void NonAutoMode_IsUntouched()
     {
-        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ConfigScope.Project, "claude-haiku-4-5", "acceptEdits");
+        (PermissionsEditorViewModel vm, ClaudeCodeClient client) = Open(ClaudeConfigScopes.Project, "claude-haiku-4-5", "acceptEdits");
         using (client)
         {
             MessageAssert.Equal("acceptEdits", vm.DefaultMode, "Only auto is gated; other modes are unaffected.");

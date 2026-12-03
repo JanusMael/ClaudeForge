@@ -78,7 +78,7 @@ public class FootprintServiceTests : IDisposable
         WriteUnder("projects/repo-a/notes.json", "ignored");
 
         IReadOnlyList<FootprintCategoryStats> rows = await NewService().GetStatsAsync(CancellationToken.None);
-        FootprintCategoryStats transcripts = rows.Single(r => r.Category == FootprintCategory.SessionTranscripts);
+        FootprintCategoryStats transcripts = rows.Single(r => r.Category == NeutralTestArtifactLayout.Transcripts);
         Assert.Equal(3, transcripts.FileCount);
         Assert.Equal(3 + 4 + 2, transcripts.TotalBytes);
     }
@@ -88,7 +88,7 @@ public class FootprintServiceTests : IDisposable
     {
         WriteUnder("history.jsonl", "abcdef");
         IReadOnlyList<FootprintCategoryStats> rows = await NewService().GetStatsAsync(CancellationToken.None);
-        FootprintCategoryStats hist = rows.Single(r => r.Category == FootprintCategory.PromptHistory);
+        FootprintCategoryStats hist = rows.Single(r => r.Category == NeutralTestArtifactLayout.History);
         Assert.Equal(1, hist.FileCount);
         Assert.Equal(6, hist.TotalBytes);
     }
@@ -98,10 +98,10 @@ public class FootprintServiceTests : IDisposable
     {
         // Mirror the only documented skip: SessionTranscripts (<home>/projects).
         IReadOnlyList<FootprintCategoryStats> rows = await NewService().GetStatsAsync(CancellationToken.None);
-        FootprintCategoryStats transcripts = rows.Single(r => r.Category == FootprintCategory.SessionTranscripts);
+        FootprintCategoryStats transcripts = rows.Single(r => r.Category == NeutralTestArtifactLayout.Transcripts);
         Assert.False(transcripts.IsInStandardBackup,
             "Session transcripts must be flagged as NOT in Standard backup.");
-        FootprintCategoryStats hist = rows.Single(r => r.Category == FootprintCategory.PromptHistory);
+        FootprintCategoryStats hist = rows.Single(r => r.Category == NeutralTestArtifactLayout.History);
         Assert.True(hist.IsInStandardBackup,
             "Prompt history must be flagged as IN Standard backup.");
     }
@@ -113,7 +113,7 @@ public class FootprintServiceTests : IDisposable
         WriteUnder("projects/repo/session-1.jsonl");
 
         FootprintService svc = NewService();
-        await svc.DeleteAsync(FootprintCategory.PromptHistory, CancellationToken.None);
+        await svc.DeleteAsync(NeutralTestArtifactLayout.History, CancellationToken.None);
 
         Assert.False(File.Exists(Path.Combine(_home, "history.jsonl")));
         // Sibling category untouched.
@@ -124,7 +124,7 @@ public class FootprintServiceTests : IDisposable
     public async Task DeleteAsync_MissingCategory_NoOps()
     {
         // No files anywhere — DeleteAsync must not throw.
-        await NewService().DeleteAsync(FootprintCategory.Todos, CancellationToken.None);
+        await NewService().DeleteAsync(NeutralTestArtifactLayout.Tasks, CancellationToken.None);
     }
 
     [Fact]
@@ -134,9 +134,9 @@ public class FootprintServiceTests : IDisposable
         WriteUnder("projects/repo/session-2.jsonl", "y");
 
         FootprintService svc = NewService();
-        await svc.DeleteAsync(FootprintCategory.SessionTranscripts, CancellationToken.None);
+        await svc.DeleteAsync(NeutralTestArtifactLayout.Transcripts, CancellationToken.None);
         IReadOnlyList<FootprintCategoryStats> rows = await svc.GetStatsAsync(CancellationToken.None);
-        FootprintCategoryStats transcripts = rows.Single(r => r.Category == FootprintCategory.SessionTranscripts);
+        FootprintCategoryStats transcripts = rows.Single(r => r.Category == NeutralTestArtifactLayout.Transcripts);
         Assert.Equal(0, transcripts.FileCount);
         Assert.Equal(0, transcripts.TotalBytes);
     }
@@ -150,7 +150,7 @@ public class FootprintServiceTests : IDisposable
         WriteUnder("history.jsonl");
 
         await Assert.ThrowsAsync<IOException>(() =>
-            svc.DeleteAsync(FootprintCategory.PromptHistory, CancellationToken.None));
+            svc.DeleteAsync(NeutralTestArtifactLayout.History, CancellationToken.None));
     }
 
     // ── Per-project transcript breakdown (Phase 5 v2) ────────────────────

@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.FileIO;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.Core.Tests.FileIO;
 
@@ -54,7 +55,7 @@ public sealed class ConfigFileLoaderSaveErrorTests : IDisposable
     private SettingsDocument NewDoc(string filePath, bool isReadOnly = false)
     {
         JsonObject root = new() { ["model"] = "sonnet", ["verbose"] = true };
-        return new SettingsDocument(ConfigScope.User, filePath, root, isReadOnly);
+        return new SettingsDocument(NeutralTestProduct.Personal, filePath, root, isReadOnly);
     }
 
     // ── ReadOnly guard ───────────────────────────────────────────────
@@ -152,7 +153,7 @@ public sealed class ConfigFileLoaderSaveErrorTests : IDisposable
             ["//"] = "stale-stamp-from-disk",
             ["model"] = "sonnet",
         };
-        SettingsDocument doc = new(ConfigScope.User, path, root, isReadOnly: false);
+        SettingsDocument doc = new(NeutralTestProduct.Personal, path, root, isReadOnly: false);
         doc.Root["model"] = "opus";
 
         await ConfigFileLoader.SaveAsync(doc, headerComment: "fresh-stamp", ct: TestContext.Current.CancellationToken);
@@ -180,7 +181,7 @@ public sealed class ConfigFileLoaderSaveErrorTests : IDisposable
         const string original = "{\n  // a comment worth keeping\n  \"model\": \"sonnet\"\n}";
         await File.WriteAllTextAsync(path, original, TestContext.Current.CancellationToken);
 
-        DiscoveredFile file = new(ConfigScope.User, "settings", path,
+        DiscoveredFile file = new(NeutralTestProduct.Personal, "settings", path,
                                   Exists: true, IsReadOnly: false);
         SettingsDocument doc = await ConfigFileLoader.LoadAsync(file, TestContext.Current.CancellationToken);
 

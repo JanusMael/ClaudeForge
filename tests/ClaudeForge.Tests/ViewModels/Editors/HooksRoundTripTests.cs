@@ -21,11 +21,11 @@ public class HooksRoundTripTests
 
     private static LayeredValue LayeredWith(JsonObject obj)
     {
-        ScopeEntry entry = new(ConfigScope.User, obj, "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, obj, "/fake");
         return new LayeredValue("hooks", [entry])
         {
             EffectiveValue = obj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
     }
 
@@ -53,8 +53,8 @@ public class HooksRoundTripTests
             },
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PostToolUse");
         Assert.Single(group.Hooks);
@@ -82,8 +82,8 @@ public class HooksRoundTripTests
             },
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         Assert.Equal(2, group.Hooks.Count);
@@ -112,8 +112,8 @@ public class HooksRoundTripTests
             },
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PermissionRequest");
         Assert.Equal(2, group.Hooks.Count);
@@ -135,8 +135,8 @@ public class HooksRoundTripTests
             },
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(obj), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(obj), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "Stop");
         Assert.Single(group.Hooks);
@@ -162,8 +162,8 @@ public class HooksRoundTripTests
             },
         };
 
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(original), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(original), ClaudeConfigScopes.User);
 
         JsonObject? emitted = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(emitted);
@@ -187,8 +187,8 @@ public class HooksRoundTripTests
     [Fact]
     public void RoundTrip_GroupsByMatcher()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         group.AddHookCommand.Execute(null);
@@ -234,8 +234,8 @@ public class HooksRoundTripTests
     [Fact]
     public void AddHook_UrlWithHeaderAndAllowedEnvVar_BothSurviveToJsonValue()
     {
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group = vm.EventGroups.First(g => g.EventName == "PreToolUse");
         group.AddHookCommand.Execute(null);
@@ -287,14 +287,14 @@ public class HooksRoundTripTests
     public void AddHook_UrlWithHeaderAndAllowedEnvVar_SurvivesSdkBackedReload()
     {
         // Build empty workspace + SDK client.
-        SettingsDocument doc = new(ConfigScope.User, "settings.json", new JsonObject(), isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "settings.json", new JsonObject(), isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         using ClaudeCodeClient client = ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, 
-            ws, ConfigScope.User, new SchemaRegistry());
+            ws, ClaudeConfigScopes.User, new SchemaRegistry());
 
         // First editor — populate with a URL hook + header + allowedEnvVar.
-        HooksEditorViewModel vm1 = new(HooksSchema(), ConfigScope.User, client);
-        vm1.LoadFromLayered(new LayeredValue("hooks", []), ConfigScope.User);
+        HooksEditorViewModel vm1 = new(HooksSchema(), ClaudeConfigScopes.User, client);
+        vm1.LoadFromLayered(new LayeredValue("hooks", []), ClaudeConfigScopes.User);
 
         HookEventGroup group1 = vm1.EventGroups.First(g => g.EventName == "PreToolUse");
         group1.AddHookCommand.Execute(null);
@@ -313,7 +313,7 @@ public class HooksRoundTripTests
         // Simulate the live-write SettingsGroupEditorViewModel performs.
         JsonNode? emitted = vm1.ToJsonValue();
         MessageAssert.NotNull(emitted, "Editor must emit hooks JSON.");
-        client.SetValue("hooks", emitted!, ConfigScope.User);
+        client.SetValue("hooks", emitted!, ClaudeConfigScopes.User);
 
         // Pretty-printed snapshot for failure diagnostics.
         string pretty = doc.Root.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
@@ -327,14 +327,14 @@ public class HooksRoundTripTests
             $"workspace.Root must have 'allowedEnvVars' after live-write. Got:\n{pretty}");
 
         // Second editor — fresh load from the same workspace (simulates reload).
-        HooksEditorViewModel vm2 = new(HooksSchema(), ConfigScope.User, client);
+        HooksEditorViewModel vm2 = new(HooksSchema(), ClaudeConfigScopes.User, client);
         LayeredValue layered2 = new("hooks",
-            [new ScopeEntry(ConfigScope.User, doc.Root["hooks"]!, "/fake")])
+            [new ScopeEntry(ClaudeConfigScopes.User, doc.Root["hooks"]!, "/fake")])
         {
             EffectiveValue = doc.Root["hooks"],
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
-        vm2.LoadFromLayered(layered2, ConfigScope.User);
+        vm2.LoadFromLayered(layered2, ClaudeConfigScopes.User);
 
         HookEventGroup group2 = vm2.EventGroups.First(g => g.EventName == "PreToolUse");
         Assert.Single(group2.Hooks);
@@ -401,8 +401,8 @@ public class HooksRoundTripTests
         // HookHeaderEntry must route through OnNestedItemChanged so the
         // Save button enables.  Pre-fix: HookHeaderEntry.PropertyChanged
         // had no subscriber, so the edit was silent.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         MessageAssert.Equal(1, entry.Headers.Count, "precondition: header is loaded");
@@ -420,8 +420,8 @@ public class HooksRoundTripTests
     public void EditingExistingHeaderKeyCell_FiresMarkModified()
     {
         // Same gap as the Value test, but for the Key column.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         vm.IsModified = false;
@@ -439,8 +439,8 @@ public class HooksRoundTripTests
         // (RemoveHeaderCommand) must route through OnNestedCollectionChanged
         // so the Save button enables.  Pre-fix: Headers.CollectionChanged
         // had no subscriber, so the removal was silent.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         HookHeaderEntry hdr = entry.Headers[0];
@@ -460,8 +460,8 @@ public class HooksRoundTripTests
         // AllowedEnvVars items are strings (not INotifyPropertyChanged),
         // so the per-item subscription branch is a no-op — the
         // CollectionChanged subscription is what carries the signal.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         string name = entry.AllowedEnvVars[0];
@@ -484,8 +484,8 @@ public class HooksRoundTripTests
         // Save button would flicker on every keystroke and a typed-but-not-
         // committed entry would falsely enable Save.  AddHeader (which
         // commits the buffer to Headers) is what fires the dirty bit.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         vm.IsModified = false;
@@ -501,8 +501,8 @@ public class HooksRoundTripTests
     public void TypingInNewAllowedEnvVar_DoesNotFireMarkModified()
     {
         // Same filter-rule as the NewHeaderKey test but for the env-var input.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         vm.IsModified = false;
@@ -523,8 +523,8 @@ public class HooksRoundTripTests
         // Either way, the editor ends up modified — but the source of truth
         // is now the CollectionChanged event, not the side-effect of buffer
         // resets.
-        HooksEditorViewModel vm = new(HooksSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ConfigScope.User);
+        HooksEditorViewModel vm = new(HooksSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWith(HooksWithUrlHookAndHeaderAndEnvVar()), ClaudeConfigScopes.User);
 
         HookEntry entry = vm.EventGroups.First(g => g.EventName == "PreToolUse").Hooks[0];
         vm.IsModified = false;

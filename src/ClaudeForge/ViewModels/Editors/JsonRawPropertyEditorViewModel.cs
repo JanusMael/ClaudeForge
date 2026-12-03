@@ -6,6 +6,7 @@ using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 
 namespace Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 
@@ -99,7 +100,7 @@ public partial class JsonRawPropertyEditorViewModel : PropertyEditorViewModel
     // unmodelled complex values; on Reset the user expects to undo unsaved
     // edits, not wipe the entire JSON blob.
     private LayeredValue? _lastLayered;
-    private ConfigScope _lastScope = ConfigScope.Managed;
+    private ConfigScope _lastScope = ClaudeConfigScopes.Managed;
 
     /// <inheritdoc/>
     protected override bool IsLoading => _isLoading;

@@ -63,7 +63,7 @@ public sealed class ClaudeEditorDangerWiringTests
 
         foreach (SchemaNode node in nodes)
         {
-            LibVm.PropertyEditorViewModel editor = factory.Create(node, ConfigScope.User);
+            LibVm.PropertyEditorViewModel editor = factory.Create(node, ClaudeConfigScopes.User);
 
             if (editor.DangerClassifier is null)
             {
@@ -120,7 +120,7 @@ public sealed class ClaudeEditorDangerWiringTests
             $"'{key}' is not a top-level schema node any more, so this registration may be dead — "
             + "check ClaudeEditorFactoryConfig.Register before deleting the row.");
 
-        LibVm.PropertyEditorViewModel editor = factory.Create(node, ConfigScope.User);
+        LibVm.PropertyEditorViewModel editor = factory.Create(node, ClaudeConfigScopes.User);
 
         MessageAssert.Same(ClaudeDangerTable.Settings, editor.DangerClassifier,
             $"The specialised editor for '{key}' ({editor.GetType().Name}) came back without the "
@@ -144,7 +144,7 @@ public sealed class ClaudeEditorDangerWiringTests
         // Code's policy just by forgetting the argument.
         foreach (SchemaNode node in nodes.Take(20))
         {
-            LibVm.PropertyEditorViewModel editor = factory.Create(node, ConfigScope.User);
+            LibVm.PropertyEditorViewModel editor = factory.Create(node, ClaudeConfigScopes.User);
 
             MessageAssert.Null(editor.DangerClassifier,
                 $"'{node.Name}' got a classifier from a factory explicitly built without one.");
@@ -165,7 +165,7 @@ public sealed class ClaudeEditorDangerWiringTests
         IReadOnlyList<SchemaNode> nodes = await TopLevelNodesAsync().ConfigureAwait(false);
 
         SchemaNode node = nodes.First(n => n.Name == "permissions");
-        LibVm.PropertyEditorViewModel editor = factory.Create(node, ConfigScope.User);
+        LibVm.PropertyEditorViewModel editor = factory.Create(node, ClaudeConfigScopes.User);
 
         Assert.Equal(AppSeverity.Critical, editor.Danger.Severity);
         Assert.True(editor.HasDangerSeverity, "The wrapper renders the dot on this flag.");

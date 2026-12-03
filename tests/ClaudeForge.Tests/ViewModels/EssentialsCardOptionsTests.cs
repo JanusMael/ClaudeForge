@@ -51,10 +51,10 @@ public sealed class EssentialsCardOptionsTests
     private static EssentialsViewModel BuildVm()
     {
         JsonObject root = (JsonObject)JsonNode.Parse("{}")!;
-        SettingsDocument doc = new(ConfigScope.User, "user.json", root, isReadOnly: false);
+        SettingsDocument doc = new(ClaudeConfigScopes.User, "user.json", root, isReadOnly: false);
         SettingsWorkspace ws = new([doc], ClaudeMergePolicy.Instance);
         return new EssentialsViewModel(
-            ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ConfigScope.User, schemaRegistry: new SchemaRegistry()),
+            ClaudeCodeClient.FromExistingWorkspace(ClaudeEnvironment.Empty, ws, ClaudeConfigScopes.User, schemaRegistry: new SchemaRegistry()),
             new FakeEnvironmentProvider());
     }
 

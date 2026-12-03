@@ -1,7 +1,5 @@
 # plans/00008 decision 1: every Claude-specific site AgentForge still holds. It may only shrink.
 # Written by ProductNeutralityTests.WriteAllowList; columns are kind, key, count.
-shape	AgentForge.Core	Bennewitz.Ninja.AgentForge.Core.Settings.ScopeLadder::.cctor new ScopeLadder	1
-shape	AgentForge.Sdk	Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCatalog::.cctor new FootprintCatalog	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	.Path(_options.CredentialsPathDisplay)	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	CheckForRunningClaudeProcesses();	1
 words	src/AgentForge.AvaloniaUI.Shell/Backup/BackupRestoreViewModel.cs	private void CheckForRunningClaudeProcesses()	1
@@ -23,5 +21,4 @@ words	src/AgentForge.Core/Backup/RestoreSidecarCleanup.cs	string home = claudeHo
 words	src/AgentForge.Core/Backup/TextRedactor.cs	[GeneratedRegex(@"sk-ant-[A-Za-z0-9_\-]{40,}")]	1
 words	src/AgentForge.Core/Backup/TextRedactor.cs	private static partial Regex AnthropicKeyRegex();	1
 words	src/AgentForge.Core/Backup/TextRedactor.cs	s = AnthropicKeyRegex().Replace(s, JsonRedactor.RedactedMarker);	1
-words	src/AgentForge.Core/Settings/ScopeLadder.cs	"claude",	1
 words	src/AgentForge.Core/Updates/GithubReleaseChecker.cs	public const string DefaultRepository = "JanusMael/ClaudeForge";	1

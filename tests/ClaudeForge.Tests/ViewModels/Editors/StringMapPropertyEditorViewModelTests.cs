@@ -33,7 +33,7 @@ public class StringMapPropertyEditorViewModelTests
 
     private static StringMapPropertyEditorViewModel NewVm(IReadOnlyList<string>? suggestions = null)
     {
-        return new StringMapPropertyEditorViewModel(ComplexSchema(), ConfigScope.User, suggestions);
+        return new StringMapPropertyEditorViewModel(ComplexSchema(), ClaudeConfigScopes.User, suggestions);
     }
 
     // -----------------------------------------------------------------------
@@ -42,7 +42,7 @@ public class StringMapPropertyEditorViewModelTests
     public void Initial_NoLayeredEntry_NoRows_NotModified()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         Assert.Empty(vm.Items);
         Assert.False(vm.IsModified);
@@ -58,7 +58,7 @@ public class StringMapPropertyEditorViewModelTests
             ["sonnet"] = "anthropic.claude-3.5-sonnet",
             ["opus"] = "anthropic.claude-3-opus",
         };
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Equal(2, vm.Items.Count);
         Assert.True(vm.IsModified);
@@ -71,7 +71,7 @@ public class StringMapPropertyEditorViewModelTests
     public void ToJsonValue_RebuildsJsonObject_FromRows()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKeyText = "sonnet";
         vm.NewValueText = "anthropic.claude-3.5-sonnet";
@@ -91,14 +91,14 @@ public class StringMapPropertyEditorViewModelTests
         //   "modelOverrides": "test"
         // Editor must tolerate the shape mismatch and start with no rows.
         StringMapPropertyEditorViewModel vm = NewVm();
-        ScopeEntry entry = new(ConfigScope.User, JsonValue.Create("test"), "/fake");
+        ScopeEntry entry = new(ClaudeConfigScopes.User, JsonValue.Create("test"), "/fake");
         LayeredValue bad = new("modelOverrides", [entry])
         {
             EffectiveValue = JsonValue.Create("test"),
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
-        vm.LoadFromLayered(bad, ConfigScope.User);
+        vm.LoadFromLayered(bad, ClaudeConfigScopes.User);
 
         Assert.Empty(vm.Items);
         Assert.False(vm.IsModified);
@@ -109,7 +109,7 @@ public class StringMapPropertyEditorViewModelTests
     public void Add_FlagsModified_AndPropagatesEntryEdits()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKeyText = "sonnet";
         vm.AddEntryCommand.Execute(null);
@@ -135,7 +135,7 @@ public class StringMapPropertyEditorViewModelTests
     public void Add_DuplicateKey_OverwritesExistingValue()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKeyText = "sonnet";
         vm.NewValueText = "first";
@@ -153,7 +153,7 @@ public class StringMapPropertyEditorViewModelTests
     public void Add_DisabledWhenKeyBlank()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         Assert.False(vm.AddEntryCommand.CanExecute(null), "blank key");
         vm.NewKeyText = "  ";
@@ -171,7 +171,7 @@ public class StringMapPropertyEditorViewModelTests
             ["sonnet"] = "a",
             ["opus"] = "b",
         };
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         int modifiedFireCount = 0;
         vm.PropertyChanged += (_, e) =>
@@ -193,7 +193,7 @@ public class StringMapPropertyEditorViewModelTests
     public void ToJsonValue_SkipsBlankKeys()
     {
         StringMapPropertyEditorViewModel vm = NewVm();
-        vm.LoadFromLayered(Empty(), ConfigScope.User);
+        vm.LoadFromLayered(Empty(), ClaudeConfigScopes.User);
 
         vm.NewKeyText = "sonnet";
         vm.AddEntryCommand.Execute(null);
@@ -212,7 +212,7 @@ public class StringMapPropertyEditorViewModelTests
         // McpServerListEditorViewModelTests for the rationale and pattern.
         StringMapPropertyEditorViewModel vm = NewVm();
         JsonObject obj = new() { ["sonnet"] = "a", ["opus"] = "b" };
-        vm.LoadFromLayered(WithObject("modelOverrides", ConfigScope.User, obj), ConfigScope.User);
+        vm.LoadFromLayered(WithObject("modelOverrides", ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
         MessageAssert.Equal(2, vm.Items.Count, "precondition: load populated 2 rows");
 
         // User edits transient inputs.

@@ -734,7 +734,7 @@ public sealed class BackupEngine
     /// assembly instead of needing a row added here.
     /// </para>
     /// <para>
-    /// ⚠ <b><c>projects</c> is mirrored in <c>FootprintCatalog.Default</c></b> as the one category
+    /// ⚠ <b><c>projects</c> is mirrored in Claude's footprint catalog</b> (<c>ClaudeFootprint</c>) as the one category
     /// with <c>IsInStandardBackup: false</c>, so the Memory page's badge agrees with what a
     /// Standard backup actually does. <c>FootprintCatalogTests</c> asserts it is the only one —
     /// mark a second rule <c>IncludedInFullBackup</c> and that test is the tripwire.

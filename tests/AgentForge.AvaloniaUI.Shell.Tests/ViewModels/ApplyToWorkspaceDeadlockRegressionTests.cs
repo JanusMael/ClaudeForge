@@ -4,6 +4,7 @@ using PropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.Propert
 // reference the library leaf via alias.
 using StringEditor = Bennewitz.Ninja.ScopedEditors.ViewModels.StringPropertyEditorViewModel;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.TestSupport;
+using Bennewitz.Ninja.AgentForge.Testing;
 
 namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 
@@ -64,7 +65,7 @@ public sealed class ApplyToWorkspaceDeadlockRegressionTests
         // intermediate RebuildEditors call — that would replace `editorBefore`
         // with a fresh instance.
         List<SchemaNode> nodes = [MakeNode("model", "model")];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((NeutralTestProduct.Personal, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,new TestEditorFactory(), TestSettingsGroupText.Create());
 
         // Capture the editor instance BEFORE the write.
@@ -100,7 +101,7 @@ public sealed class ApplyToWorkspaceDeadlockRegressionTests
             MakeNode("b", "b"),
             MakeNode("c", "c"),
         ];
-        SettingsWorkspace workspace = MakeWorkspace((ConfigScope.User, "{}"));
+        SettingsWorkspace workspace = MakeWorkspace((NeutralTestProduct.Personal, "{}"));
         SettingsGroupEditorViewModel vm = new("General", nodes, workspace,new TestEditorFactory(), TestSettingsGroupText.Create());
 
         foreach (StringEditor? editor in vm.Editors.Cast<StringEditor>())

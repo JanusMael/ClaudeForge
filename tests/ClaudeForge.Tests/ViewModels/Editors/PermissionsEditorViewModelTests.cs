@@ -41,7 +41,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void InitialState_AllListsEmpty()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         Assert.Empty(vm.AllowList);
         Assert.Empty(vm.DenyList);
         Assert.Empty(vm.AskList);
@@ -51,7 +51,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void AddAllow_AddsToList()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.NewAllowText = "Bash(git status)";
         vm.AddAllowCommand.Execute(null);
 
@@ -63,7 +63,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void AddDeny_NoDuplicates()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.NewDenyText = "Bash(rm -rf *)";
         vm.AddDenyCommand.Execute(null);
         vm.NewDenyText = "Bash(rm -rf *)";
@@ -77,7 +77,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     {
         // Mirrors the AddAllow / AddDeny coverage so the three
         // commands have explicit tests now that they share a body.
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         // Seed a stale error so we can confirm a successful add clears it.
         vm.NewAskError = "previous error";
@@ -97,7 +97,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     {
         // Validates the error-path branch of the shared TryAddRule helper:
         // a malformed rule must populate NewAllowError and not insert into the list.
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.NewAllowText = "NotAToolName(whatever)";
         vm.AddAllowCommand.Execute(null);
 
@@ -111,7 +111,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void RemoveAllow_RemovesEntry()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.NewAllowText = "Edit(*.cs)";
         vm.AddAllowCommand.Execute(null);
         vm.RemoveAllowCommand.Execute(vm.AllowList[0]);
@@ -122,7 +122,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void EditingRuleInline_MarksModifiedAndRoundTripsThroughJson()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.NewAllowText = "Bash(git status)";
         vm.AddAllowCommand.Execute(null);
 
@@ -150,8 +150,8 @@ public class PermissionsEditorViewModelTests : IDisposable
             ["ask"] = new JsonArray { "WebSearch(*)" },
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, obj), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         Assert.Equal("default", vm.DefaultMode);
         Assert.Single(vm.AllowList);
@@ -163,14 +163,14 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void ToJsonValue_ReturnsNull_WhenEmpty()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         Assert.Null(vm.ToJsonValue());
     }
 
     [Fact]
     public void ToJsonValue_IncludesAllLists()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.DefaultMode = "allow";
         vm.NewAllowText = "Bash(git status)";
         vm.AddAllowCommand.Execute(null);
@@ -187,7 +187,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void Reset_ClearsAllLists()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.DefaultMode = "deny";
         vm.NewAllowText = "Bash(ls)";
         vm.AddAllowCommand.Execute(null);
@@ -207,8 +207,8 @@ public class PermissionsEditorViewModelTests : IDisposable
     {
         // A rule already present in the editing scope must not appear in Common Actions.
         JsonObject obj = new() { ["allow"] = new JsonArray { "Read" } };
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, obj), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, obj), ClaudeConfigScopes.User);
 
         List<string> rules = FlattenRules(vm);
         MessageAssert.DoesNotContain("Read", rules,
@@ -226,17 +226,17 @@ public class PermissionsEditorViewModelTests : IDisposable
         // Local scope has no value; User scope has allow:["Bash"].
         ScopeEntry[] entries =
         [
-            new(ConfigScope.Local, null, "/fake-local"),
-            new(ConfigScope.User, userObj, "/fake-user"),
+            new(ClaudeConfigScopes.Local, null, "/fake-local"),
+            new(ClaudeConfigScopes.User, userObj, "/fake-user"),
         ];
         LayeredValue layered = new("permissions", entries)
         {
             EffectiveValue = userObj,
-            EffectiveScope = ConfigScope.User,
+            EffectiveScope = ClaudeConfigScopes.User,
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.Local);
-        vm.LoadFromLayered(layered, ConfigScope.Local);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.Local);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.Local);
 
         // AllowList is empty because Local has no value — but "Bash" must still be hidden.
         MessageAssert.Equal(0, vm.AllowList.Count, "Editing scope (Local) has no allow entries.");
@@ -251,7 +251,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void AddToAllow_ViaCommonActionsCommand_AppendsRuleAndRemovesFromCommonActions()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.AddToAllowCommand.Execute("Read");
 
         Assert.Single(vm.AllowList);
@@ -263,7 +263,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void AddToDeny_ViaCommonActionsCommand_AppendsRuleAndRemovesFromCommonActions()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.AddToDenyCommand.Execute("Write");
 
         Assert.Single(vm.DenyList);
@@ -275,7 +275,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void AddToAsk_ViaCommonActionsCommand_AppendsRuleAndRemovesFromCommonActions()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         vm.AddToAskCommand.Execute("WebFetch");
 
         Assert.Single(vm.AskList);
@@ -287,7 +287,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void RemoveRule_ReappearsInCommonActions()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         // Add "Read" so it disappears from Common Actions.
         vm.AddToAllowCommand.Execute("Read");
@@ -306,7 +306,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     [Fact]
     public void CommonActions_AllGroupsHidden_WhenAllRulesSet()
     {
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         // Add every candidate rule; duplicates are silently ignored by AddAllowCommand.
         foreach (string rule in PermissionsEditorViewModel.AllToolGroups
@@ -350,10 +350,10 @@ public class PermissionsEditorViewModelTests : IDisposable
                 ["allow"] = new JsonArray("from-layered/x"),
                 ["defaultMode"] = "plan",
             };
-            LayeredValue layered = LayeredWithPermissions(ConfigScope.User, divergent);
+            LayeredValue layered = LayeredWithPermissions(ClaudeConfigScopes.User, divergent);
 
-            PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User, client);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User, client);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             MessageAssert.Equal(1, vm.AllowList.Count, "SDK path should yield exactly the SDK-set allow rule.");
             Assert.Equal("Bash(git status)", vm.AllowList[0].Rule);
@@ -387,10 +387,10 @@ public class PermissionsEditorViewModelTests : IDisposable
             ["allow"] = new JsonArray("Bash(echo *)"),
             ["defaultMode"] = "plan",
         };
-        LayeredValue layered = LayeredWithPermissions(ConfigScope.User, legacy);
+        LayeredValue layered = LayeredWithPermissions(ClaudeConfigScopes.User, legacy);
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User, client: null);
-        vm.LoadFromLayered(layered, ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User, client: null);
+        vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
         Assert.Single(vm.AllowList);
         Assert.Equal("Bash(echo *)", vm.AllowList[0].Rule);
@@ -414,8 +414,8 @@ public class PermissionsEditorViewModelTests : IDisposable
         {
             ["allow"] = new JsonArray("Bash(git status)", "Read"),
         };
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, loaded), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         Assert.True(vm.IsModified, "Precondition: load with non-empty allow flags IsModified=true.");
 
         int fired = 0;
@@ -458,8 +458,8 @@ public class PermissionsEditorViewModelTests : IDisposable
             ["deny"] = new JsonArray("Bash(rm -rf *)"),
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, loaded), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         MessageAssert.Equal(3, vm.AllowList.Count, "precondition: 3 allow rules loaded");
         MessageAssert.Equal(1, vm.DenyList.Count, "precondition: 1 deny rule loaded");
         Assert.True(vm.IsModified);
@@ -498,8 +498,8 @@ public class PermissionsEditorViewModelTests : IDisposable
             ["allow"] = new JsonArray("Read"),
         };
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, loaded), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, loaded), ClaudeConfigScopes.User);
         Assert.Single(vm.AllowList);
 
         vm.NewAskText = "Bash(git push *)";
@@ -569,7 +569,7 @@ public class PermissionsEditorViewModelTests : IDisposable
         PlatformInfo.OverrideForDebug(
             EmulatedPlatformInfo.ForId(platformId));
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         Assert.False(vm.ToolActionGroups.Any(g => g.Tool == "WSL"),
             $"WSL group must NOT appear in ToolActionGroups when emulating {platformId}.");
@@ -583,7 +583,7 @@ public class PermissionsEditorViewModelTests : IDisposable
         PlatformInfo.OverrideForDebug(
             EmulatedPlatformInfo.ForId("windows"));
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         ToolActionGroup? wsl = vm.ToolActionGroups.SingleOrDefault(g => g.Tool == "WSL");
         MessageAssert.NotNull(wsl, "WSL group must appear in ToolActionGroups when emulating Windows.");
@@ -602,7 +602,7 @@ public class PermissionsEditorViewModelTests : IDisposable
         PlatformInfo.OverrideForDebug(
             EmulatedPlatformInfo.ForId("linux"));
 
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
         Assert.False(vm.ToolActionGroups.Any(g => g.Tool == "WSL"),
             "Baseline: WSL group absent at construction time on Linux.");
 
@@ -624,7 +624,7 @@ public class PermissionsEditorViewModelTests : IDisposable
         // accordion the user had expanded must survive the rebuild — previously the
         // freshly-built (collapsed) Expander replaced the open one, collapsing it and
         // preventing easy clicks on the category's other buttons.
-        PermissionsEditorViewModel vm = new(PermissionsSchema(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchema(), ClaudeConfigScopes.User);
 
         ToolActionGroup bash = vm.ToolActionGroups.First(t => t.Tool == "Bash" && !t.IsCatchAll);
         bash.IsExpanded = true;
@@ -717,7 +717,7 @@ public class PermissionsEditorViewModelTests : IDisposable
     public void UncoveredSchemaKey_IsAutoSurfacedEditably_NotDroppedToPreservedBag()
     {
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User, client: null, factory);
+        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User, client: null, factory);
 
         // disableAutoMode is not a bespoke-rendered key, so it must be auto-surfaced.
         LibVm.PropertyEditorViewModel? surfaced =
@@ -744,10 +744,10 @@ public class PermissionsEditorViewModelTests : IDisposable
     public void UncoveredSchemaKey_RoundTripsThroughAutoSurfacedEditor()
     {
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User, client: null, factory);
+        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User, client: null, factory);
 
         JsonObject perms = new() { ["disableAutoMode"] = "disable" };
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, perms), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, perms), ClaudeConfigScopes.User);
 
         // Prove the value loaded INTO the auto-surfaced editor — not silently into
         // _preservedFields, which would ALSO round-trip and mask a broken route.
@@ -770,10 +770,10 @@ public class PermissionsEditorViewModelTests : IDisposable
         // The Save-enable payoff: a user edit to an auto-surfaced child must
         // bubble up so SettingsGroupEditorViewModel re-serializes the group.
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User, client: null, factory);
+        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User, client: null, factory);
 
         // Baseline: no permissions value at this scope -> not modified.
-        vm.LoadFromLayered(new LayeredValue("permissions", []), ConfigScope.User);
+        vm.LoadFromLayered(new LayeredValue("permissions", []), ClaudeConfigScopes.User);
         Assert.False(vm.IsModified, "Baseline: an unset scope must not be modified.");
 
         // Simulate the user picking the enum value in the auto-surfaced dropdown.
@@ -793,7 +793,7 @@ public class PermissionsEditorViewModelTests : IDisposable
         // Legacy / test fixtures construct without a factory; nothing is
         // auto-surfaced and behaviour matches the pre-feature editor (the
         // 27 existing fixtures above all use this no-factory path).
-        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User);
+        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User);
         MessageAssert.Equal(0, vm.AutoSurfacedEditors.Count,
             "Without an editor factory the editor must not auto-surface any keys.");
     }
@@ -813,7 +813,7 @@ public class PermissionsEditorViewModelTests : IDisposable
             ],
         };
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PermissionsEditorViewModel vm = new(schema, ConfigScope.User, client: null, factory);
+        PermissionsEditorViewModel vm = new(schema, ClaudeConfigScopes.User, client: null, factory);
 
         LibVm.PropertyEditorViewModel? surfaced =
             vm.AutoSurfacedEditors.SingleOrDefault(e => e.Schema.Name == "futureBlob");
@@ -830,12 +830,12 @@ public class PermissionsEditorViewModelTests : IDisposable
         // right values — the native field owns its key, the auto-surfaced field
         // contributes its own, neither clobbers the other.
         CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User, client: null, factory);
+        PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User, client: null, factory);
         Assert.False(vm.AutoSurfacedEditors.Any(e => e.Schema.Name == "defaultMode"),
             "defaultMode is covered; it must not also be auto-surfaced.");
 
         JsonObject perms = new() { ["defaultMode"] = "default", ["disableAutoMode"] = "disable" };
-        vm.LoadFromLayered(LayeredWithPermissions(ConfigScope.User, perms), ConfigScope.User);
+        vm.LoadFromLayered(LayeredWithPermissions(ClaudeConfigScopes.User, perms), ClaudeConfigScopes.User);
 
         JsonObject? result = vm.ToJsonValue() as JsonObject;
         Assert.NotNull(result);
@@ -867,13 +867,13 @@ public class PermissionsEditorViewModelTests : IDisposable
                 ["allow"] = new JsonArray("Bash(git status)"),
                 ["disableAutoMode"] = "disable",
             };
-            LayeredValue layered = LayeredWithPermissions(ConfigScope.User, perms);
+            LayeredValue layered = LayeredWithPermissions(ClaudeConfigScopes.User, perms);
 
             // The factory only needs to build the generic child editor; pass the
             // SDK client as the VM's read client.
             CompositeEditorFactory factory = ClaudeEditorFactoryConfig.CreateDefault();
-            PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ConfigScope.User, client, factory);
-            vm.LoadFromLayered(layered, ConfigScope.User);
+            PermissionsEditorViewModel vm = new(PermissionsSchemaWithChildren(), ClaudeConfigScopes.User, client, factory);
+            vm.LoadFromLayered(layered, ClaudeConfigScopes.User);
 
             MessageAssert.Equal(1, vm.AllowList.Count, "Rule must come from the SDK accessor.");
             Assert.True(vm.AutoSurfacedEditors.Any(e => e.Schema.Name == "disableAutoMode"),

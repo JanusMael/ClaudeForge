@@ -19,14 +19,18 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Memory;
 /// <see cref="Catalog"/>, <see cref="Definition"/>, <see cref="Id"/> and
 /// <see cref="IsInStandardBackup"/> throw, while <see cref="ToString"/> returns
 /// <see cref="NoCategoryText"/>. Until plans/00008 step 13b a default meant Claude's
-/// <see cref="SessionTranscripts"/>, through a <see langword="null"/> catalog field standing for
-/// <see cref="FootprintCatalog.Default"/> — the encoding <c>ConfigScope</c> dropped in the same
+/// <c>SessionTranscripts</c>, through a <see langword="null"/> catalog field standing for the
+/// default catalog this assembly then held — the encoding <c>ConfigScope</c> dropped in the same
 /// change, for the same reason. Equality stays field-based.
+/// </para>
+/// <para>
+/// ⓘ <b>The SDK names no category.</b> Claude's seven statics and their catalog moved to
+/// <c>ClaudeFootprint</c> in the product's SDK in plans/00008 step 13c.
 /// </para>
 /// <para>
 /// ⛔ <b>A struct cannot appear in a constant pattern, so <c>switch</c> arms had to change shape.</b>
 /// <c>case FootprintCategory.Todos =&gt;</c> no longer compiles; the idiom this repo already uses
-/// for <c>ConfigScope</c> is <c>_ when category == FootprintCategory.Todos =&gt;</c>. That is a
+/// for <c>ConfigScope</c> is <c>_ when category == ClaudeFootprint.Todos =&gt;</c>. That is a
 /// compile error rather than a silent behaviour change, which is the one thing that makes this
 /// conversion safe to do in bulk.
 /// </para>
@@ -73,40 +77,6 @@ public readonly record struct FootprintCategory
 
     /// <summary>Whether the Standard backup mode preserves this category.</summary>
     public bool IsInStandardBackup => Definition.IsInStandardBackup;
-
-    // ── Claude's seven, on the default catalog ─────────────────────────────
-
-    /// <summary><c>~/.claude/projects/&lt;mangled&gt;/*.jsonl</c> — every session transcript.</summary>
-    public static FootprintCategory SessionTranscripts => FootprintCatalog.Default.CategoryAt(0);
-
-    /// <summary><c>~/.claude/sessions/</c>, <c>session-data/</c>, <c>session-env/</c> — session metadata.</summary>
-    public static FootprintCategory SessionMetadata => FootprintCatalog.Default.CategoryAt(1);
-
-    /// <summary><c>~/.claude/history.jsonl</c> — interactive prompt history.</summary>
-    public static FootprintCategory PromptHistory => FootprintCatalog.Default.CategoryAt(2);
-
-    /// <summary><c>~/.claude/bash-commands.log</c> — log of bash invocations.</summary>
-    public static FootprintCategory BashCommandLog => FootprintCatalog.Default.CategoryAt(3);
-
-    /// <summary><c>~/.claude/cost-tracker.log</c> — token-cost telemetry.</summary>
-    public static FootprintCategory CostTrackerLog => FootprintCatalog.Default.CategoryAt(4);
-
-    /// <summary><c>~/.claude/todos/</c> — todo-list snapshots.</summary>
-    public static FootprintCategory Todos => FootprintCatalog.Default.CategoryAt(5);
-
-    /// <summary><c>~/.claude/file-history/</c> — file-edit before/after snapshots.</summary>
-    public static FootprintCategory FileEditHistory => FootprintCatalog.Default.CategoryAt(6);
-
-    /// <summary>
-    /// Every category on the default catalog, in declaration order — the replacement for
-    /// <c>Enum.GetValues&lt;FootprintCategory&gt;()</c>.
-    /// </summary>
-    /// <remarks>
-    /// ⚠ <b>Default catalog only.</b> Product code must enumerate its own
-    /// <see cref="FootprintCatalog.All"/>; this property exists for the Claude call sites that
-    /// already said <c>Enum.GetValues</c> and meant exactly this.
-    /// </remarks>
-    public static IReadOnlyList<FootprintCategory> All => FootprintCatalog.Default.All;
 
     /// <summary>
     /// The former enum member name — <c>"SessionTranscripts"</c>, not the id.
