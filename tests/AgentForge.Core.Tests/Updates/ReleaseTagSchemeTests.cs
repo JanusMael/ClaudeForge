@@ -296,16 +296,14 @@ public sealed class ReleaseTagSchemeTests
         Assert.Equal(GithubReleaseChecker.ReleasesUrlFor("example-owner/example-app"), only.ToString());
     }
 
-    private sealed class RecordingHandler(List<Uri?> asked) : HttpMessageHandler
+    /// <summary>Records each request's URI, then answers as <see cref="FakeHandler"/> does.</summary>
+    private sealed class RecordingHandler(List<Uri?> asked) : DelegatingHandler(new FakeHandler("[]"))
     {
         protected override Task<HttpResponseMessage> SendAsync(
             HttpRequestMessage request, CancellationToken cancellationToken)
         {
             asked.Add(request.RequestUri);
-            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
-            {
-                Content = new StringContent("[]", System.Text.Encoding.UTF8, "application/json"),
-            });
+            return base.SendAsync(request, cancellationToken);
         }
     }
 }
