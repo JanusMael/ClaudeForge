@@ -238,7 +238,7 @@ public sealed class ReleaseTagSchemeTests
     [Fact]
     public void ReleasesUrl_TargetsTheListEndpoint_NotLatest()
     {
-        string url = GithubReleaseChecker.ReleasesUrlFor(GithubReleaseChecker.DefaultRepository);
+        string url = GithubReleaseChecker.ReleasesUrlFor("owner/name");
 
         OrdinalAssert.EndsWith("/releases?per_page=100", url);
         Assert.False(url.Contains("/releases/latest", StringComparison.Ordinal),
@@ -253,6 +253,59 @@ public sealed class ReleaseTagSchemeTests
     {
         using HttpClient http = new(new FakeHandler("[]"));
         Assert.Throws<ArgumentNullException>(
-            () => new GithubReleaseChecker(http, null!));
+            () => new GithubReleaseChecker(http, null!, "https://fake-host/releases"));
+    }
+
+    /// <summary>
+    /// plans/00008 step 14: the releases URL has no default either. It fell back to ClaudeForge's
+    /// repository, so any other app built on this library checked ClaudeForge's releases.
+    /// </summary>
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ReleasesUrlIsRequired(string? releasesUrl)
+    {
+        using HttpClient http = new(new FakeHandler("[]"));
+        Assert.ThrowsAny<ArgumentException>(
+            () => new GithubReleaseChecker(http, ReleaseTagScheme.Unprefixed, releasesUrl!));
+    }
+
+    /// <summary>
+    /// The coordinator asks the repository the app names in <see cref="AppUpdateOptions.Repository"/>,
+    /// not one of its own.
+    /// </summary>
+    [Fact]
+    public async Task Coordinator_AsksTheRepositoryTheAppNames()
+    {
+        List<Uri?> asked = [];
+        AppUpdateCoordinator coordinator = new(
+            new AppUpdateOptions(
+                ProductName: "Neutral",
+                Repository: "example-owner/example-app",
+                Tags: ReleaseTagScheme.Unprefixed,
+                ReleaseTagUrlFormat: "https://example.invalid/{0}",
+                IsAutoCheckEnabled: static () => true,
+                IsSimulatingUpdate: static () => false),
+            new Version(1, 0, 0),
+            () => new HttpClient(new RecordingHandler(asked)));
+
+        await coordinator.CheckManualAsync(TestContext.Current.CancellationToken);
+
+        Uri only = Assert.Single(asked)!;
+        Assert.Equal(GithubReleaseChecker.ReleasesUrlFor("example-owner/example-app"), only.ToString());
+    }
+
+    private sealed class RecordingHandler(List<Uri?> asked) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(
+            HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            asked.Add(request.RequestUri);
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("[]", System.Text.Encoding.UTF8, "application/json"),
+            });
+        }
     }
 }

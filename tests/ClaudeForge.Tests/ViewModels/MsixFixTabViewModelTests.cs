@@ -1,3 +1,4 @@
+using System.Globalization;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Navigation;
 using Bennewitz.Ninja.ClaudeForge.Localization;
@@ -29,7 +30,8 @@ public sealed class MsixFixTabViewModelTests
         public MsixStatus? Status { get; set; }
         public int Probes { get; private set; }
         public int JunctionCalls { get; private set; }
-        public MsixFixResult Result { get; set; } = new(true, "Junction created.");
+        public MsixFixResult Result { get; set; } =
+            new(MsixFixOutcome.Created, NeedsFix.StandardPath, NeedsFix.VirtualisedPath);
         public Action? DuringJunction { get; set; }
 
         public MsixStatus? Probe()
@@ -170,7 +172,7 @@ public sealed class MsixFixTabViewModelTests
     {
         Assert.SkipUnless(OperatingSystem.IsWindows(), "The MSIX fix runs on Windows only.");
 
-        FakeProbe probe = new() { Status = NeedsFix, Result = new MsixFixResult(true, "Junction created: done.") };
+        FakeProbe probe = new() { Status = NeedsFix };
         StubDialogService dialog = new() { ConfirmReturns = true };
         (BackupRestoreViewModel page, MsixFixTabViewModel tab) = Build(probe, dialog);
         page.Refresh();
@@ -188,10 +190,49 @@ public sealed class MsixFixTabViewModelTests
         MessageAssert.Equal(1, probe.JunctionCalls, "A confirmed prompt must create the junction.");
         Assert.True(busyDuring, "The page must be busy while the junction is made.");
         Assert.Equal(Strings.ProgressCreatingJunction, progressDuring);
-        Assert.Equal("Junction created: done.", page.StatusMessage);
+        Assert.Equal(
+            string.Format(CultureInfo.CurrentCulture, Strings.StatusMsixJunctionCreatedFmt,
+                NeedsFix.StandardPath, NeedsFix.VirtualisedPath),
+            page.StatusMessage);
         Assert.False(page.IsBusy);
         Assert.Null(page.ProgressMessage);
         Assert.Same(AlreadyJunctioned, tab.MsixStatus);
         Assert.False(page.ShowExtraTab, "Once fixed, the tab hides itself.");
     }
+
+    /// <summary>
+    /// plans/00008 step 14: every outcome the probe can return is worded from resx, with the
+    /// paths and the OS's own detail in it. The probe returned English sentences before.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(EveryOutcome))]
+    public void Describe_WordsEveryOutcomeFromResx(MsixFixOutcome outcome)
+    {
+        MsixFixResult result = new(outcome, @"C:\s\Claude", @"C:\v\Claude", "os-detail", 5);
+        string expected = outcome switch
+        {
+            MsixFixOutcome.NotWindows => Strings.StatusMsixNotWindows,
+            MsixFixOutcome.NoMsixInstall => Strings.StatusMsixNoInstall,
+            MsixFixOutcome.AlreadyJunctioned => Strings.StatusMsixAlreadyJunctioned,
+            MsixFixOutcome.UnsafePath => Strings.StatusMsixUnsafePath,
+            MsixFixOutcome.MergeFailed => string.Format(CultureInfo.CurrentCulture,
+                Strings.StatusMsixMergeFailedFmt, @"C:\s\Claude", @"C:\v\Claude", "os-detail"),
+            MsixFixOutcome.CmdLaunchFailed => Strings.StatusMsixCmdLaunchFailed,
+            MsixFixOutcome.MklinkFailed => string.Format(CultureInfo.CurrentCulture,
+                Strings.StatusMsixMklinkExitFmt, 5, "os-detail"),
+            MsixFixOutcome.MklinkInvokeFailed => string.Format(CultureInfo.CurrentCulture,
+                Strings.StatusMsixMklinkInvokeFailedFmt, "os-detail"),
+            MsixFixOutcome.StillRealFolder => Strings.StatusMsixStillRealFolder,
+            MsixFixOutcome.Created => string.Format(CultureInfo.CurrentCulture,
+                Strings.StatusMsixJunctionCreatedFmt, @"C:\s\Claude", @"C:\v\Claude"),
+            _ => throw new ArgumentOutOfRangeException(nameof(outcome)),
+        };
+
+        string described = MsixFixTabViewModel.Describe(result);
+
+        Assert.False(string.IsNullOrWhiteSpace(described));
+        Assert.Equal(expected, described);
+    }
+
+    public static TheoryData<MsixFixOutcome> EveryOutcome() => [.. Enum.GetValues<MsixFixOutcome>()];
 }

@@ -106,8 +106,8 @@ class Bennewitz.Ninja.AgentForge.Core.Backup.ExportManifest [sealed]
     System.Collections.Generic.List<System.String> Clients { get;set; }
     System.DateTime CreatedUtc { get;set; }
     System.Int32 SchemaVersion { get;set; }
-    System.Nullable<System.Boolean> LegacyIncludesClaudeCode { get;set; }
-    System.Nullable<System.Boolean> LegacyIncludesClaudeDesktop { get;set; }
+    System.Nullable<System.Boolean> LegacyIncludesCli { get;set; }
+    System.Nullable<System.Boolean> LegacyIncludesDesktop { get;set; }
     System.String AppVersion { get;set; }
     System.String HeaderComment { get;set; }
     System.String Kind { get;set; }
@@ -156,7 +156,7 @@ class Bennewitz.Ninja.AgentForge.Core.Backup.RestoreResult [sealed] implements S
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Backup.RestoreResult left, Bennewitz.Ninja.AgentForge.Core.Backup.RestoreResult right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Backup.RestoreResult left, Bennewitz.Ninja.AgentForge.Core.Backup.RestoreResult right)
 class Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup
-    static Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup+Result Run(System.String claudeHome, System.Action<System.Int32> onProgress = null)
+    static Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup+Result Run(System.String home, System.Action<System.Int32> onProgress = null)
 class Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup+Result [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup+Result>
     .ctor(System.Int32 FilesScanned, System.Int32 FilesDeleted, System.Int64 BytesReclaimed, System.Int32 Failures, System.Collections.Generic.IReadOnlyList<System.String> FailureMessages)
     Bennewitz.Ninja.AgentForge.Core.Backup.RestoreSidecarCleanup+Result <Clone>$()
@@ -576,7 +576,7 @@ class Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateCoordinator [sealed]
     System.Void ResetLatchForTesting()
     static System.Version VersionOf(System.Reflection.Assembly assembly)
 class Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions>
-    .ctor(System.String ProductName, Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme Tags, System.String ReleaseTagUrlFormat, System.Func<System.Boolean> IsAutoCheckEnabled, System.Func<System.Boolean> IsSimulatingUpdate)
+    .ctor(System.String ProductName, System.String Repository, Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme Tags, System.String ReleaseTagUrlFormat, System.Func<System.Boolean> IsAutoCheckEnabled, System.Func<System.Boolean> IsSimulatingUpdate)
     Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions <Clone>$()
     Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme Tags { get;init; }
     System.Boolean Equals(Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions other)
@@ -586,14 +586,14 @@ class Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions [sealed] implemen
     System.Int32 GetHashCode()
     System.String ProductName { get;init; }
     System.String ReleaseTagUrlFormat { get;init; }
+    System.String Repository { get;init; }
     System.String ToString()
-    System.Void Deconstruct(out System.String ProductName, out Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme Tags, out System.String ReleaseTagUrlFormat, out System.Func<System.Boolean> IsAutoCheckEnabled, out System.Func<System.Boolean> IsSimulatingUpdate)
+    System.Void Deconstruct(out System.String ProductName, out System.String Repository, out Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme Tags, out System.String ReleaseTagUrlFormat, out System.Func<System.Boolean> IsAutoCheckEnabled, out System.Func<System.Boolean> IsSimulatingUpdate)
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions left, Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions left, Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions right)
 class Bennewitz.Ninja.AgentForge.Core.Updates.GithubReleaseChecker [sealed]
-    .ctor(System.Net.Http.HttpClient http, Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme tags, System.String releasesUrl = null)
+    .ctor(System.Net.Http.HttpClient http, Bennewitz.Ninja.AgentForge.Core.Updates.ReleaseTagScheme tags, System.String releasesUrl)
     System.Threading.Tasks.Task<Bennewitz.Ninja.AgentForge.Core.Updates.UpdateCheckResult> CheckAsync(System.Version currentVersion, System.Threading.CancellationToken ct)
-    const System.String DefaultRepository
     static System.Boolean TryParseTag(System.String tag, out System.Version version)
     static System.Net.Http.HttpClient CreateDefaultProductionHttpClient(System.String appName, System.String appVersion)
     static System.String ReleasesUrlFor(System.String repository)

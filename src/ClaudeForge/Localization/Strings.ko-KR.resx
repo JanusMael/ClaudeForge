@@ -726,6 +726,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>정션 만들기</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>MSIX 정션을 만드시겠습니까?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>NTFS 정션을 만드시겠습니까: </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> → </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>
+
+표준 경로에 실제 폴더가 이미 있으면 그 내용이 MSIX 경로로 병합된 뒤(충돌 시 MSIX 우선) 삭제됩니다. 관리자 권한은 필요하지 않습니다.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>MSIX 수정은 Windows에서만 적용됩니다.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>Claude Desktop의 MSIX 설치를 찾지 못했습니다.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>정션이 이미 있습니다. 할 일이 없습니다.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>정션 만들기를 중단했습니다. 확인된 경로 중 하나에 mklink 명령줄을 깨뜨릴 cmd.exe 메타 문자가 있습니다. 버그를 신고해 주세요.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>{0}의 내용을 {1}(으)로 병합하지 못했습니다: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>정션을 만들기 위해 cmd.exe를 실행하지 못했습니다.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink가 코드 {0}(으)로 종료되었습니다. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>mklink를 호출하지 못했습니다: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>정션이 만들어진 것처럼 보였지만 표준 경로가 여전히 실제 폴더입니다.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>정션을 만들었습니다: {0} → {1}. 변경 사항을 적용하려면 Claude Desktop을 다시 시작하세요.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

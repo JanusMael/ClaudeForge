@@ -726,6 +726,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>Créer la jonction</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>Créer la jonction MSIX ?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>Créer une jonction NTFS de </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> vers </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value> ?
+
+Si un vrai dossier existe déjà au chemin standard, son contenu sera fusionné dans le chemin MSIX (MSIX l'emporte en cas de conflit), puis supprimé. Aucun droit d'administrateur n'est nécessaire.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>La correction MSIX ne s'applique qu'à Windows.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>Aucune installation MSIX de Claude Desktop détectée.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>Une jonction est déjà en place ; rien à faire.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>Création de la jonction annulée : l'un des chemins résolus contient un métacaractère de cmd.exe qui casserait la ligne de commande de mklink. Veuillez signaler le bogue.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>Impossible de fusionner le contenu de {0} dans {1} : {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>Impossible de lancer cmd.exe pour créer la jonction.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink s'est terminé avec le code {0}. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>Échec de l'appel de mklink : {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>La création de la jonction semblait réussie, mais le chemin standard est toujours un vrai dossier.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>Jonction créée : {0} → {1}. Redémarrez Claude Desktop pour appliquer la modification.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

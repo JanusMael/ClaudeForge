@@ -611,7 +611,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             if (Mode != BackupMode.Sanitized)
             {
                 DialogMessage credMsg = DialogMessage.Builder()
-                                                     .Path(_options.CredentialsPathDisplay)
+                                                     .Path(_options.IncludeCredentialsPathDisplay)
                                                      .Text(_text.TextCredentialsExplainer)
                                                      .Build();
                 bool? include = await _dialogService.ShowConfirmAsync(
@@ -839,7 +839,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             }
 
             // Non-blocking pre-restore warning if Claude is running — files may be locked.
-            CheckForRunningClaudeProcesses();
+            CheckForRunningAgentProcesses();
 
             ProgressMessage = _text.ProgressRestoring;
             Progress<BackupProgress> progress = new(p =>
@@ -1204,10 +1204,6 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     }
 
     /// <summary>
-    /// Replaces the credentials filename with a generic label so it does not flash
-    /// visibly in the progress area during a backup that includes credentials.
-    /// </summary>
-    /// <summary>
     /// The host's wording for a restore phase, or the engine's English when it has none.
     /// </summary>
     /// <remarks>
@@ -1234,19 +1230,38 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
             : p.CurrentItem;
     }
 
-    private static string SanitiseProgressItem(string item)
+    /// <summary>
+    /// Replaces a product's credential file name with a generic label so it does not flash
+    /// visibly in the progress area during a backup that includes credentials.
+    /// </summary>
+    /// <remarks>
+    /// ⚠ <b>Was the literal <c>.credentials.json</c>, Claude Code's file, until plans/00008 step
+    /// 14.</b> Another host's credential file showed by name. The names now come from the page's
+    /// products (<see cref="ProductBackupLayout.CredentialFileName"/>), the same declaration the
+    /// engine uses to decide whether the file is archived at all.
+    /// </remarks>
+    internal string SanitiseProgressItem(string item)
     {
-        return Path.GetFileName(item).Equals(".credentials.json", StringComparison.OrdinalIgnoreCase)
-            ? "credentials file"
-            : item;
+        string name = Path.GetFileName(item);
+        foreach (ProductDescriptor product in _options.Products)
+        {
+            if (product.Backup.CredentialFileName is { } credentialFile
+                && name.Equals(credentialFile, StringComparison.OrdinalIgnoreCase))
+            {
+                return "credentials file";
+            }
+        }
+
+        return item;
     }
 
     /// <summary>
-    /// Sets a non-blocking <see cref="StatusMessage"/> warning when Claude Code or
-    /// Claude Desktop is detected as running. File-lock conflicts during restore are
-    /// still handled individually by <see cref="BackupEngine"/>; this is an early heads-up.
+    /// Sets a non-blocking <see cref="StatusMessage"/> warning when one of the host's agent
+    /// processes (<see cref="BackupPageOptions.AgentProcessNames"/>) is detected as running.
+    /// File-lock conflicts during restore are still handled individually by
+    /// <see cref="BackupEngine"/>; this is an early heads-up.
     /// </summary>
-    private void CheckForRunningClaudeProcesses()
+    private void CheckForRunningAgentProcesses()
     {
         // Process.GetProcessesByName returns IDisposable objects holding native kernel
         // handles. The previous version filtered with `.Where(p => !p.HasExited)` and

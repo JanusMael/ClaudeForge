@@ -32,7 +32,7 @@ internal static class TestBackupPage
     /// <summary>The process names the page warns about. Deliberately not any real agent's.</summary>
     internal static IReadOnlyList<string> AgentProcessNames => ["test-agent", "test-agent-gui"];
 
-    internal const string CredentialsPathDisplay = "~/.test-agent/credentials";
+    internal const string IncludeCredentialsPathDisplay = "~/.test-agent/credentials";
 
     internal static string CheckboxLabelFor(ProductDescriptor product) => "Include " + product.Id;
 
@@ -46,7 +46,7 @@ internal static class TestBackupPage
             Engine = new BackupEngine(DefaultProducts),
             Products = chosen,
             AgentProcessNames = AgentProcessNames,
-            CredentialsPathDisplay = CredentialsPathDisplay,
+            IncludeCredentialsPathDisplay = IncludeCredentialsPathDisplay,
             ProductCheckboxLabel = CheckboxLabelFor,
             Text = Text(chosen),
         };

@@ -717,6 +717,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>Criar junção</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>Criar junção MSIX?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>Criar uma junção NTFS de </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> para </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>?
+
+Se já existir uma pasta real no caminho padrão, o conteúdo dela será mesclado no caminho MSIX (o MSIX prevalece em conflitos) e depois removido. Não são necessários direitos de administrador.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>A correção MSIX só se aplica ao Windows.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>Nenhuma instalação MSIX do Claude Desktop foi detectada.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>Já existe uma junção; nada a fazer.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>Criação da junção cancelada: um dos caminhos resolvidos contém um metacaractere do cmd.exe que quebraria a linha de comando do mklink. Relate o bug, por favor.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>Não foi possível mesclar o conteúdo de {0} em {1}: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>Não foi possível iniciar o cmd.exe para criar a junção.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>O mklink terminou com o código {0}. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>Falha ao invocar o mklink: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>A criação da junção pareceu bem-sucedida, mas o caminho padrão ainda é uma pasta real.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>Junção criada: {0} → {1}. Reinicie o Claude Desktop para que a alteração tenha efeito.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

@@ -38,14 +38,15 @@ public static partial class RestoreSidecarCleanup
         IReadOnlyList<string> FailureMessages);
 
     /// <summary>
-    /// Walk <paramref name="claudeHome"/> recursively and delete every
+    /// Walk <paramref name="home"/> recursively and delete every
     /// file whose name ends with <c>.bak</c> (case-insensitive).  Returns
     /// a <see cref="Result"/> capturing the count + reclaimed bytes +
     /// any per-file failures (locked files, permission denied, etc.).
     /// Best-effort: a single file's failure does not abort the run.
     /// </summary>
-    /// <param name="claudeHome">
-    /// Root directory to walk. ⛔ <b>Required, and it used to default to
+    /// <param name="home">
+    /// Root directory to walk: the product's home. Named <c>claudeHome</c> until plans/00008
+    /// step 14. ⛔ <b>Required, and it used to default to
     /// <c>PlatformPaths.ClaudeHome</c> when null.</b> A neutral type whose default resolves to
     /// Claude data couples a second product to Claude without naming Claude anywhere near the
     /// call site — the shape that made both OpenCode clients report Claude's footprint as their
@@ -58,9 +59,8 @@ public static partial class RestoreSidecarCleanup
     /// CLI can stream a heartbeat for long runs (the user's reported
     /// baseline was 99 307 sidecars).
     /// </param>
-    public static Result Run(string claudeHome, Action<int>? onProgress = null)
+    public static Result Run(string home, Action<int>? onProgress = null)
     {
-        string home = claudeHome;
         if (!Directory.Exists(home))
         {
             return new Result(0, 0, 0, 0, Array.Empty<string>());

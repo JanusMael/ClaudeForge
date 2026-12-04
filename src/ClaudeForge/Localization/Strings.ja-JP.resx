@@ -726,6 +726,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>ジャンクションを作成</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>MSIX ジャンクションを作成しますか?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>NTFS ジャンクションを作成しますか: </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> → </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>
+
+標準パスに実際のフォルダーが既に存在する場合、その内容は MSIX パスに統合され (競合時は MSIX が優先)、その後削除されます。管理者権限は不要です。</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>MSIX の修正は Windows でのみ適用できます。</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>Claude Desktop の MSIX インストールが検出されませんでした。</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>ジャンクションは既に作成済みです。操作は不要です。</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>ジャンクションの作成を中止しました: 解決されたパスのいずれかに、mklink のコマンドラインを壊す cmd.exe のメタ文字が含まれています。バグとして報告してください。</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>{0} の内容を {1} に統合できませんでした: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>ジャンクションを作成するための cmd.exe を起動できませんでした。</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink がコード {0} で終了しました。{1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>mklink を呼び出せませんでした: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>ジャンクションの作成は成功したように見えますが、標準パスはまだ実際のフォルダーです。</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>ジャンクションを作成しました: {0} → {1}。変更を反映するには Claude Desktop を再起動してください。</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

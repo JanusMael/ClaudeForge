@@ -717,6 +717,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>Crear unión (junction)</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>¿Crear unión (junction) MSIX?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>¿Crear una unión (junction) NTFS de </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> a </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>?
+
+Si ya existe una carpeta real en la ruta estándar, su contenido se combinará en la ruta MSIX (MSIX prevalece en caso de conflicto) y después se eliminará. No requiere permisos de administrador.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>La corrección de MSIX solo se aplica en Windows.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>No se detectó ninguna instalación MSIX de Claude Desktop.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>Ya existe una unión (junction); no hay nada que hacer.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>Creación de la unión cancelada: una de las rutas resueltas contiene un metacarácter de cmd.exe que rompería la línea de comandos de mklink. Informe del error, por favor.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>No se pudo combinar el contenido de {0} en {1}: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>No se pudo iniciar cmd.exe para crear la unión.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink terminó con el código {0}. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>No se pudo invocar mklink: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>La creación de la unión pareció correcta, pero la ruta estándar sigue siendo una carpeta real.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>Unión creada: {0} → {1}. Reinicie Claude Desktop para que el cambio surta efecto.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

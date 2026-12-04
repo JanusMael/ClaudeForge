@@ -61,26 +61,14 @@ namespace Bennewitz.Ninja.AgentForge.Core.Updates;
 /// </para>
 ///
 /// <para>
-/// <b>Testability:</b> the <c>releasesUrl</c> parameter on the constructor exists so tests can
-/// point the checker at a fake in-memory URL.  In practice every test injects a fake message
-/// handler anyway, so the URL is mostly cosmetic in tests — but having the override available
-/// makes debugging and integration-style tests (e.g. local-server smoke) tractable without
-/// monkey-patching.
+/// <b>Testability:</b> the <c>releasesUrl</c> parameter is required, so tests point the checker
+/// at a fake in-memory URL.  In practice every test injects a fake message handler anyway, so
+/// the URL is mostly cosmetic in tests — but naming it makes debugging and integration-style
+/// tests (e.g. local-server smoke) tractable without monkey-patching.
 /// </para>
 /// </summary>
 public sealed class GithubReleaseChecker
 {
-    /// <summary>
-    /// The repository that hosts every app in this solution, as <c>owner/name</c>.
-    /// </summary>
-    /// <remarks>
-    /// Hard-coded by design — the check is scoped to ONE repository (the upstream fork that
-    /// publishes signed releases), not a configurable "which fork do I track" setting. This
-    /// names the <i>repository</i>, which several apps share; which releases within it belong
-    /// to the running app is <see cref="ReleaseTagScheme"/>'s question, not this constant's.
-    /// </remarks>
-    public const string DefaultRepository = "JanusMael/ClaudeForge";
-
     private readonly HttpClient _http;
     private readonly string _releasesUrl;
     private readonly ReleaseTagScheme _tags;
@@ -100,13 +88,24 @@ public sealed class GithubReleaseChecker
     /// Two call sites is a cheap price for that not being possible.
     /// </para>
     /// </param>
-    public GithubReleaseChecker(HttpClient http, ReleaseTagScheme tags, string? releasesUrl = null)
+    /// <param name="releasesUrl">
+    /// The releases-list endpoint to read, usually <see cref="ReleasesUrlFor"/> of the app's
+    /// repository.
+    /// <para>
+    /// ⛔ <b>Required since plans/00008 step 14.</b> It defaulted to ClaudeForge's repository,
+    /// which made every app built on this library check ClaudeForge's releases unless it said
+    /// otherwise. The repository is the app's to name, through
+    /// <see cref="AppUpdateOptions.Repository"/>.
+    /// </para>
+    /// </param>
+    public GithubReleaseChecker(HttpClient http, ReleaseTagScheme tags, string releasesUrl)
     {
         ArgumentNullException.ThrowIfNull(http);
         ArgumentNullException.ThrowIfNull(tags);
+        ArgumentException.ThrowIfNullOrWhiteSpace(releasesUrl);
         _http = http;
         _tags = tags;
-        _releasesUrl = releasesUrl ?? ReleasesUrlFor(DefaultRepository);
+        _releasesUrl = releasesUrl;
     }
 
     /// <summary>

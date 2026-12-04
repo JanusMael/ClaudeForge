@@ -7,8 +7,7 @@ namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Platform;
 
 /// <summary>
 /// Covers the process-lifetime cache layered onto
-/// <see cref="ClaudePaths.TryFindClaudeCodeBinary"/> and
-/// <see cref="ClaudePaths.IsClaudeCodeOnPath"/>. Two contracts:
+/// <see cref="ClaudePaths.TryFindClaudeCodeBinary"/>. Two contracts:
 ///
 /// 1. After a first probe, removing the binary on disk does NOT change the
 ///    next probe's result — the cache holds the prior answer until
@@ -91,31 +90,4 @@ public sealed class PlatformPathsCacheTests : IDisposable
             "Post-invalidation probe should reflect the now-empty sandbox.");
     }
 
-    [Fact]
-    public void IsClaudeCodeOnPath_CachesNegativeResult()
-    {
-        // PATH is empty (set by Init), so the bare-name lookup will miss.
-        Assert.False(ClaudePaths.IsClaudeCodeOnPath,
-            "Sanity: empty PATH means claude is not on PATH.");
-
-        // Now create a `claude` binary in a directory and prepend that
-        // directory to PATH. Because IsClaudeCodeOnPath was already
-        // probed-and-cached as false, the new arrangement should NOT change
-        // its return value until we invalidate.
-        string pathDir = Path.Combine(_sandbox, "bin");
-        Directory.CreateDirectory(pathDir);
-        string binaryName = RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? "claude.exe"
-            : "claude";
-        File.WriteAllText(Path.Combine(pathDir, binaryName), string.Empty);
-        Environment.SetEnvironmentVariable("PATH", pathDir);
-
-        Assert.False(ClaudePaths.IsClaudeCodeOnPath,
-            "Negative cache must be honoured until InvalidatePathCache is called.");
-
-        ClaudePaths.InvalidatePathCache();
-
-        Assert.True(ClaudePaths.IsClaudeCodeOnPath,
-            "After invalidation, the next probe should see the binary on PATH.");
-    }
 }

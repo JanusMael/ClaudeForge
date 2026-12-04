@@ -726,6 +726,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>Создать соединение</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>Создать соединение MSIX?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>Создать NTFS-соединение (junction) из </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> в </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>?
+
+Если по стандартному пути уже есть настоящая папка, её содержимое будет объединено с путём MSIX (при конфликте приоритет у MSIX), а затем папка будет удалена. Права администратора не нужны.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>Исправление MSIX применимо только в Windows.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>Установка Claude Desktop из MSIX не обнаружена.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>Соединение уже создано — делать ничего не нужно.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>Создание соединения прервано: один из разрешённых путей содержит метасимвол cmd.exe, который нарушил бы командную строку mklink. Сообщите, пожалуйста, об ошибке.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>Не удалось объединить содержимое {0} с {1}: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>Не удалось запустить cmd.exe для создания соединения.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink завершился с кодом {0}. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>Не удалось вызвать mklink: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>Создание соединения, казалось, прошло успешно, но стандартный путь по-прежнему является настоящей папкой.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>Соединение создано: {0} → {1}. Перезапустите Claude Desktop, чтобы изменение вступило в силу.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

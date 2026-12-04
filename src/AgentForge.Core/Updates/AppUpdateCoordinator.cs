@@ -23,6 +23,11 @@ namespace Bennewitz.Ninja.AgentForge.Core.Updates;
 /// <param name="ProductName">
 /// The app's name, sent in the User-Agent so GitHub's API traffic is attributable.
 /// </param>
+/// <param name="Repository">
+/// The GitHub repository that publishes this app's releases, as <c>owner/name</c>. ⛔ No default:
+/// until plans/00008 step 14 the checker fell back to ClaudeForge's repository, so another app
+/// built on this library checked ClaudeForge's releases unless it said otherwise.
+/// </param>
 /// <param name="Tags">Which releases in the repository belong to this app.</param>
 /// <param name="ReleaseTagUrlFormat">
 /// A format string with one placeholder for the tag, e.g.
@@ -40,6 +45,7 @@ namespace Bennewitz.Ninja.AgentForge.Core.Updates;
 /// </param>
 public sealed record AppUpdateOptions(
     string ProductName,
+    string Repository,
     ReleaseTagScheme Tags,
     string ReleaseTagUrlFormat,
     Func<bool> IsAutoCheckEnabled,
@@ -184,7 +190,8 @@ public sealed class AppUpdateCoordinator
 
     private async Task<UpdateCheckResult> RunLiveCheckAsync(CancellationToken ct)
     {
-        GithubReleaseChecker checker = new(_http.Value, _options.Tags);
+        GithubReleaseChecker checker = new(
+            _http.Value, _options.Tags, GithubReleaseChecker.ReleasesUrlFor(_options.Repository));
         return await checker.CheckAsync(_currentVersion, ct).ConfigureAwait(false);
     }
 

@@ -73,7 +73,7 @@ not change at runtime.
 
 | Property | Used by |
 |---|---|
-| `IsWindows` / `IsMacOS` / `IsLinux` | Branch selection in `ClaudePaths.DesktopConfigPath`, `ClaudePaths.DesktopLogsPath`. Future call sites that pick a path layout, command string, or label per platform. |
+| `IsWindows` / `IsMacOS` / `IsLinux` | Branch selection in `ClaudePaths.DesktopConfigPath`. Future call sites that pick a path layout, command string, or label per platform. |
 | `PlatformId` | Backup manifest tags, structured log fields, About page. |
 | `DisplayName` | About page, error dialogs, anywhere a human-readable platform name needs to appear. |
 | `PathListSeparator` | Splitting a `PATH`-style env var for display or for "is this dir on PATH?" membership checks. |
@@ -92,7 +92,6 @@ respect the `--windows` / `--macos` / `--linux` debug flag:
 |---|---|
 | `PlatformPaths.PlatformId` | The string written into backup manifests (`"windows"` / `"macos"` / `"linux"`). Useful when generating manifest-comparison tests for cross-platform restore. |
 | `ClaudePaths.DesktopConfigPath` | The Desktop config file path shown on the About page and in the Backup section. Emulated macOS shows `~/Library/Application Support/Claude/...`; emulated Linux shows `~/.config/Claude/...`. |
-| `ClaudePaths.DesktopLogsPath` | The Desktop logs path; returns `null` for emulated Linux because Claude Desktop has no persistent log dir on Linux. |
 | `InstallCommandViewModel.ForClaudeCode` | The shell one-liner shown in the install banner (`irm https://claude.ai/install.ps1 \| iex` on emulated Windows; `curl -fsSL https://claude.ai/install.sh \| bash` on emulated macOS / Linux) and the Run-button label (PowerShell vs Terminal). The button itself still launches the real host's terminal — emulation is purely for the displayed copy-paste content. |
 
 Surfaces that **could** be redirected but are not yet refactored — open a
@@ -312,14 +311,12 @@ else
 
 Add a comment explaining **why** the call was redirected — without it the
 next reader cannot tell whether you are gating a real OS API or just
-selecting a UI string. Example from `ClaudePaths.DesktopLogsPath`:
+selecting a UI string. Example from `ClaudePaths.DesktopConfigPath`:
 
 ```csharp
 // Use PlatformInfo.Current rather than RuntimeInformation directly so
 // the --windows / --macos / --linux debug flags can emulate a different
-// platform's path layout for UI testing without rebooting into that OS.
-// The host's Environment.SpecialFolder lookups still resolve against
-// the real OS — emulation only flips the branch selected here.
+// platform's path layout for UI testing.
 ```
 
 **When to NOT redirect:** if the branch fronts a Windows-only API

@@ -66,8 +66,8 @@ public static class PlatformPaths
     /// pipeline in <c>Program.Main</c>). Always resolves to a <c>logs/</c> subdirectory
     /// next to the running executable so log files are immediately visible beside the
     /// application without hunting through OS-specific user-data directories.
-    /// Distinct from any product's own log directory, such as Claude Desktop's
-    /// <c>ClaudePaths.DesktopLogsPath</c>. Directory creation is the caller's responsibility.
+    /// Distinct from any product's own log directory. Directory creation is the caller's
+    /// responsibility.
     /// </summary>
     public static string AppLogsDirectory
     {

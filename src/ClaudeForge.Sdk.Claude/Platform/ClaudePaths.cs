@@ -155,80 +155,8 @@ public static class ClaudePaths
         Path.Combine(ClaudeHome(env), "profiles");
 
 
-    /// <summary>
-    /// <c>claude-backups/</c> beside the resolved home — default location for backup
-    /// <c>.zip</c> archives written by the Backup / Restore feature.
-    /// <para>
-    /// Stored <em>next to</em> the home directory rather than inside it so that
-    /// a catastrophic loss of the config directory (accidental deletion, failed uninstall,
-    /// etc.) does not simultaneously destroy the backups. The engine also explicitly
-    /// skips any <c>backups/</c> subdirectory it encounters inside the home, so even
-    /// if the user points the directory picker back into it, the output
-    /// folder is never recursively included in subsequent archives.
-    /// </para>
-    /// </summary>
-    /// <remarks>
-    /// <para>
-    /// ⭐ <b>A SIBLING of the resolved home, computed rather than fixed.</b> When
-    /// <c>CLAUDE_CONFIG_DIR</c> is unset this is exactly the old <c>~/claude-backups</c>; when it
-    /// is set, the backups follow. A hardcoded path under <see cref="PlatformPaths.UserProfile"/> would break
-    /// the "next to" rationale above the moment the home moved, and would write into the user's
-    /// real profile from a session that had relocated everything else out of it.
-    /// </para>
-    /// <para>
-    /// ⚠ The fallback covers a home with no parent (a filesystem root), which
-    /// <see cref="Directory.GetParent(string)"/> reports as <see langword="null"/>. It is not
-    /// reachable from the default layout, but a hand-set <c>CLAUDE_CONFIG_DIR</c> can produce it
-    /// and a null dereference in a path accessor would take down startup.
-    /// </para>
-    /// </remarks>
-    public static string DefaultBackupDirectory(ClaudeEnvironment env)
-    {
-        string home = ClaudeHome(env);
-        string? parent = Directory.GetParent(home)?.FullName;
-
-        return Path.Combine(parent ?? PlatformPaths.UserProfile, "claude-backups");
-    }
-
-    /// <summary>
-    /// Claude Desktop log directory (platform-specific).
-    /// Windows: <c>%LOCALAPPDATA%\Claude\logs</c>
-    /// macOS:   <c>~/Library/Logs/Claude</c>
-    /// Linux:   (none — standard Claude Desktop has no persistent log dir on Linux)
-    /// </summary>
-    public static string? DesktopLogsPath
-    {
-        get
-        {
-            // Use PlatformInfo.Current rather than RuntimeInformation directly so
-            // the --windows / --macos / --linux debug flags can emulate a different
-            // platform's path layout for UI testing without rebooting into that OS.
-            // The host's Environment.SpecialFolder lookups still resolve against
-            // the real OS — emulation only flips the branch selected here.
-            if (PlatformInfo.Current.IsWindows)
-            {
-                string local = PlatformPaths.TestUserProfileOverride != null
-                    ? Path.Combine(PlatformPaths.TestUserProfileOverride, "AppData", "Local")
-                    : Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
-                return Path.Combine(local, "Claude", "logs");
-            }
-
-            if (PlatformInfo.Current.IsMacOS)
-            {
-                return Path.Combine(PlatformPaths.UserProfile, "Library", "Logs", "Claude");
-            }
-
-            return null;
-        }
-    }
-
     /// <summary>~/.claude.json — Claude Code global config file (home dir, not inside .claude/).</summary>
     public static string ClaudeJsonPath => Path.Combine(PlatformPaths.UserProfile, ".claude.json");
-
-    /// <summary><c>.credentials.json</c> in the resolved home — Claude Code credentials
-    /// (Windows/Linux). On macOS this file does not exist; credentials live in Keychain.</summary>
-    public static string CredentialsPath(ClaudeEnvironment env) =>
-        Path.Combine(ClaudeHome(env), ".credentials.json");
 
     /// <summary>
     /// Parent directory that contains the Desktop config file and (when profiles are used)
@@ -329,12 +257,6 @@ public static class ClaudePaths
         return Path.Combine(ProfilesDirectory(env), profileName, "settings.json");
     }
 
-    /// <summary>Profile CLAUDE.md for the given profile name.</summary>
-    public static string ProfileClaudeMdPath(ClaudeEnvironment env, string profileName)
-    {
-        return Path.Combine(ProfilesDirectory(env), profileName, "CLAUDE.md");
-    }
-
     /// <summary>Profile mcp.json for the given profile name.</summary>
     public static string ProfileMcpPath(ClaudeEnvironment env, string profileName)
     {
@@ -393,8 +315,8 @@ public static class ClaudePaths
     private static readonly AsyncLocal<bool> s_testSuppressClaudeCodeBinaryProbe = new();
 
     /// <summary>
-    /// Test-only switch that makes <see cref="TryFindClaudeCodeBinary"/> and
-    /// <see cref="IsClaudeCodeOnPath"/> report "not found" without probing.
+    /// Test-only switch that makes <see cref="TryFindClaudeCodeBinary"/> report "not found"
+    /// without probing.
     /// The PATH probe reads the real process environment and the system-wide
     /// entries in <c>CanonicalClaudeCodeCandidates</c> are absolute paths, so
     /// neither is redirected by <see cref="PlatformPaths.TestUserProfileOverride"/> — a
@@ -565,15 +487,6 @@ public static class ClaudePaths
     }
 
     /// <summary>
-    /// Returns true when the Claude Code CLI is reachable via the current
-    /// process's PATH. Distinct from <see cref="IsClaudeCodeInstalled"/>,
-    /// which also returns <see langword="true"/> when the binary is present
-    /// at a canonical install location but PATH has not been updated.
-    /// </summary>
-    public static bool IsClaudeCodeOnPath =>
-        !TestSuppressClaudeCodeBinaryProbe && FindFirstOnPath("claude") != null;
-
-    /// <summary>
     /// Returns true when the Claude Code CLI appears to be installed on this machine.
     /// Detection order:
     /// 1. Anywhere on the current PATH (via <see cref="TryFindClaudeCodeBinary"/>).
@@ -583,10 +496,6 @@ public static class ClaudePaths
     /// 3. <c>settings.json</c> exists in the resolved home (CLI was run at least once from
     ///    somewhere we no longer recognise — belt-and-braces fallback).
     /// </summary>
-    /// <remarks>
-    /// ⓘ <b><see cref="IsClaudeCodeOnPath"/> deliberately takes no environment</b>, because it asks
-    /// only about <c>PATH</c>. This one consults the resolved home for its third signal, so it does.
-    /// </remarks>
     public static bool IsClaudeCodeInstalled(ClaudeEnvironment env) =>
         TryFindClaudeCodeBinary(env) is not null ||
         File.Exists(ClaudePaths.UserSettingsPath(env));
@@ -661,7 +570,7 @@ public static class ClaudePaths
     // File.Exists — easily 200+ filesystem stats per call on Windows. Rider's
     // monitoring tab flagged it as a hot path on profile switch because
     // BuildNavigationTree → AboutEditorViewModel construction reads
-    // IsClaudeCodeOnPath / TryFindClaudeCodeBinary several times.
+    // TryFindClaudeCodeBinary several times.
     //
     // Process-lifetime is the right scope:
     //   • PATH is read from the in-process environment block, which the OS

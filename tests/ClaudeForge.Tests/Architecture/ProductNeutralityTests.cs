@@ -9,18 +9,17 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
 /// <summary>
 /// plans/00008, decision 1: the five <c>AgentForge.*</c> libraries know nothing about Claude, and
-/// three guards keep it that way. The words guard holds today's sites on an allow-list that must
-/// match exactly, so a site can be removed (and the list lowered with it) but never added or
-/// re-added; the other two have emptied theirs and allow nothing.
+/// three guards keep it that way. None has an allow-list: any hit is a failure. The only exemption
+/// is decision 5's permanent list of persisted wire strings.
 /// </summary>
 /// <remarks>
 /// <para>
 /// <b>(a) Words.</b> Every non-comment line under <c>src/AgentForge.*</c> is searched for
-/// <c>claude</c>, <c>anthropic</c> and the measured layout literals. The allow-list keys each hit by
-/// file and normalized line text and holds a <b>count</b>, not a set: identical allowed lines already
-/// repeat (<c>ClaudeEnvironment env,</c> in three files), so a set would let one more copy in unseen.
-/// Persisted wire strings that must keep their text so old archives stay readable (decision 5) are a
-/// separate, permanent list, stripped before matching.
+/// <c>claude</c>, <c>anthropic</c> and the measured layout literals. Persisted wire strings that
+/// must keep their text so old archives stay readable (decision 5) are a separate, permanent list,
+/// stripped before matching. ⓘ Until plans/00008 step 14 this guard held the remaining sites on an
+/// allow-list, keyed by file and normalized line text with a count per line, that could only
+/// shrink; step 14 emptied it and removed the mechanism, so there is no list left to grow.
 /// </para>
 /// <para>
 /// <b>(b) Resources.</b> No <c>AgentForge.*.dll</c> embeds a manifest resource other than compiled
@@ -37,16 +36,9 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// target-typed property initializer that a text search for <c>new ScopeLadder(</c> never matches. A
 /// <c>newobj</c> of the constructor is there in every spelling.
 /// </para>
-/// <para>
-/// ⚠ The allow-list is written by <see cref="WriteAllowList"/>, an explicit test that never runs
-/// in the normal suite. Growing the list is visible in review as a diff to the file; the guard's
-/// job is that nothing grows without that diff.
-/// </para>
 /// </remarks>
 public sealed class ProductNeutralityTests
 {
-    private const string AllowListRelative = "tests/ClaudeForge.Tests/Architecture/ProductNeutrality/allow-list.tsv";
-
     private static readonly Regex WordPattern = new(
         @"claude|anthropic|managed-settings|mcp\.json|settings\.local|\.credentials|sk-ant|msix",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
@@ -58,8 +50,8 @@ public sealed class ProductNeutralityTests
     /// <remarks>
     /// ⓘ The legacy archive folders <c>"ClaudeCode"</c> and <c>"ClaudeDesktop"</c> joined in
     /// plans/00008 step 6, when they came to rest in <c>ExportManifest</c> for reading v1 exports.
-    /// Only the literal is exempt: the identifiers that name them stay on the allow-list until
-    /// step 8 stops the engines using the Claude Code folder for per-project data.
+    /// Only the literal is exempt: the C# names around every entry here were made neutral in
+    /// step 14, so a Claude identifier next to one of them is still a failure.
     /// </remarks>
     private static readonly (string File, string Literal)[] PermanentWireStrings =
     [
@@ -70,8 +62,13 @@ public sealed class ProductNeutralityTests
         ("src/AgentForge.Core/Backup/BackupJsonContext.cs", "\"_claudeforge_sanitization_error\""),
     ];
 
+    /// <summary>
+    /// Decision 1(a), with no allow-list since plans/00008 step 14: no non-comment line under
+    /// <c>src/AgentForge.*</c> names Claude, Anthropic or one of Claude's layout literals, except
+    /// decision 5's persisted wire strings.
+    /// </summary>
     [Fact]
-    public void AgentForgeKnowsNothingItsAllowListDoesNotRecord()
+    public void AgentForgeKnowsNothingAboutClaude()
     {
         Dictionary<string, int> current = Measure(out int filesScanned);
 
@@ -79,45 +76,17 @@ public sealed class ProductNeutralityTests
         // report success having measured nothing.
         Assert.True(filesScanned > 50, $"Only {filesScanned} source file(s) under src/AgentForge.* were scanned.");
 
-        Dictionary<string, int> allowed = ReadAllowList();
-
-        List<string> grew = [];
-        List<string> shrank = [];
-        foreach ((string key, int count) in current)
-        {
-            int limit = allowed.GetValueOrDefault(key);
-            if (count > limit)
-            {
-                grew.Add($"  {key}  (now {count}, allowed {limit})");
-            }
-        }
-
-        foreach ((string key, int limit) in allowed)
-        {
-            int count = current.GetValueOrDefault(key);
-            if (count < limit)
-            {
-                shrank.Add($"  {key}  (now {count}, allowed {limit})");
-            }
-        }
-
         StringBuilder message = new();
-        if (grew.Count > 0)
+        message.AppendLine($"{current.Values.Sum()} Claude-specific line(s) in AgentForge. AgentForge must know "
+            + "nothing about Claude (plans/00008 decision 1(a)): move the knowledge to ClaudeForge.Sdk.Claude "
+            + "or behind a seam the product fills. A persisted wire string that old archives need is "
+            + "decision 5's to add, to PermanentWireStrings, not a fix.");
+        foreach ((string key, int count) in current.OrderBy(kv => kv.Key, StringComparer.Ordinal))
         {
-            message.AppendLine($"{grew.Count} Claude-specific site(s) in AgentForge that the allow-list does not hold. "
-                + "AgentForge must not learn anything new about Claude (plans/00008): move the knowledge to "
-                + "ClaudeForge.Sdk.Claude or behind a seam the product fills.");
-            grew.ForEach(line => message.AppendLine(line));
+            message.AppendLine($"  {key}  (x{count})");
         }
 
-        if (shrank.Count > 0)
-        {
-            message.AppendLine($"{shrank.Count} allow-list entr(ies) no longer needed. Lower them in {AllowListRelative} "
-                + "(run the explicit WriteAllowList test), so a removed site cannot come back unseen.");
-            shrank.ForEach(line => message.AppendLine(line));
-        }
-
-        Assert.True(message.Length == 0, message.ToString());
+        Assert.True(current.Count == 0, message.ToString());
     }
 
     /// <summary>
@@ -162,29 +131,6 @@ public sealed class ProductNeutralityTests
             + "A ladder or catalog is a product's data: build it in the product's own assembly and hand "
             + "it over through the client's Scopes or the artifact layout (plans/00008 decision 1(c)):\n"
             + string.Join("\n", constructions));
-    }
-
-    /// <summary>
-    /// Rewrites the allow-list from the tree as it is now. Explicit: it never runs with the suite.
-    /// Run it after REMOVING sites, and read the diff before committing it.
-    /// </summary>
-    [Fact(Explicit = true)]
-    public void WriteAllowList()
-    {
-        Dictionary<string, int> current = Measure(out _);
-        string path = Path.Combine(RepoRoot(), AllowListRelative);
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        StringBuilder text = new();
-        text.AppendLine("# plans/00008 decision 1: every Claude-specific site AgentForge still holds. It may only shrink.");
-        text.AppendLine("# Written by ProductNeutralityTests.WriteAllowList; columns are kind, key, count.");
-        foreach ((string key, int count) in current.OrderBy(kv => kv.Key, StringComparer.Ordinal))
-        {
-            text.Append(key).Append('\t').Append(count).Append('\n');
-        }
-
-        string tmp = path + ".tmp";
-        File.WriteAllText(tmp, text.ToString().Replace("\r\n", "\n"), new UTF8Encoding(false));
-        File.Move(tmp, path, overwrite: true);
     }
 
     private static Dictionary<string, int> Measure(out int filesScanned)
@@ -455,25 +401,6 @@ public sealed class ProductNeutralityTests
         }
 
         return i;
-    }
-
-    private static Dictionary<string, int> ReadAllowList()
-    {
-        string path = Path.Combine(RepoRoot(), AllowListRelative);
-        Assert.True(File.Exists(path), $"{AllowListRelative} is missing.");
-        Dictionary<string, int> allowed = new(StringComparer.Ordinal);
-        foreach (string line in File.ReadAllLines(path))
-        {
-            if (line.Length == 0 || line.StartsWith('#'))
-            {
-                continue;
-            }
-
-            int tab = line.LastIndexOf('\t');
-            allowed[line[..tab]] = int.Parse(line[(tab + 1)..], System.Globalization.CultureInfo.InvariantCulture);
-        }
-
-        return allowed;
     }
 
     private static string RepoRoot()

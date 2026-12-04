@@ -75,6 +75,7 @@ internal static class AppUpdateService
     private static readonly AppUpdateCoordinator Coordinator = new(
         new AppUpdateOptions(
             ProductName: "ClaudeForge",
+            Repository: "JanusMael/ClaudeForge",
             Tags: ReleaseTagScheme.Unprefixed,
             ReleaseTagUrlFormat: "https://github.com/JanusMael/ClaudeForge/releases/tag/{0}",
             // Read fresh on every automatic check, so toggling the Essentials card takes effect
