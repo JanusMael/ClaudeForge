@@ -144,22 +144,22 @@ public sealed class MsixPathProbe
     {
         if (!OperatingSystem.IsWindows())
         {
-            return new MsixFixResult(false, "MSIX fix is only applicable on Windows.");
+            return new MsixFixResult(MsixFixOutcome.NotWindows);
         }
 
         MsixStatus status = Probe();
         if (!status.HasMsixInstall)
         {
-            return new MsixFixResult(false, "No MSIX Claude Desktop install detected.");
-        }
-
-        if (status.IsJunctioned)
-        {
-            return new MsixFixResult(true, "A junction is already in place — nothing to do.");
+            return new MsixFixResult(MsixFixOutcome.NoMsixInstall);
         }
 
         string std = status.StandardPath!;
         string msix = status.VirtualisedPath!;
+
+        if (status.IsJunctioned)
+        {
+            return new MsixFixResult(MsixFixOutcome.AlreadyJunctioned, std, msix);
+        }
 
         // Cmd metacharacter injection defence: the `mklink` call below passes these
         // paths to cmd.exe as quoted arguments inside a /c string.  A path that
@@ -174,9 +174,7 @@ public sealed class MsixPathProbe
         // does not bypass cmd's own parser.
         if (HasCmdMetachars(std) || HasCmdMetachars(msix))
         {
-            return new MsixFixResult(false,
-                "Junction creation aborted: one of the resolved paths contains a cmd.exe metacharacter " +
-                "that would break the mklink command line. Please raise a bug report.");
+            return new MsixFixResult(MsixFixOutcome.UnsafePath, std, msix);
         }
 
         // 1) Merge any files that exist at the standard path into the MSIX path
@@ -190,8 +188,7 @@ public sealed class MsixPathProbe
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
-                return new MsixFixResult(false,
-                    $"Could not merge contents from {std} into {msix}: {ex.Message}");
+                return new MsixFixResult(MsixFixOutcome.MergeFailed, std, msix, ex.Message);
             }
         }
 
@@ -211,7 +208,7 @@ public sealed class MsixPathProbe
             using Process? proc = Process.Start(psi);
             if (proc == null)
             {
-                return new MsixFixResult(false, "Could not launch cmd.exe to create the junction.");
+                return new MsixFixResult(MsixFixOutcome.CmdLaunchFailed, std, msix);
             }
 
             await proc.WaitForExitAsync(ct).ConfigureAwait(false);
@@ -219,23 +216,20 @@ public sealed class MsixPathProbe
             if (proc.ExitCode != 0)
             {
                 string stderr = await proc.StandardError.ReadToEndAsync(ct).ConfigureAwait(false);
-                return new MsixFixResult(false,
-                    $"mklink exited with code {proc.ExitCode}. {stderr.Trim()}");
+                return new MsixFixResult(MsixFixOutcome.MklinkFailed, std, msix, stderr.Trim(), proc.ExitCode);
             }
         }
         catch (Exception ex) when (ex is Win32Exception or InvalidOperationException)
         {
-            return new MsixFixResult(false, $"Failed to invoke mklink: {ex.Message}");
+            return new MsixFixResult(MsixFixOutcome.MklinkInvokeFailed, std, msix, ex.Message);
         }
 
         if (!IsReparsePoint(std))
         {
-            return new MsixFixResult(false,
-                "Junction creation appeared to succeed but the standard path is still a real folder.");
+            return new MsixFixResult(MsixFixOutcome.StillRealFolder, std, msix);
         }
 
-        return new MsixFixResult(true,
-            $"Junction created: {std} → {msix}. Restart Claude Desktop for the change to take effect.");
+        return new MsixFixResult(MsixFixOutcome.Created, std, msix);
     }
 
     /// <summary>
@@ -284,5 +278,59 @@ public sealed record MsixStatus(
     bool IsJunctioned,
     bool NeedsFix);
 
+/// <summary>How <see cref="MsixPathProbe.CreateJunctionAsync"/> ended.</summary>
+public enum MsixFixOutcome
+{
+    /// <summary>Not Windows: there is nothing to fix.</summary>
+    NotWindows,
+
+    /// <summary>No MSIX install of Claude Desktop was found.</summary>
+    NoMsixInstall,
+
+    /// <summary>The junction was already in place. A success: nothing needed doing.</summary>
+    AlreadyJunctioned,
+
+    /// <summary>A path holds a <c>cmd.exe</c> metacharacter, so <c>mklink</c> was not run.</summary>
+    UnsafePath,
+
+    /// <summary>The real folder at the standard path could not be merged into the MSIX path.</summary>
+    MergeFailed,
+
+    /// <summary><c>cmd.exe</c> could not be started.</summary>
+    CmdLaunchFailed,
+
+    /// <summary><c>mklink</c> exited non-zero; <see cref="MsixFixResult.ExitCode"/> says with what.</summary>
+    MklinkFailed,
+
+    /// <summary>Starting <c>mklink</c> threw.</summary>
+    MklinkInvokeFailed,
+
+    /// <summary><c>mklink</c> reported success but the standard path is still a real folder.</summary>
+    StillRealFolder,
+
+    /// <summary>The junction was created.</summary>
+    Created,
+}
+
 /// <summary>Outcome of <see cref="MsixPathProbe.CreateJunctionAsync"/>.</summary>
-public sealed record MsixFixResult(bool Succeeded, string Message);
+/// <remarks>
+/// ⓘ <b>An outcome, not a sentence, since plans/00008 step 14.</b> This carried an English
+/// <c>Message</c>, which the Backup / Restore page showed as-is in every UI language. The app
+/// now words it from its own resx (<c>MsixFixTabViewModel</c>); the record carries only what the
+/// wording needs.
+/// </remarks>
+/// <param name="Outcome">How the attempt ended.</param>
+/// <param name="StandardPath">The standard AppData path the junction is made at, once known.</param>
+/// <param name="VirtualisedPath">The MSIX path it points to, once known.</param>
+/// <param name="Detail">The OS's own text for a failure: an exception message or <c>mklink</c>'s stderr.</param>
+/// <param name="ExitCode"><c>mklink</c>'s exit code, for <see cref="MsixFixOutcome.MklinkFailed"/>.</param>
+public sealed record MsixFixResult(
+    MsixFixOutcome Outcome,
+    string? StandardPath = null,
+    string? VirtualisedPath = null,
+    string? Detail = null,
+    int? ExitCode = null)
+{
+    /// <summary>Whether the standard path is now a junction to the MSIX path.</summary>
+    public bool Succeeded => Outcome is MsixFixOutcome.Created or MsixFixOutcome.AlreadyJunctioned;
+}

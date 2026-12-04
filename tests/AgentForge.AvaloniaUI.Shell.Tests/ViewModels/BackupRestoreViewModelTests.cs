@@ -50,6 +50,30 @@ public sealed class BackupRestoreViewModelTests
             "Refresh should mirror the remembered credential choice into the checkbox.");
     }
 
+    /// <summary>
+    /// plans/00008 step 14: the progress line hides the host's own credential file, named by its
+    /// products, and no longer one product's file by a literal.
+    /// </summary>
+    [Fact]
+    public void ProgressItem_HidesTheProductsCredentialFile_AndOnlyThat()
+    {
+        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
+        string dir = Path.Combine("home", ".test-agent");
+
+        Assert.Equal("credentials file",
+            vm.SanitiseProgressItem(Path.Combine(dir, NeutralTestProduct.CredentialFileName)));
+        Assert.Equal("credentials file",
+            vm.SanitiseProgressItem(Path.Combine(dir, NeutralTestProduct.CredentialFileName.ToUpperInvariant())));
+
+        // Another product's credential file name is an ordinary file to this host: the page used to
+        // hide Claude Code's by name whatever the host was.
+        string foreign = Path.Combine(dir, ".credentials.json");
+        Assert.Equal(foreign, vm.SanitiseProgressItem(foreign));
+
+        string ordinary = Path.Combine(dir, "settings.json");
+        Assert.Equal(ordinary, vm.SanitiseProgressItem(ordinary));
+    }
+
     [Fact]
     public void Refresh_NullPreferenceLeavesCheckboxUnchecked()
     {

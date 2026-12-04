@@ -157,12 +157,6 @@ public sealed class ClaudeCodeDetectionTests : IDisposable
     }
 
     [Fact]
-    public void IsClaudeCodeOnPath_ReturnsFalseWhenPathEmpty()
-    {
-        Assert.False(ClaudePaths.IsClaudeCodeOnPath);
-    }
-
-    [Fact]
     public void IsClaudeCodeInstalled_TrueWhenCanonicalExistsEvenIfNotOnPath()
     {
         string localDir = Path.Combine(_sandbox, ".claude", "local");
@@ -323,7 +317,6 @@ public sealed class ClaudeCodeDetectionTests : IDisposable
             ClaudePaths.TestSuppressClaudeCodeBinaryProbe = true;
 
             Assert.Null(ClaudePaths.TryFindClaudeCodeBinary(ClaudeEnvironment.Empty));
-            Assert.False(ClaudePaths.IsClaudeCodeOnPath);
             Assert.False(ClaudePaths.IsClaudeCodeInstalled(ClaudeEnvironment.Empty));
 
             // The suppressed calls must not have stored a negative result in
@@ -334,7 +327,6 @@ public sealed class ClaudeCodeDetectionTests : IDisposable
             ClaudePaths.ClaudeCodeLocation? result = ClaudePaths.TryFindClaudeCodeBinary(ClaudeEnvironment.Empty);
             Assert.NotNull(result);
             Assert.True(result!.IsOnPath);
-            Assert.True(ClaudePaths.IsClaudeCodeOnPath);
         }
         finally
         {

@@ -727,6 +727,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>创建联接</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>创建 MSIX 联接？</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>是否创建 NTFS 联接：</value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> → </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>？
+
+如果标准路径下已存在真实文件夹，其内容将合并到 MSIX 路径（冲突时以 MSIX 为准），然后删除该文件夹。此操作不需要管理员权限。</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>MSIX 修复仅适用于 Windows。</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>未检测到 Claude Desktop 的 MSIX 安装。</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>联接已存在，无需操作。</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>已中止创建联接：某个解析后的路径包含 cmd.exe 元字符，会破坏 mklink 命令行。请提交错误报告。</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>无法将 {0} 的内容合并到 {1}：{2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>无法启动 cmd.exe 来创建联接。</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink 退出，代码为 {0}。{1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>调用 mklink 失败：{0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>联接创建看似成功，但标准路径仍是真实文件夹。</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>已创建联接：{0} → {1}。请重新启动 Claude Desktop 以使更改生效。</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

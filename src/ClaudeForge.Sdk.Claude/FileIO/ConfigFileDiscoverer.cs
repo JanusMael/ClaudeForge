@@ -148,34 +148,6 @@ public static class ConfigFileDiscoverer
         return files;
     }
 
-    /// <summary>
-    /// Returns all profile config files for all discovered profiles.
-    /// </summary>
-    public static IReadOnlyList<DiscoveredFile> DiscoverProfiles(ClaudeEnvironment env)
-    {
-        List<DiscoveredFile> files = [];
-        foreach (string profile in ClaudePaths.DiscoverProfiles(env))
-        {
-            files.Add(new DiscoveredFile(
-                ClaudeConfigScopes.User,
-                ConfigFileType.ProfileSettings,
-                ClaudePaths.ProfileSettingsPath(env, profile),
-                File.Exists(ClaudePaths.ProfileSettingsPath(env, profile)),
-                IsReadOnly: false,
-                ProfileName: profile));
-
-            files.Add(new DiscoveredFile(
-                ClaudeConfigScopes.User,
-                ConfigFileType.ProfileMcp,
-                ClaudePaths.ProfileMcpPath(env, profile),
-                File.Exists(ClaudePaths.ProfileMcpPath(env, profile)),
-                IsReadOnly: false,
-                ProfileName: profile));
-        }
-
-        return files;
-    }
-
     private static DiscoveredFile Describe(ConfigScope scope, string type, string path, bool readOnly)
     {
         bool exists = File.Exists(path);

@@ -582,7 +582,7 @@ public sealed class BackupEngine
     {
         string name = Path.GetFileName(sourcePath);
         SanitizationErrorPlaceholder record = new(
-            ClaudeForgeSanitizationError: reason,
+            SanitizationError: reason,
             File: name);
         return JsonSerializer.Serialize(record,
             BackupJsonContext.Default.SanitizationErrorPlaceholder);

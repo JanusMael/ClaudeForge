@@ -862,6 +862,15 @@ namespace Bennewitz.Ninja.ClaudeForge.Localization {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Create MSIX junction?.
+        /// </summary>
+        public static string DialogTitleCreateMsixJunction {
+            get {
+                return ResourceManager.GetString("DialogTitleCreateMsixJunction", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to These hook events aren't recognised by the current schema (they may be deprecated or misspelled) and are preserved as-is: {0}.
         /// </summary>
         public static string LabelHooksUnrecognizedEventsFmt {
@@ -3502,6 +3511,123 @@ namespace Bennewitz.Ninja.ClaudeForge.Localization {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to A junction is already in place — nothing to do..
+        /// </summary>
+        public static string StatusMsixAlreadyJunctioned {
+            get {
+                return ResourceManager.GetString("StatusMsixAlreadyJunctioned", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not launch cmd.exe to create the junction..
+        /// </summary>
+        public static string StatusMsixCmdLaunchFailed {
+            get {
+                return ResourceManager.GetString("StatusMsixCmdLaunchFailed", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Junction created: {0} → {1}. Restart Claude Desktop for the change to take effect..
+        /// </summary>
+        public static string StatusMsixJunctionCreatedFmt {
+            get {
+                return ResourceManager.GetString("StatusMsixJunctionCreatedFmt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Could not merge contents from {0} into {1}: {2}.
+        /// </summary>
+        public static string StatusMsixMergeFailedFmt {
+            get {
+                return ResourceManager.GetString("StatusMsixMergeFailedFmt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to mklink exited with code {0}. {1}.
+        /// </summary>
+        public static string StatusMsixMklinkExitFmt {
+            get {
+                return ResourceManager.GetString("StatusMsixMklinkExitFmt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Failed to invoke mklink: {0}.
+        /// </summary>
+        public static string StatusMsixMklinkInvokeFailedFmt {
+            get {
+                return ResourceManager.GetString("StatusMsixMklinkInvokeFailedFmt", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to No MSIX Claude Desktop install detected..
+        /// </summary>
+        public static string StatusMsixNoInstall {
+            get {
+                return ResourceManager.GetString("StatusMsixNoInstall", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to MSIX fix is only applicable on Windows..
+        /// </summary>
+        public static string StatusMsixNotWindows {
+            get {
+                return ResourceManager.GetString("StatusMsixNotWindows", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Junction creation appeared to succeed but the standard path is still a real folder..
+        /// </summary>
+        public static string StatusMsixStillRealFolder {
+            get {
+                return ResourceManager.GetString("StatusMsixStillRealFolder", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Junction creation aborted: one of the resolved paths contains a cmd.exe metacharacter that would break the mklink command line. Please raise a bug report..
+        /// </summary>
+        public static string StatusMsixUnsafePath {
+            get {
+                return ResourceManager.GetString("StatusMsixUnsafePath", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to to.
+        /// </summary>
+        public static string TextMsixJunctionPromptMiddle {
+            get {
+                return ResourceManager.GetString("TextMsixJunctionPromptMiddle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Create an NTFS junction from.
+        /// </summary>
+        public static string TextMsixJunctionPromptPrefix {
+            get {
+                return ResourceManager.GetString("TextMsixJunctionPromptPrefix", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to ?.
+        /// </summary>
+        public static string TextMsixJunctionPromptSuffix {
+            get {
+                return ResourceManager.GetString("TextMsixJunctionPromptSuffix", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to The JSON configuration files themselves.
         /// </summary>

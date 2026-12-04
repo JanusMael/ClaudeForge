@@ -4,12 +4,12 @@ using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests.Platform;
 
 /// <summary>
-/// Claude Desktop's paths under the <c>--windows</c> / <c>--macos</c> / <c>--linux</c> emulation,
-/// and their distance from the app's own log directory.
+/// Claude Desktop's paths under the <c>--windows</c> / <c>--macos</c> / <c>--linux</c> emulation.
 /// </summary>
 /// <remarks>
 /// ⓘ Moved from <c>AgentForge.Core.Tests</c>' <c>PlatformInfoTests</c> and
-/// <c>AppLogsDirectoryTests</c> in plans/00008 step 11, with the paths they assert.
+/// <c>AppLogsDirectoryTests</c> in plans/00008 step 11, with the paths they assert. The two tests
+/// of <c>DesktopLogsPath</c> left with it in step 14 (decision 7): nothing in the app read it.
 /// </remarks>
 // PlatformInfo.Current is a PROCESS-WIDE static, so this class runs with the others that set it.
 [Collection("DoNotParallelize")]
@@ -51,25 +51,4 @@ public sealed class ClaudePathsPlatformTests : IDisposable
             $"Expected emulated-macOS path layout, got '{path}'.");
     }
 
-    [Fact]
-    public void PlatformPaths_DesktopLogsPath_RespectsEmulatedLinux()
-    {
-        // Linux: Claude Desktop has no persistent log dir → DesktopLogsPath returns null.
-        PlatformInfo.OverrideForDebug(EmulatedPlatformInfo.ForId("linux"));
-        Assert.Null(ClaudePaths.DesktopLogsPath);
-    }
-
-    [Fact]
-    public void AppLogsDirectory_IsDistinctFromDesktopLogsPath()
-    {
-        // Safety rail: we must never alias Anthropic's Claude Desktop log directory.
-        string app = PlatformPaths.AppLogsDirectory;
-        string? desktop = ClaudePaths.DesktopLogsPath;
-
-        if (desktop is not null)
-        {
-            MessageAssert.NotEqual(desktop, app,
-                $"AppLogsDirectory must not equal DesktopLogsPath. Both were '{app}'.");
-        }
-    }
 }

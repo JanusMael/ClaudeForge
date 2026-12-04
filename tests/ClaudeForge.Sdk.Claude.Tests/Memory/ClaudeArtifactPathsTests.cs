@@ -90,7 +90,11 @@ public sealed class ClaudeArtifactPathsTests : IDisposable
             ClaudePaths.ManagedSettingsDropInDir, paths.ManagedSettingsDropInDir,
             nameof(paths.ManagedSettingsDropInDir));
         MessageAssert.Equal(ClaudePaths.ClaudeJsonPath, paths.ClaudeJsonPath, nameof(paths.ClaudeJsonPath));
-        MessageAssert.Equal(ClaudePaths.CredentialsPath(ClaudeEnvironment.Empty), paths.CredentialsPath, nameof(paths.CredentialsPath));
+        // ClaudePaths.CredentialsPath was decision 7's dead member and left in plans/00008 step 14;
+        // the file it named is asserted directly.
+        MessageAssert.Equal(
+            Path.Combine(ClaudePaths.ClaudeHome(ClaudeEnvironment.Empty), ".credentials.json"),
+            paths.CredentialsPath, nameof(paths.CredentialsPath));
     }
 
     [Fact]
@@ -291,7 +295,8 @@ public sealed class ClaudeArtifactPathsTests : IDisposable
                 ClaudePaths.UserSettingsPath(env), paths.UserSettingsPath, nameof(paths.UserSettingsPath));
             MessageAssert.Equal(ClaudePaths.UserMcpPath(env), paths.UserMcpPath, nameof(paths.UserMcpPath));
             MessageAssert.Equal(
-                ClaudePaths.CredentialsPath(env), paths.CredentialsPath, nameof(paths.CredentialsPath));
+                Path.Combine(ClaudePaths.ClaudeHome(env), ".credentials.json"), paths.CredentialsPath,
+                nameof(paths.CredentialsPath));
         }
         finally
         {

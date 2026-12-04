@@ -83,12 +83,12 @@ public sealed class ExportManifest
     /// </summary>
     [JsonPropertyName("includesClaudeCode")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? LegacyIncludesClaudeCode { get; set; }
+    public bool? LegacyIncludesCli { get; set; }
 
-    /// <inheritdoc cref="LegacyIncludesClaudeCode"/>
+    /// <inheritdoc cref="LegacyIncludesCli"/>
     [JsonPropertyName("includesClaudeDesktop")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
-    public bool? LegacyIncludesClaudeDesktop { get; set; }
+    public bool? LegacyIncludesDesktop { get; set; }
 
     /// <summary>Human-readable note written into the "//" field of each JSON body.</summary>
     [JsonPropertyName("headerComment")]
@@ -107,8 +107,8 @@ public sealed class ExportManifest
     /// users' disks</i>, and the boolean → folder mapping is cheap to write now and
     /// archaeology later. Second, without a read path the written shape cannot be
     /// round-trip tested at all, so v1 tolerance would be an untested claim. When v1
-    /// archives are old enough to abandon, delete <see cref="LegacyIncludesClaudeCode"/>,
-    /// <see cref="LegacyIncludesClaudeDesktop"/> and the v1 branch below <i>together</i>.
+    /// archives are old enough to abandon, delete <see cref="LegacyIncludesCli"/>,
+    /// <see cref="LegacyIncludesDesktop"/> and the v1 branch below <i>together</i>.
     /// </para>
     /// <para>
     /// The <see cref="Kind"/> check is the mirror of the one in
@@ -166,7 +166,7 @@ public sealed class ExportManifest
     /// from "present and false", which the nullable backing fields exist to preserve.
     /// </summary>
     private bool HasLegacyProductFields =>
-        LegacyIncludesClaudeCode.HasValue || LegacyIncludesClaudeDesktop.HasValue;
+        LegacyIncludesCli.HasValue || LegacyIncludesDesktop.HasValue;
 
     /// <summary>
     /// The v1 booleans expressed as archive folder names.
@@ -189,14 +189,14 @@ public sealed class ExportManifest
     private static List<string> LegacyProductFolders(ExportManifest manifest)
     {
         List<string> folders = new(2);
-        if (manifest.LegacyIncludesClaudeCode == true)
+        if (manifest.LegacyIncludesCli == true)
         {
-            folders.Add(LegacyClaudeCodeFolder);
+            folders.Add(LegacyCliFolder);
         }
 
-        if (manifest.LegacyIncludesClaudeDesktop == true)
+        if (manifest.LegacyIncludesDesktop == true)
         {
-            folders.Add(LegacyClaudeDesktopFolder);
+            folders.Add(LegacyDesktopFolder);
         }
 
         return folders;
@@ -207,14 +207,14 @@ public sealed class ExportManifest
     /// string: see <see cref="LegacyProductFolders"/>.
     /// </summary>
     /// <remarks>
-    /// ⚠ Also where the backup and restore engines find Claude Code's per-project data, until
-    /// plans/00008 step 8 gives a product's layout its own per-project items.
+    /// ⓘ The C# names of the v1 members say <i>CLI</i> and <i>desktop</i> rather than the
+    /// product's, since plans/00008 step 14; the JSON names and folder strings are unchanged.
     /// </remarks>
-    internal static readonly string LegacyClaudeCodeFolder = "ClaudeCode";
+    internal static readonly string LegacyCliFolder = "ClaudeCode";
 
     /// <summary>
     /// The archive folder a v1 export's <c>includesClaudeDesktop</c> stands for. A persisted
     /// wire string: see <see cref="LegacyProductFolders"/>.
     /// </summary>
-    internal static readonly string LegacyClaudeDesktopFolder = "ClaudeDesktop";
+    internal static readonly string LegacyDesktopFolder = "ClaudeDesktop";
 }

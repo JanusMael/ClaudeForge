@@ -63,8 +63,12 @@ public sealed record BackupPageOptions
     /// archives have never contained, while the data actually at stake is
     /// <c>opencode.db</c> and its two SQLite sidecars. A prompt that names the wrong file is worse
     /// than a vague one: the user's "omit" or "include" is a decision about something else.
+    /// <para>
+    /// ⓘ Named <c>CredentialsPathDisplay</c> until plans/00008 step 14, renamed after the prompt it
+    /// feeds (<see cref="BackupPageText.DialogTitleIncludeCredentials"/>).
+    /// </para>
     /// </remarks>
-    public required string CredentialsPathDisplay { get; init; }
+    public required string IncludeCredentialsPathDisplay { get; init; }
 
     /// <summary>
     /// The localized include-in-backup checkbox label for a product.

@@ -915,7 +915,48 @@ step 3. The items below are kept in order; those marked ✅ are done.
    baseline the 15 statics, in `2026.4.1204`). ✅ **Released as `packages-v2026.4.1205`** (run
    `47221828577`; five of five on the feed; package mode 3,493 / 0) and pinned. ⓘ Tagged on
    2026-12-03 under a later day's name, with the maintainer's approval, so 1205 is spent too.
-   ▶ **Next:** step 14 (Phase E), then CodeQuality 2026.4.1203 (`BNCQ1011`, `BNCQ3003`) in its own PR.
+   ✅ **Step 14, the last text sites, dead code, and no allow-list (2026-12-04, branch
+   `refactor/phase-e-neutral-text-sites`):** the words guard passes with **no allow-list**, only
+   decision 5's five wire strings, and the mechanism is gone (`allow-list.tsv`, `WriteAllowList`).
+   - **Renamed, behaviour unchanged:** the restore temp directory is `AgentForgeRestore-…`;
+     `RestoreSidecarCleanup.Run`'s `claudeHome` is `home`; `SanitizationErrorPlaceholder`'s member
+     is `SanitizationError` (its JSON name `_claudeforge_sanitization_error` stays, decision 5);
+     `ExportManifest`'s v1 members are `LegacyIncludesCli` / `LegacyIncludesDesktop` and
+     `LegacyCliFolder` / `LegacyDesktopFolder` (JSON names and folder strings unchanged);
+     Shell's `BackupPageOptions.CredentialsPathDisplay` is `IncludeCredentialsPathDisplay`, after
+     the prompt it feeds, and `CheckForRunningClaudeProcesses` is `CheckForRunningAgentProcesses`.
+   - **A seam that already existed:** the backup page hid `.credentials.json` in its progress line
+     by literal, whatever the host; it now hides each product's `ProductBackupLayout.CredentialFileName`,
+     the same declaration the engine archives by. New test `ProgressItem_HidesTheProductsCredentialFile_AndOnlyThat`.
+   - **`TextRedactor`'s Anthropic pattern is gone, with no output change for any key it matched:**
+     the generic `sk-` pattern (now `SkPrefixedKeyRegex`) matched every `sk-ant-…{40,}` over the
+     same span and ran straight after it. The pinning tests still pass against the generic one.
+   - **`GithubReleaseChecker`'s URL is required** and `DefaultRepository` (`"JanusMael/ClaudeForge"`)
+     is deleted; `AppUpdateOptions` gains `Repository`, which ClaudeForge supplies. New tests: the
+     URL is required, and the coordinator asks the repository the app names.
+   - **The MSIX messages are in resx**, 14 keys with real translations in all 8 locales (13 new;
+     the confirm button reuses `ButtonCreateJunction`). `MsixFixResult` carries an `MsixFixOutcome`
+     and the paths and OS detail instead of an English `Message`; `MsixFixTabViewModel.Describe`
+     words it. New test `Describe_WordsEveryOutcomeFromResx`, one case per outcome.
+   - **Decision 7's members are deleted:** `ClaudePaths.ProfileClaudeMdPath`,
+     `DefaultBackupDirectory`, `DesktopLogsPath`, `CredentialsPath`, `IsClaudeCodeOnPath` and
+     `ConfigFileDiscoverer.DiscoverProfiles(env)` (the two `isClaudeCode` overloads went in step 6).
+     Deleted with them, as tests that existed only for them: `IsClaudeCodeOnPath_ReturnsFalseWhenPathEmpty`,
+     `IsClaudeCodeOnPath_CachesNegativeResult`, `PlatformPaths_DesktopLogsPath_RespectsEmulatedLinux`,
+     `AppLogsDirectory_IsDistinctFromDesktopLogsPath` and the four `DiscoverProfiles_*` tests of
+     `ConfigFileDiscovererTests` (`ProfileEngineTests`' own `DiscoverProfiles_*` test the live
+     `ProfileEngine.DiscoverProfiles` and stay). Two asserts on `IsClaudeCodeOnPath` left the
+     probe-suppression test, and `ClaudeArtifactPathsTests` asserts the credentials path directly.
+     ⓘ `ConfigFileType.ProfileSettings` and `ProfileMcp` now have no reader; they are not on
+     decision 7's list and were left.
+     ⓘ `FindFirstOnPath`'s own negative cache is no longer tested on its own: its one test went
+     through `IsClaudeCodeOnPath`, and its one caller now sits behind `TryFindClaudeCodeBinary`'s cache.
+   - **The plan's checks:** the words guard passes with nothing on an allow-list, and is red
+     (1 of 1, naming the planted line) with a `"claude"` literal planted in `RestoreEngine.cs`.
+   - **Measured:** Debug build 0 warnings. Suite 3,499 total, 0 failed, 11 skipped (main 42b3b317: 3,493 / 0 / 13). `Compare-TestNames -Pairing` shows only the 8 decision-7 removals, the guard's rename, the removed `WriteAllowList`, the 4 new tests, and `PackageVersionLockstep` going NotExecuted → Passed (environmental: the comparison worktree had no local feed). Public-surface baselines for Core and Shell promoted; their diff holds only the members named above. Trimmed `win-x64` publish: 0 IL warnings. Boot smoke: ran 20 s, no fatal errors logged. Package canary: passed at `0.0.0-local-20261204162626`, 3,499 / 0 failed / 11 skipped.
+   ▶ **Next:** a package release and pin for step 14's Core and Shell API (ask first; 1202–1205
+   are spent), then CodeQuality 2026.4.1203 (`BNCQ1011`, `BNCQ3003`) in its own PR, then step 15
+   (Shell coverage re-baseline) and step 16 (end-to-end drive with `scripts/retest/`).
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

@@ -174,7 +174,7 @@ internal static class ClaudeArtifactSources
     /// distinguished by a hand-written "(project)" suffix.
     /// </para>
     /// <para>
-    /// ⚠ <see cref="ClaudePaths.CredentialsPath"/> is deliberately NOT a source. It holds live
+    /// ⚠ <see cref="ClaudeArtifactPaths.CredentialsPath"/> is deliberately NOT a source. It holds live
     /// auth tokens, and a one-click "open" for it in a browsable list is a needless disclosure
     /// risk — the backup pipeline gates it behind an explicit opt-in for the same reason.
     /// </para>

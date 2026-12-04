@@ -88,7 +88,7 @@ internal static class RestoreEngine
         // A short random suffix prevents two rapid sequential restores from colliding
         // on the same temp path (ms-precision timestamp alone is insufficient).
         string tempRoot = Path.Combine(Path.GetTempPath(),
-            $"ClaudeRestore-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Path.GetRandomFileName()[..4]}");
+            $"AgentForgeRestore-{DateTime.UtcNow:yyyyMMddHHmmssfff}-{Path.GetRandomFileName()[..4]}");
         Directory.CreateDirectory(tempRoot);
 
         try

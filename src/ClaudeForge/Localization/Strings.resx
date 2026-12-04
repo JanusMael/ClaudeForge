@@ -772,6 +772,50 @@
   <data name="ButtonCreateJunction" xml:space="preserve">
     <value>Create junction</value>
   </data>
+  <data name="DialogTitleCreateMsixJunction" xml:space="preserve">
+    <value>Create MSIX junction?</value>
+  </data>
+  <data name="TextMsixJunctionPromptPrefix" xml:space="preserve">
+    <value>Create an NTFS junction from </value>
+  </data>
+  <data name="TextMsixJunctionPromptMiddle" xml:space="preserve">
+    <value> to </value>
+  </data>
+  <data name="TextMsixJunctionPromptSuffix" xml:space="preserve">
+    <value>?
+
+If a real folder already exists at the standard path, its contents will be merged into the MSIX path (MSIX wins on conflict) and then removed. This does not require admin rights.</value>
+  </data>
+  <data name="StatusMsixNotWindows" xml:space="preserve">
+    <value>MSIX fix is only applicable on Windows.</value>
+  </data>
+  <data name="StatusMsixNoInstall" xml:space="preserve">
+    <value>No MSIX Claude Desktop install detected.</value>
+  </data>
+  <data name="StatusMsixAlreadyJunctioned" xml:space="preserve">
+    <value>A junction is already in place — nothing to do.</value>
+  </data>
+  <data name="StatusMsixUnsafePath" xml:space="preserve">
+    <value>Junction creation aborted: one of the resolved paths contains a cmd.exe metacharacter that would break the mklink command line. Please raise a bug report.</value>
+  </data>
+  <data name="StatusMsixMergeFailedFmt" xml:space="preserve">
+    <value>Could not merge contents from {0} into {1}: {2}</value>
+  </data>
+  <data name="StatusMsixCmdLaunchFailed" xml:space="preserve">
+    <value>Could not launch cmd.exe to create the junction.</value>
+  </data>
+  <data name="StatusMsixMklinkExitFmt" xml:space="preserve">
+    <value>mklink exited with code {0}. {1}</value>
+  </data>
+  <data name="StatusMsixMklinkInvokeFailedFmt" xml:space="preserve">
+    <value>Failed to invoke mklink: {0}</value>
+  </data>
+  <data name="StatusMsixStillRealFolder" xml:space="preserve">
+    <value>Junction creation appeared to succeed but the standard path is still a real folder.</value>
+  </data>
+  <data name="StatusMsixJunctionCreatedFmt" xml:space="preserve">
+    <value>Junction created: {0} → {1}. Restart Claude Desktop for the change to take effect.</value>
+  </data>
 
   <!-- ═══════════════════════════════════════════════════════════════
        EnvironmentEditorView

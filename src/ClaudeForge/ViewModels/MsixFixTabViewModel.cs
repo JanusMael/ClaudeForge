@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Globalization;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Bennewitz.Ninja.AppServices.Abstractions.Dialogs;
@@ -41,7 +42,7 @@ public sealed partial class MsixFixTabViewModel : ObservableObject, IBackupPageE
             // FixMsixAsync returns before this off Windows; the guard is here for the analyser.
             static ct => OperatingSystem.IsWindows()
                 ? MsixPathProbe.Instance.CreateJunctionAsync(ct)
-                : Task.FromResult(new MsixFixResult(false, "MSIX fix is only applicable on Windows.")))
+                : Task.FromResult(new MsixFixResult(MsixFixOutcome.NotWindows)))
     {
     }
 
@@ -102,17 +103,13 @@ public sealed partial class MsixFixTabViewModel : ObservableObject, IBackupPageE
         }
 
         DialogMessage msixMsg = DialogMessage.Builder()
-                                             .Text("Create an NTFS junction from ").Path(MsixStatus.StandardPath)
-                                             .Text(" to ").Path(MsixStatus.VirtualisedPath).Text("?\n\n")
-                                             .Text(
-                                                 "If a real folder already exists at the standard path, its contents will be ")
-                                             .Text(
-                                                 "merged into the MSIX path (MSIX wins on conflict) and then removed. ")
-                                             .Text("This does not require admin rights.")
+                                             .Text(Strings.TextMsixJunctionPromptPrefix).Path(MsixStatus.StandardPath)
+                                             .Text(Strings.TextMsixJunctionPromptMiddle).Path(MsixStatus.VirtualisedPath)
+                                             .Text(Strings.TextMsixJunctionPromptSuffix)
                                              .Build();
         bool? confirm = await _dialogService.ShowConfirmAsync(
-            "Create MSIX junction?", msixMsg,
-            confirmLabel: "Create junction");
+            Strings.DialogTitleCreateMsixJunction, msixMsg,
+            confirmLabel: Strings.ButtonCreateJunction);
         if (confirm != true)
         {
             return;
@@ -126,7 +123,7 @@ public sealed partial class MsixFixTabViewModel : ObservableObject, IBackupPageE
             // folder into the MSIX path and then removes it, and a cancel between the two would leave
             // it half-merged. The token was a default before plans/00010 made it required.
             MsixFixResult result = await _createJunction(CancellationToken.None);
-            _page.StatusMessage = result.Message;
+            _page.StatusMessage = Describe(result);
             MsixStatus = _probe();
         }
         finally
@@ -134,5 +131,35 @@ public sealed partial class MsixFixTabViewModel : ObservableObject, IBackupPageE
             _page.IsBusy = false;
             _page.ProgressMessage = null;
         }
+    }
+
+    /// <summary>The status line for a junction attempt, in the UI language.</summary>
+    /// <remarks>
+    /// The probe returns an outcome rather than a sentence since plans/00008 step 14, when its
+    /// English messages moved into resx. The OS's own text (<see cref="MsixFixResult.Detail"/>)
+    /// is shown as it came.
+    /// </remarks>
+    internal static string Describe(MsixFixResult result)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        CultureInfo culture = CultureInfo.CurrentCulture;
+        return result.Outcome switch
+        {
+            MsixFixOutcome.NotWindows => Strings.StatusMsixNotWindows,
+            MsixFixOutcome.NoMsixInstall => Strings.StatusMsixNoInstall,
+            MsixFixOutcome.AlreadyJunctioned => Strings.StatusMsixAlreadyJunctioned,
+            MsixFixOutcome.UnsafePath => Strings.StatusMsixUnsafePath,
+            MsixFixOutcome.MergeFailed => string.Format(culture, Strings.StatusMsixMergeFailedFmt,
+                result.StandardPath, result.VirtualisedPath, result.Detail),
+            MsixFixOutcome.CmdLaunchFailed => Strings.StatusMsixCmdLaunchFailed,
+            MsixFixOutcome.MklinkFailed => string.Format(culture, Strings.StatusMsixMklinkExitFmt,
+                result.ExitCode, result.Detail),
+            MsixFixOutcome.MklinkInvokeFailed => string.Format(culture, Strings.StatusMsixMklinkInvokeFailedFmt,
+                result.Detail),
+            MsixFixOutcome.StillRealFolder => Strings.StatusMsixStillRealFolder,
+            MsixFixOutcome.Created => string.Format(culture, Strings.StatusMsixJunctionCreatedFmt,
+                result.StandardPath, result.VirtualisedPath),
+            _ => throw new ArgumentOutOfRangeException(nameof(result), result.Outcome, "An outcome with no wording."),
+        };
     }
 }

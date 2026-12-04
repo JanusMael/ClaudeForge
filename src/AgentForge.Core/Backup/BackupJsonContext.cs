@@ -25,11 +25,12 @@ internal sealed partial class BackupJsonContext : JsonSerializerContext;
 /// previously hand-rolled escaping missed control characters and
 /// embedded quotes in filenames (M2 fix, 2026-05-14).
 /// </summary>
-/// <param name="ClaudeForgeSanitizationError">Failure reason
-/// (<c>io-failure</c> / <c>redaction-failed-malformed-json</c>).</param>
+/// <param name="SanitizationError">Failure reason
+/// (<c>io-failure</c> / <c>redaction-failed-malformed-json</c>). ⛔ Its JSON name keeps the
+/// product prefix (plans/00008 decision 5): it is written into archives users already hold.</param>
 /// <param name="File">The original filename (NEVER the full path —
 /// we don't disclose directory layout to a support workflow).</param>
 internal sealed record SanitizationErrorPlaceholder(
     [property: JsonPropertyName("_claudeforge_sanitization_error")]
-    string ClaudeForgeSanitizationError,
+    string SanitizationError,
     [property: JsonPropertyName("_file")] string File);

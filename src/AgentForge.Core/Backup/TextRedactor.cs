@@ -65,17 +65,19 @@ public static partial class TextRedactor
     // same output.
     // ─────────────────────────────────────────────────────────────────────
 
-    /// <summary>Anthropic API keys: <c>sk-ant-…</c> with 40+ char tail.</summary>
-    [GeneratedRegex(@"sk-ant-[A-Za-z0-9_\-]{40,}")]
-    private static partial Regex AnthropicKeyRegex();
-
     /// <summary>
-    /// OpenAI keys (legacy, project, OpenRouter).  Covers
-    /// <c>sk-…</c>, <c>sk-proj-…</c>, <c>sk-or-…</c>.  The 32-char tail
-    /// is the minimum legacy length; OpenAI project keys are longer.
+    /// <c>sk-</c>-prefixed API keys, whichever vendor issued them: OpenAI's legacy, project and
+    /// OpenRouter shapes (<c>sk-…</c>, <c>sk-proj-…</c>, <c>sk-or-…</c>) and Anthropic's
+    /// <c>sk-ant-…</c>. The 32-char tail is the minimum legacy OpenAI length.
     /// </summary>
+    /// <remarks>
+    /// ⓘ <b>There was a separate Anthropic pattern</b>, <c>sk-ant-</c> plus 40 or more of the same
+    /// characters, until plans/00008 step 14. This one already matched every key it did, over the
+    /// same span (the tail's class includes <c>ant-</c>), and ran straight after it, so removing
+    /// it changed no output for any such key. The tests that pinned it still run against this.
+    /// </remarks>
     [GeneratedRegex(@"sk-(?:proj-|or-)?[A-Za-z0-9_\-]{32,}")]
-    private static partial Regex OpenAiKeyRegex();
+    private static partial Regex SkPrefixedKeyRegex();
 
     /// <summary>
     /// GitHub Personal Access Tokens (classic + OAuth + server-to-
@@ -184,8 +186,7 @@ public static partial class TextRedactor
         }
 
         string s = content;
-        s = AnthropicKeyRegex().Replace(s, JsonRedactor.RedactedMarker);
-        s = OpenAiKeyRegex().Replace(s, JsonRedactor.RedactedMarker);
+        s = SkPrefixedKeyRegex().Replace(s, JsonRedactor.RedactedMarker);
         s = GitHubFineGrainedPatRegex().Replace(s, JsonRedactor.RedactedMarker);
         s = GitHubPatRegex().Replace(s, JsonRedactor.RedactedMarker);
         s = GitLabPatRegex().Replace(s, JsonRedactor.RedactedMarker);

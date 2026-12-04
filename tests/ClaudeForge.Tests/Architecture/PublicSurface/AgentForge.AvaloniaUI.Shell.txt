@@ -66,7 +66,7 @@ class Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions [seal
     System.Func<Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor, System.String> ProductCheckboxLabel { get;init; }
     System.Func<Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupRestoreViewModel, Bennewitz.Ninja.AppServices.Abstractions.IDialogService, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.IBackupPageExtraTab> ExtraTab { get;init; }
     System.Int32 GetHashCode()
-    System.String CredentialsPathDisplay { get;init; }
+    System.String IncludeCredentialsPathDisplay { get;init; }
     System.String ToString()
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions left, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions left, Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup.BackupPageOptions right)
