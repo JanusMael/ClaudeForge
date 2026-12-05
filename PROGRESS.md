@@ -978,8 +978,33 @@ step 3. The items below are kept in order; those marked ✅ are done.
      `PackageVersionLockstep` going NotExecuted → Passed (environmental, as in step 14). Trimmed
      `win-x64` publish: 0 IL diagnostics. Boot smoke: ran 20 s, no fatal or binding errors.
      Package canary: passed at `0.0.0-local-20261204181856`, 3,499 / 0 failed / 11 skipped.
-   ▶ **Next:** step 15 (Shell coverage re-baseline), then step 16 (end-to-end drive with
-   `scripts/retest/`).
+   ✅ **Merged as #205** (`ad514874`, 2026-12-04), every check green.
+   ✅ **Step 15, Shell's coverage re-baselined (2026-12-04, branch `test/shell-coverage-rebaseline`).**
+   Measured on `main` `ad514874` with decision 9's instrument (`Microsoft.Testing.Extensions.CodeCoverage`
+   18.11.2 injected through `CustomAfterMicrosoftCommonTargets`, each test executable run directly,
+   nested and compiler-generated types folded into their parent):
+
+   | | `ClaudeForge.Tests` | `AgentForge.AvaloniaUI.Shell.Tests` alone |
+   |---|---|---|
+   | Before | 2,113 / 2,643 (79.9%) | 1,886 / 2,643 (71.4%), **18 of 40 types short** |
+   | After | 2,113 / 2,643 (79.9%) | **2,278 / 2,643 (86.2%), no type short** |
+
+   - **The 18 short types**, now each at or above `ClaudeForge.Tests`: the save dialog
+     (`SaveDialogBuilder` 0 → 84 of 94, `SaveDialogText`, `SaveChangesDialogViewModel`,
+     `SaveChangeEntryViewModel`, `SaveChangeSectionViewModel`, `DirtySource`), navigation
+     (`SchemaPageLayout` 0 → 37 of 37, `SchemaPage`, `INavigablePage`), `EssentialsCardViewModel`
+     84 → 168 of 168 and `ModelSuggestionItem`, the adapters (`JsonCurrency` 44 → 81 of 92,
+     `SchemaNodeAdapter`, `SettingsWorkspaceAdapter`, `LayeredValueAdapter`), `SearchViewModel`
+     191 → 216 of 255, `EffectivePropertyRow` and `FileShareStatus`.
+   - **127 tests in 10 new files**, as in step 4 **copied, not moved**: the ClaudeForge originals
+     still prove the app's wiring with its real wording. Every Claude name is swapped for the
+     neutral host; `TestSupport/TestSaveDialogText` is new (each string its own property name).
+     None names Claude, none starts a headless session, and every test method asserts.
+   - ⓘ **`SearchViewModel`'s 39 lines neither suite reaches** are the debounce and dispatcher
+     path in `OnSearchQueryChanged`, which needs an Avalonia dispatcher. Its `Dispose` is
+     asserted only as idempotent, the one thing observable without one.
+   - **Measured:** Debug build 0 warnings. Suite 3,626 total, 0 failed, 11 skipped (main: 3,499 / 0 / 11, plus these 127); `Compare-TestNames -Pairing` shows 103 differences, every one an added test method. Package canary: passed at `0.0.0-local-20261204184258`, 3,626 / 0 failed / 11 skipped. No `src` change, so no publish or boot smoke.
+   ▶ **Next:** step 16 (end-to-end drive with `scripts/retest/`).
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.
