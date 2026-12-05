@@ -27,7 +27,7 @@ internal static class ThemedBrushLookup
     /// A <c>null</c> theme finds only keys outside <c>ThemeDictionaries</c>, so a themed key then
     /// misses and the caller's fallback applies.
     /// </remarks>
-    internal static IBrush? Find(string key, ThemeVariant? theme) =>
+    internal static IBrush? Find([ResourceKey(typeof(AppBrushKeys))] string key, ThemeVariant? theme) =>
         Application.Current is { } app
         && app.Resources.TryGetResource(key, theme, out object? res)
         && res is IBrush brush

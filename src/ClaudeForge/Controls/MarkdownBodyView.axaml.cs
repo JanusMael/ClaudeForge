@@ -6,6 +6,7 @@ using Avalonia.Media;
 using Avalonia.Styling;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using Bennewitz.Ninja.ClaudeForge.Converters;
 using ColorTextBlock.Avalonia;
 
 namespace Bennewitz.Ninja.ClaudeForge.Controls;
@@ -156,12 +157,12 @@ public partial class MarkdownBodyView : UserControl
         // App-owned brushes (per-theme in App.axaml). Semi.Avalonia doesn't
         // reliably define the SystemControl* family, so these tokens are the only
         // reliable cross-theme path; the hardcoded fallbacks mirror App.axaml.
-        IBrush fg = ResolveBrush("AppPrimaryTextBrush", theme,
+        IBrush fg = ResolveBrush(AppBrushKeys.PrimaryText, theme,
             theme == ThemeVariant.Dark ? Brushes.WhiteSmoke : Brushes.Black);
-        IBrush bg = ResolveBrush("AppCodeBlockBackgroundBrush", theme, theme == ThemeVariant.Dark
+        IBrush bg = ResolveBrush(AppBrushKeys.CodeBlockBackground, theme, theme == ThemeVariant.Dark
             ? new SolidColorBrush(Color.FromRgb(0x1F, 0x1F, 0x1F))
             : new SolidColorBrush(Color.FromRgb(0xF4, 0xF4, 0xF4)));
-        IBrush border = ResolveBrush("AppCodeBlockBorderBrush", theme, theme == ThemeVariant.Dark
+        IBrush border = ResolveBrush(AppBrushKeys.CodeBlockBorder, theme, theme == ThemeVariant.Dark
             ? new SolidColorBrush(Color.FromRgb(0x3A, 0x3A, 0x3A))
             : new SolidColorBrush(Color.FromRgb(0xD0, 0xD0, 0xD0)));
 
@@ -213,7 +214,7 @@ public partial class MarkdownBodyView : UserControl
     /// Resolve a theme-aware brush via the visual tree's resource chain, or fall
     /// back to <paramref name="fallback"/>. Same semantics as <c>{DynamicResource}</c>.
     /// </summary>
-    private IBrush ResolveBrush(string key, ThemeVariant theme, IBrush fallback)
+    private IBrush ResolveBrush([ResourceKey(typeof(AppBrushKeys))] string key, ThemeVariant theme, IBrush fallback)
     {
         if (Viewer is not null
             && Viewer.TryFindResource(key, theme, out object? raw)

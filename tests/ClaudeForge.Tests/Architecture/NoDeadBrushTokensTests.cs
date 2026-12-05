@@ -25,11 +25,12 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// look unreferenced, and 165 of those are shim entries doing exactly their job.
 /// </para>
 /// <para>
-/// ⛔ <b>Four key families are BUILT AT RUNTIME and can never be found by a text scan.</b>
-/// <c>AppSeverityToBrushConverter</c> asks for <c>$"AppSeverity{severity}Brush"</c>; the change-kind,
-/// common-action and scope converters do the same for their own shapes. A guard that did not know
-/// this would declare nine live tokens dead, and the natural response — deleting them — removes the
-/// colour and leaves the converter silently taking its fallback hex.
+/// ⛔ <b>Two key families are named only inside PACKAGES and can never be found by a text scan.</b>
+/// <c>AppSeverityToBrushConverter</c> asks for <c>$"AppSeverity{severity}Brush"</c>, and AppServices'
+/// dialogs read their <c>AppServices.…Brush</c> keys by name. A guard that did not know this would
+/// declare live tokens dead, and the natural response — deleting them — removes the colour and
+/// leaves the package silently taking its fallback. (This app's own converters built three more
+/// families by interpolation until CodeQuality's <c>BNCQ3003</c>; their keys are constants now.)
 /// </para>
 /// <para>
 /// ⭐ <b>Those exemptions have to earn their keep, or they become an allow-list that outlives its
@@ -91,15 +92,9 @@ public sealed class NoDeadBrushTokensTests
             "package: " + nameof(DialogStrings),
             null,
             static () => AppServicesBrushKeys()),
-        new(@"^AppChangeKind\w+Brush$",
-            "src/ClaudeForge/Converters/ChangeKindToBrushConverter.cs",
-            @"\$""AppChangeKind\{\w+\}Brush"""),
-        new(@"^common-action-brush-[\w-]+$",
-            "src/ClaudeForge/Converters/CommonActionKindToBrushConverter.cs",
-            @"\$""common-action-brush-\{"),
-        new(@"^scope-brush-[\w-]+$",
-            "src/ClaudeForge/Converters/ScopeToBrushConverter.cs",
-            @"\$""scope-brush-\{"),
+        // The change-kind, common-action and scope families were built here too, by interpolation,
+        // until CodeQuality 2026.4.1203's BNCQ3003 moved every key this app looks up from code into
+        // AppBrushKeys' constants. Their keys are now found by their text like any other.
     ];
 
     /// <summary>

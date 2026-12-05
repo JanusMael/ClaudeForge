@@ -4,7 +4,8 @@
     <!--
         Claude-specific scope badge colors.
         Keys follow the convention expected by Converters/ScopeToBrushConverter.cs:
-        "scope-brush-{scope.Id}" where Id is the lowercase IEditorScope.Id.
+        "scope-brush-{scope.Id}" where Id is the lowercase IEditorScope.Id. A key the converter
+        reads must also be a constant in Converters/AppBrushKeys.cs (CodeQuality BNCQ3003).
     -->
 
     <!-- Managed (red) — administrator-controlled, read-only -->
