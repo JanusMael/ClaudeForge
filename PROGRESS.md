@@ -960,8 +960,26 @@ step 3. The items below are kept in order; those marked ✅ are done.
    `packages-v2026.4.1206`** (run `47440676856`; five of five on the feed; package mode 3,499 / 0)
    and pinned. ⓘ Tagged on 2026-12-04 under a later day's name, with the maintainer's approval, so
    1206 is spent too.
-   ▶ **Next:** CodeQuality 2026.4.1203 (`BNCQ1011`, `BNCQ3003`) in its own PR, then step 15
-   (Shell coverage re-baseline) and step 16 (end-to-end drive with `scripts/retest/`).
+   ✅ **CodeQuality 2026.4.1203 adopted (2026-12-04, branch `build/codequality-2026.4.1203`).** It
+   reported the two `BNCQ3003` sites foreseen under the #197 entry, and nothing else.
+   - **Every brush key the app looks up from code is a constant in `AppBrushKeys`** (13), and
+     `Bennewitz.Ninja.ResourceKeyAttribute` is declared once, `internal`, in `src/ClaudeForge`.
+     `ThemedBrushLookup.Find` and `MarkdownBodyView.ResolveBrush` mark their key parameter with it.
+   - **The three converters map their value to a key in a switch** instead of interpolating it.
+     `ChangeKindToBrushConverter.KeyFor` keeps its own copy of the switch for the tests, since
+     `BNCQ1011` does not follow a key out of a call. The scope converter makes one lookup per arm:
+     `BNCQ1011` reported a nullable key even past an `is null` test. An id outside Claude's four
+     still takes the grey, as the interpolated key did by finding nothing.
+   - **`NoDeadBrushTokensTests` lost three exemptions.** The change-kind, common-action and scope
+     families were exempt as built at runtime; their keys are now text, and the two exemptions left
+     are the packaged families.
+   - **Measured:** Debug build 0 warnings. Suite 3,499 total, 0 failed, 11 skipped (main 65ce3e92:
+     3,499 / 0 / 12); `Compare-TestNames -Pairing` shows the same names, and only
+     `PackageVersionLockstep` going NotExecuted → Passed (environmental, as in step 14). Trimmed
+     `win-x64` publish: 0 IL diagnostics. Boot smoke: ran 20 s, no fatal or binding errors.
+     Package canary: passed at `0.0.0-local-20261204181856`, 3,499 / 0 failed / 11 skipped.
+   ▶ **Next:** step 15 (Shell coverage re-baseline), then step 16 (end-to-end drive with
+   `scripts/retest/`).
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

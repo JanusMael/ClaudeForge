@@ -10,7 +10,8 @@ namespace Bennewitz.Ninja.ClaudeForge.Converters;
 /// <summary>
 /// Converts a <see cref="CommonActionKind"/> value to the chiclet brush
 /// rendered behind the kind label in the Permissions › Common Actions
-/// row template.  Looks up <c>common-action-brush-{kind}</c> from
+/// row template.  Looks up <c>common-action-brush-{kind}</c>, as the constant
+/// <see cref="AppBrushKeys"/> names for that kind, from
 /// application resources (defined in <c>Resources/CommonActionKindTheme.axaml</c>);
 /// falls back to neutral grey on miss.
 /// </summary>
@@ -32,8 +33,20 @@ public sealed class CommonActionKindToBrushConverter : IMultiValueConverter
         BrushFor(ThemedBrushLookup.ValueFrom(values), ThemedBrushLookup.ThemeFrom(values));
 
     /// <summary>The chiclet brush for <paramref name="kind"/> under <paramref name="theme"/>, else grey.</summary>
-    public static IBrush BrushFor(object? kind, ThemeVariant? theme) =>
-        kind is CommonActionKind k
-            ? ThemedBrushLookup.Find($"common-action-brush-{k.ToString().ToLowerInvariant()}", theme) ?? FallbackBrush
-            : FallbackBrush;
+    public static IBrush BrushFor(object? kind, ThemeVariant? theme)
+    {
+        if (kind is not CommonActionKind k)
+        {
+            return FallbackBrush;
+        }
+
+        string key = k switch
+        {
+            CommonActionKind.Read => AppBrushKeys.CommonActionRead,
+            CommonActionKind.Write => AppBrushKeys.CommonActionWrite,
+            CommonActionKind.Network => AppBrushKeys.CommonActionNetwork,
+            var _ => AppBrushKeys.CommonActionDestructive,
+        };
+        return ThemedBrushLookup.Find(key, theme) ?? FallbackBrush;
+    }
 }

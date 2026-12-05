@@ -47,9 +47,16 @@ public sealed class ChangeKindToBrushConverter : IMultiValueConverter
     /// <summary>Resource key for <paramref name="kind"/>.</summary>
     /// <remarks>
     /// Public and static so the coverage test asserts against the same string the converter asks
-    /// for, rather than against its own copy of the naming convention.
+    /// for, rather than against its own copy of the naming convention. ⚠ <see cref="BrushFor"/> repeats this switch rather than calling it: CodeQuality's
+    /// <c>BNCQ1011</c> follows a key through a switch but not out of a call, and
+    /// <c>ChangeKindThemedLookupTests</c> catches the two drifting.
     /// </remarks>
-    public static string KeyFor(ChangeKind kind) => $"AppChangeKind{kind}Brush";
+    public static string KeyFor(ChangeKind kind) => kind switch
+    {
+        ChangeKind.Added => AppBrushKeys.ChangeKindAdded,
+        ChangeKind.Removed => AppBrushKeys.ChangeKindRemoved,
+        var _ => AppBrushKeys.ChangeKindModified,
+    };
 
     /// <summary>
     /// Backstop only, reached when a host has failed to declare a key.
@@ -79,6 +86,12 @@ public sealed class ChangeKindToBrushConverter : IMultiValueConverter
     public static IBrush BrushFor(object? value, ThemeVariant? theme)
     {
         ChangeKind kind = value is ChangeKind k ? k : ChangeKind.Modified;
-        return ThemedBrushLookup.Find(KeyFor(kind), theme) ?? FallbackFor(kind);
+        string key = kind switch
+        {
+            ChangeKind.Added => AppBrushKeys.ChangeKindAdded,
+            ChangeKind.Removed => AppBrushKeys.ChangeKindRemoved,
+            var _ => AppBrushKeys.ChangeKindModified,
+        };
+        return ThemedBrushLookup.Find(key, theme) ?? FallbackFor(kind);
     }
 }

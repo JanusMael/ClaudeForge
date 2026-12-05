@@ -13,7 +13,8 @@ namespace Bennewitz.Ninja.ClaudeForge.Converters;
 /// Converts a scope value to a colored brush for the scope badge. Accepts either
 /// an <see cref="IEditorScope"/> (editor abstraction) or a <see cref="ConfigScope"/>
 /// enum value (used by <c>EffectivePropertyRow</c>).
-/// Looks up <c>scope-brush-{id}</c> from application resources; falls back to grey.
+/// Looks up <c>scope-brush-{id}</c> from application resources, through the constant
+/// <see cref="AppBrushKeys"/> names for that id; falls back to grey.
 /// </summary>
 /// <remarks>
 /// A <c>MultiBinding</c> converter: the scope, then the element's <c>ActualThemeVariant</c>. See
@@ -36,9 +37,19 @@ public sealed class ScopeToBrushConverter : IMultiValueConverter
             var _ => null,
         };
 
-        return id is null
-            ? FallbackBrush
-            : ThemedBrushLookup.Find($"scope-brush-{id}", theme) ?? FallbackBrush;
+        // Claude's four scope ids. Any other id has no badge colour and takes the grey, as the
+        // interpolated key this replaced did by finding nothing. One lookup per arm, because
+        // CodeQuality's BNCQ1011 does not narrow a nullable key past an `is null` test.
+        IBrush? found = id switch
+        {
+            "managed" => ThemedBrushLookup.Find(AppBrushKeys.ScopeManaged, theme),
+            "user" => ThemedBrushLookup.Find(AppBrushKeys.ScopeUser, theme),
+            "project" => ThemedBrushLookup.Find(AppBrushKeys.ScopeProject, theme),
+            "local" => ThemedBrushLookup.Find(AppBrushKeys.ScopeLocal, theme),
+            var _ => null,
+        };
+
+        return found ?? FallbackBrush;
     }
 
     /// <summary>
