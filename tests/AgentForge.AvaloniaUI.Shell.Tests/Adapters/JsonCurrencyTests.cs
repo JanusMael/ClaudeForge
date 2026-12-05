@@ -75,7 +75,7 @@ public sealed class JsonCurrencyTests
     {
         IReadOnlyDictionary<string, object?> nested = new Dictionary<string, object?>
         {
-            ["inner"] = (IReadOnlyList<object?>)[1L, 2L, 3L],
+            ["inner"] = new object?[] { 1L, 2L, 3L },
         };
         Assert.Equal("{\"inner\":[1,2,3]}", JsonCurrency.ToJsonNode(nested)!.ToJsonString());
     }
@@ -167,7 +167,7 @@ public sealed class JsonCurrencyTests
             ["s"] = "x",
             ["n"] = 42L,
             ["b"] = true,
-            ["arr"] = (IReadOnlyList<object?>)["a", 1L, false],
+            ["arr"] = new object?[] { "a", 1L, false },
         };
 
         IReadOnlyDictionary<string, object?> roundTripped = Assert.IsAssignableFrom<IReadOnlyDictionary<string, object?>>(

@@ -179,7 +179,7 @@ public sealed class EditorAdapterTests
     public void LayeredValue_ConversionAliases_AgreeWithJsonCurrency()
     {
         Assert.Equal(5L, LayeredValueAdapter.Normalise(JsonValue.Create(5)));
-        Assert.Equal("[1,\"a\"]", LayeredValueAdapter.Coerce((IReadOnlyList<object?>)[1L, "a"])!.ToJsonString());
+        Assert.Equal("[1,\"a\"]", LayeredValueAdapter.Coerce(new object?[] { 1L, "a" })!.ToJsonString());
     }
 
     // ── SettingsWorkspaceAdapter ─────────────────────────────────────────────
