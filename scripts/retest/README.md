@@ -42,7 +42,7 @@ pwsh -NoProfile -File scripts/retest/New-SafetyBackup.ps1
 
 ---
 
-## ⛔ Ten things that cost real time before they were written down
+## ⛔ Fourteen things that cost real time before they were written down
 
 **1 · A fixed sleep is not a measurement.** Measured on one cold single-file launch:
 72 descendants at 5.3s, a COMException at 7.1s, 168 at 8.0s. Always go through
@@ -134,6 +134,26 @@ entry, all written by Claude Code itself. The first draft of
 churn. ⭐ **Run the control before trusting an attribution**: scope the comparison to the files
 the app under test actually writes, by name. ⚠ `cache/model-catalog/tok-*-ccd.json` looks like
 ClaudeForge's and is not — one landed **75 seconds before** the app was launched.
+
+**11 · One process, cached walks, waits on effects.** A `pwsh -File` per action, a whole-tree settle
+before each one and a COM call per property per element made a 165-row page dump take 9.1 s. One
+long-lived script, one `FindAll` under a `CacheRequest` and waits on the element or file the action
+should produce took 3.1 s for the same rows. Detail and code:
+[`docs/UIA-DRIVING-SPEED.md`](../../docs/UIA-DRIVING-SPEED.md).
+
+**12 · Windows' file dialogs are bare `Pane`s to UIA; answer them with Win32 messages.** Use
+`WM_SETTEXT` into the `Edit` under the file-name `ComboBox`, then post `IDOK` to the dialog. Or seed
+`cache/ClaudeForge-gui-state.json` (`projectRoot`, `backupDirectory`, `restoreDirectory`) so no
+picker opens at all.
+
+**13 · Over Remote Desktop, a launched window takes the person's screen and focus.** Start the app
+*and* the driver on a desktop of their own (`CreateDesktopW` and `STARTUPINFO.lpDesktop`). Hold the
+desktop handle until the app has logged its first page, or the app dies in initialisation with no
+log. Expect it to run about 3.5 times slower.
+
+**14 · `CLAUDE_CONFIG_DIR` moves `~/.claude` and nothing else.** A backup still archives the
+tester's own `~/.claude.json` and Desktop config, and restoring it would overwrite them. Restore
+from a copy with `ClaudeCode/claude.json` and `ClaudeDesktop/*` removed.
 
 ---
 
