@@ -137,7 +137,7 @@ the defect.
 
 ---
 
-## ▶ RESUME HERE — `plans/00010` governs the next release (approved 2026-11-10, #139; supersedes `00009` in part); `plans/00008` resumed after 00010's release and is at step 6b (item 8)
+## ▶ RESUME HERE — `plans/00008` is COMPLETE (step 17 measured 2026-12-07, item 8); next is the maintainer's review of the draft `plans/00011` (AgentForge moves to its own repository). The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|
@@ -1049,8 +1049,70 @@ step 3. The items below are kept in order; those marked ✅ are done.
      lessons 11–14, and the lesson went to XamlQuality's `docs/ai-drivable-ui.md` by way of
      Templates. The drive scripts were scratch and are not committed; the techniques and their code
      are in the document.
-   ▶ **Next:** step 17 (Phase F: re-measure the `InternalsVisibleTo` probe, the co-change rate and the
-     guards naming `src/AgentForge.*`, then draft `00009`).
+   ✅ **Merged as #213** (`3ec6e73e`).
+17. ✅ **Step 17, the inputs for the move** (2026-12-07), measured on `main` at `3ec6e73e`. The
+   plan says *re-measure*, but no earlier figure for any of the three exists in the repository, in
+   `PROGRESS.md` history or in the plan, so these are the first recorded ones and the baseline for
+   the next plan.
+   - **The `InternalsVisibleTo` probe.** In a throwaway worktree, each `ClaudeForge` grant in
+     `AssemblyInfo.InternalsVisibleTo.cs` was wrapped in `#if !AF_DENY_<name>`, and the root
+     `Directory.Build.targets` defined that symbol for the five `AgentForge.*` libraries only. Each
+     consumer was then built alone, with the AgentForge libraries refusing it and nothing else.
+     Controls before and after, nothing denied: 0 errors both times. So the denial took effect and
+     no stale build hid anything.
+
+     | Consumer | Errors | Internal members of AgentForge it uses |
+     |---|---|---|
+     | `ClaudeForge.Sdk.Claude` | 35 in 9 files | `AgentConfigClientCore.GetScopeValue` and `.GetEffectiveNode` (the four typed accessors), `LazyReadOnlyList<T>`, `BackupClient`, `LinearRegex`, `SchemaRegistry.ApplyMergePatch` |
+     | `ClaudeForge` | 2 in 2 | `DirtyDocumentSnapshot` |
+     | `ClaudeForge.AvaloniaUI` | 0 | none |
+     | `ClaudeForge.Sdk.Claude.Tests` | 28 in 9 | `GetScopeValue`, `SchemaRegistry.TryReadBundledBytesMerged`, `.OverlayFileNameFor`, `.ParseSchema`, `McpServer.PreservedFields`, `PlatformPaths.TestAppBaseDirOverride`, `BackupJsonContext` |
+     | `ClaudeForge.Tests` | 59 in 6 | `SearchViewModel.ExecuteSearch`, `.StripPhraseQuotes`, `.BuildSnippet`, `.FlattenSchemaNodes`; `BackupRestoreViewModel.BuildBackupRequest`; `SettingsGroupEditorViewModel.FormatValueForAuditLog`; `GetLayeredValueSnapshot`; `GetScopeValue` |
+     | `ClaudeForge.Headless.Tests` | 2 in 1 | `SnapshotDirtyDocuments`, `DirtyDocumentSnapshot` |
+     | `ClaudeForge.AvaloniaUI.Tests` | 0 | none |
+
+     **126 errors and 21 distinct members.** Product code needs 7 of them, all but one in
+     `ClaudeForge.Sdk.Claude`. ⓘ Of the 8 Shell and Core members that `ClaudeForge.Tests` and
+     `Headless.Tests` reach, 5 are already exercised by `AgentForge.AvaloniaUI.Shell.Tests`
+     (steps 4 and 15). `FlattenSchemaNodes`, `GetLayeredValueSnapshot` and `SnapshotDirtyDocuments`
+     have no AgentForge-side test.
+   - **The co-change rate**, per pull request: each first-parent merge on `main`, diffed against its
+     first parent. A side is `src/` or `tests/` under `AgentForge.*`, or under `ClaudeForge*`.
+
+     | Window | PRs | Touch AgentForge | Also touch ClaudeForge | Rate |
+     |---|---|---|---|---|
+     | since 2026-09-29 (00008 approved) | 81 | 39 | 26 | 66.7% |
+     | since 2026-11-01 | 66 | 35 | 24 | 68.6% |
+
+     ⚠ **The raw rate is this plan's own footprint.** 14 of the 26 are 00008 refactors, which cross
+     the line by design (decision 2). Of the other 12:
+     - 7 are sweeps that each repository would run on its own: dependency bumps #138, #115 and
+       #183; quality packages #146 and #194; #154; and AppServices #191.
+     - 2 changed Claude data that has since left Core (#141 models, #142 the OpenCode schema).
+     - 3 changed an AgentForge API that ClaudeForge calls, and would need a release in lockstep:
+       #143 the `.AvaloniaUI` rename, #144 the required cancellation tokens, #108 `LinearRegex`.
+
+     **3 of the 25 AgentForge PRs outside 00008, 12%, would have needed a coordinated release.**
+     13 touched AgentForge alone.
+   - **What names `src/AgentForge.*`, and has to move or change with it:**
+
+     | Kind | Where |
+     |---|---|
+     | The reference switch and packing | root `Directory.Build.targets` (`StartsWith('AgentForge.')`, `_PackableSharedProject`), `Directory.Build.props` (`SharedPackageVersion`, product metadata), `src/Directory.Build.props`, `nuget.config` (`Bennewitz.Ninja.AgentForge.*` → GitHub feed) |
+     | Solution and grants | `ClaudeForge.slnx` (5 `src` + 4 `tests` entries), `AssemblyInfo.InternalsVisibleTo.cs` |
+     | Guards that read AgentForge's source or build | `ProductNeutralityTests` (scans `src/AgentForge.*`, its DLLs, and the wire-string list), `AssemblyLayeringTests` (`AgentForge.*.csproj` and `.dll` selectors), `PackageMetadataTests` (`AgentForge.` prefix), `AssemblyQualityTests` (`AgentForge.Sdk.xml`), `PublicSurface/AgentForge.*.txt` (5 baselines, 2,175 lines), `XamlQualityRuleGuardsTests` (`AgentForge.*.dll`), `InjectedPathSeamTests` (reads `src/AgentForge.Sdk/Memory`), `ShippingPublishModeTests` |
+     | Scripts and workflows | `scripts/package-canary.ps1`, `Publish-Packages.ps1`, `verify-feed-restore.ps1`; `release-packages.yml`; `ci.yml` (canary and Published Version jobs); `src/publish/Publish-Rid.ps1` and `publish.ps1` (the release-mode check) |
+     | Documents | `AGENTS.md` (45 mentions), `CLAUDE.md`, `CONTRIBUTING.md`, `src/PACKAGE-README.md`, `docs/EXTRACTION-VERIFICATION.md`, `src/ClaudeForge.Sdk.Claude/AGENTS.md` and 13 more |
+
+   - **Other facts the move needs.** The five `Bennewitz.Ninja.AgentForge.*` ids are free on nuget.org
+     (all 404). Templates' current release is `2026.4.1204`. ScopedEditors is the family's
+     multi-package precedent (`packages.push`, `requiredChecks: build, pack, trim, conventions`). The
+     AgentForge libraries' outside dependencies are all on nuget.org already: Avalonia,
+     CommunityToolkit.Mvvm, JsonSchema.Net, Serilog, ScopedEditors, AppServices and JsonC.
+   - **Drift: the next plan is `00011`, not `00009`.** `00009` and `00010` were used for the November
+     dependency refresh and release. The draft is
+     `plans/00011-agentforge-moves-to-its-own-repository.md`, committed on its own once approved.
+   ▶ **Next:** the maintainer reviews and approves `00011`. Plan 00008 is complete.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.
