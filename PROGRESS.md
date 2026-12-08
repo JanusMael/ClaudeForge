@@ -1004,7 +1004,53 @@ step 3. The items below are kept in order; those marked ✅ are done.
      path in `OnSearchQueryChanged`, which needs an Avalonia dispatcher. Its `Dispose` is
      asserted only as idempotent, the one thing observable without one.
    - **Measured:** Debug build 0 warnings. Suite 3,626 total, 0 failed, 11 skipped (main: 3,499 / 0 / 11, plus these 127); `Compare-TestNames -Pairing` shows 103 differences, every one an added test method. Package canary: passed at `0.0.0-local-20261204184258`, 3,626 / 0 failed / 11 skipped. No `src` change, so no publish or boot smoke.
-   ▶ **Next:** step 16 (end-to-end drive with `scripts/retest/`).
+   ✅ **Merged as #206** (`49e7504f`).
+16. ✅ **Step 16, the end-to-end drive** (2026-12-07). Both builds were published win-x64 Release
+   with 0 IL warnings: `61268b01`, the merge of the plan's approval and the last `main` before
+   Phase A's first code change (Avalonia 12.1.3), and `49e7504f` (Avalonia 12.2.0). Each was driven
+   through UI Automation against a fresh scratch home seeded like `GoldenFixtureTests.SeedHome`,
+   with a window-state file opening a scratch project that has Project and Local settings.
+   **Verdict: no defect.** Every difference is listed with its reason:
+
+   | Flow | Compared | Result |
+   |---|---|---|
+   | Scope switch on General | scopes offered, then the combo's value after selecting Project | Local, Project, User on both; switched on both |
+   | Pages: Model & Effort, Effective (Properties and JSON), Environment, Agents & Skills, Profiles, Backup | UIA dump, normalized: index dropped; version, clock times, sizes and scratch paths masked | Effective JSON, Agents & Skills and Backup identical |
+   | Memory and Footprint tabs | same | identical |
+   | Profile export, then import | export JSON; import over the existing `golden`, then into its removed directory | exports equal apart from `exported_at`; both refuse with *"Profile 'golden' already exists."*; both recreate `settings.json`, `CLAUDE.md` and `mcp.json` equal by JSON value to the originals (`CLAUDE.md` byte-identical) |
+   | Backup | entries by name and LF-normalized SHA-256, as `GoldenFixtureTests` does; the manifest minus its ignored fields | manifests identical; 9 of 13 entries identical; 4 differ by input, below |
+   | Restore of a trimmed archive | scratch `settings.json` changed first, then read back | restored on both; neither build asks for confirmation |
+
+   - **The four archive differences are inputs, not the app.** Each archive's
+     `Schemas/claude-code-settings.json` and `.overlay.json` equal that build's own bundled files:
+     schema refreshes since September. The live Desktop config was rewritten at 20:14:29, between
+     the two backups, and `main`'s copy equals the file as it is now. `~/.claude.json` changes
+     continuously (README lesson 9), so it cannot be attributed by hash.
+   - **The page differences are the framework's and the schema's.** Effective (20 rows), Environment
+     (276) and Profiles (10): every difference is a grid header or cell that announces a type name
+     (`Avalonia.Controls.TextBlock`, `…TipCell`) on the pre-Phase-A build and its content on `main`,
+     with equal row counts. Those grids can't be read through UIA on the old build, which is why
+     the Effective JSON tab, identical, is the comparison for that data. Model & Effort: two
+     description strings, from schema refreshes. On General and Model & Effort, `main` keeps the
+     scope combo's three items in the tree after the dropdown closes; the value is the same.
+   - ⓘ **One run, not reproduced.** On the pre-Phase-A build's third run the Environment page opened
+     with a variable already selected. A fresh fourth run opened with nothing selected and 822 rows,
+     as `main` does. Both builds' selection code is the same.
+   - ⛔ **Restore used a trimmed archive, as decided.** `ClaudeCode/claude.json` and
+     `ClaudeDesktop/*` were removed and `ClaudeDesktop` taken out of the manifest's `clients`, because
+     `CLAUDE_CONFIG_DIR` moves neither file. `RestoreEngine` restores only what an archive holds and
+     deletes only its own sidecars. The only `.pre-restore-*` sidecars beside the real files are
+     dated 2026-09-17. The archives, which held the tester's own files, were deleted after the
+     comparison.
+   - **How it was driven.** The first runs took the screen and focus of a single-screen Remote
+     Desktop session, so the `main` run used a desktop of its own. Driving got faster too: a page
+     dump went from 9.1 s to 3.1 s. Both are written up in
+     [`docs/UIA-DRIVING-SPEED.md`](docs/UIA-DRIVING-SPEED.md) and `scripts/retest/README.md`
+     lessons 11–14, and the lesson went to XamlQuality's `docs/ai-drivable-ui.md` by way of
+     Templates. The drive scripts were scratch and are not committed; the techniques and their code
+     are in the document.
+   ▶ **Next:** step 17 (Phase F: re-measure the `InternalsVisibleTo` probe, the co-change rate and the
+     guards naming `src/AgentForge.*`, then draft `00009`).
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.
