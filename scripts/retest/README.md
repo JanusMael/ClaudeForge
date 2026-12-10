@@ -155,6 +155,16 @@ log. Expect it to run about 3.5 times slower.
 tester's own `~/.claude.json` and Desktop config, and restoring it would overwrite them. Restore
 from a copy with `ClaudeCode/claude.json` and `ClaudeDesktop/*` removed.
 
+**15 · Claude Desktop's pages edit the REAL `claude_desktop_config.json`; `--linux` with
+`XDG_CONFIG_HOME` moves it.** On Windows `ClaudePaths.DesktopConfigPath` is
+`SpecialFolder.ApplicationData`, which no environment variable redirects, and the profile override
+is test-only. Launch with `--linux` and the child's `XDG_CONFIG_HOME` set to a scratch folder holding
+`Claude/claude_desktop_config.json`, and the Desktop document is that file; the app logs it as
+`[scope=User, type=ClaudeDesktopConfig] <path> — watching`, which is the evidence to read before
+saving. ⚠ **A before/after hash of the real file proves nothing**: with Claude Desktop running it
+rewrote that file 3 times in a 40 s control window with no ClaudeForge running (measured
+2026-12-10). Read the app's own `self-write` lines for the path instead.
+
 ---
 
 ## Confirming an edit actually happened
