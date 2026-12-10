@@ -32,6 +32,9 @@
 
     <ItemGroup>
         <ProjectReference Include="..\AgentForge.Sdk\AgentForge.Sdk.csproj"/>
+        <!-- The raw-JSON layer below the typed SDK (plans/00011 decision 16): the typed
+             accessors here read a scope's stored array, change it and write it back. -->
+        <ProjectReference Include="..\AgentForge.Sdk.Raw\AgentForge.Sdk.Raw.csproj"/>
     </ItemGroup>
 
     <!-- Claude's bundled data: the two schemas, Claude Code's overlay and enum descriptions, and the

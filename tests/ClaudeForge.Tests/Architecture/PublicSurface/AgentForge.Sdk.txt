@@ -19,6 +19,7 @@ class Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore [abstract] implements
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope> EditableScopes { get; }
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Memory.UserMemoryFile> SnapshotUserMemoryFiles(System.String projectRoot = null)
     System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.SchemaSearchResult> SearchSchema(System.String query, System.Int32 maxResults = 50)
+    System.Collections.Generic.IReadOnlyList<System.String> AllDefinedKeysSnapshot()
     System.Threading.Tasks.Task DeleteFootprintCategoryAsync(Bennewitz.Ninja.AgentForge.Sdk.Memory.FootprintCategory category, System.Threading.CancellationToken ct)
     System.Threading.Tasks.Task DeleteProjectTranscriptsAsync(System.String mangledName, System.Threading.CancellationToken ct)
     System.Threading.Tasks.Task OpenAsync(System.String projectRoot, System.Threading.CancellationToken ct)
@@ -54,6 +55,11 @@ class Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive [sealed] implements Sy
     System.Void Deconstruct(out System.String FilePath, out System.DateTimeOffset CreatedUtc, out Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupManifest Manifest)
     static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive left, Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive right)
     static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive left, Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive right)
+class Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupClient [sealed] implements Bennewitz.Ninja.AgentForge.Sdk.Backup.IBackupClient
+    .ctor(Bennewitz.Ninja.AgentForge.Core.Backup.BackupEngine engine, System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor> products)
+    System.Threading.Tasks.Task<Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive> CreateAsync(Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupRequest request, Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupProgressHandler onProgress, System.Threading.CancellationToken ct)
+    System.Threading.Tasks.Task<Bennewitz.Ninja.AgentForge.Sdk.Backup.RestoreResult> RestoreAsync(Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive archive, Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupProgressHandler onProgress, System.Threading.CancellationToken ct)
+    System.Threading.Tasks.Task<System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupArchive>> ListAsync(System.String directory, System.Threading.CancellationToken ct)
 class Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupManifest [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupManifest>
     .ctor(System.String Kind, System.Int32 SchemaVersion, System.DateTime CreatedUtc, System.String Platform, System.String AppVersion, Bennewitz.Ninja.AgentForge.Core.Backup.BackupMode Mode, System.Collections.Generic.IReadOnlyList<System.String> Clients, System.Collections.Generic.IReadOnlyList<System.String> Projects, System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Backup.BackupWorktreeEntry> Worktrees, System.Boolean IncludedCredentials, System.Int64 SizeBytes, System.Int32 ItemCount, System.Collections.Generic.IReadOnlyList<System.String> Warnings)
     Bennewitz.Ninja.AgentForge.Core.Backup.BackupMode Mode { get;init; }
@@ -229,6 +235,11 @@ interface Bennewitz.Ninja.AgentForge.Sdk.IAgentConfigClient implements System.ID
     System.Void SetValue<T>(System.String path, T value, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
     T GetEffective<T>(System.String path)
     event System.EventHandler<Bennewitz.Ninja.AgentForge.Sdk.ClientChangedEventArgs> Changed
+class Bennewitz.Ninja.AgentForge.Sdk.Internal.LazyReadOnlyList<T> [sealed] implements System.Collections.Generic.IEnumerable<T>, System.Collections.Generic.IReadOnlyCollection<T>, System.Collections.Generic.IReadOnlyList<T>, System.Collections.IEnumerable
+    .ctor(System.Func<System.Collections.Generic.IReadOnlyList<T>> materialize)
+    System.Collections.Generic.IEnumerator<T> GetEnumerator()
+    System.Int32 Count { get; }
+    T Item { get; }
 interface Bennewitz.Ninja.AgentForge.Sdk.McpServers.IMcpServersAccessor
     Bennewitz.Ninja.AgentForge.Sdk.McpServers.McpServer Get(System.String name)
     System.Boolean Remove(System.String name)

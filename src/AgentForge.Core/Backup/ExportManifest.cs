@@ -50,14 +50,14 @@ public sealed class ExportManifest
     [JsonPropertyName("appVersion")] public string AppVersion { get; set; } = string.Empty;
 
     /// <summary>
-    /// The products this export covers, named by <see cref="ProductDescriptor.ArchiveFolder"/>
+    /// The products this export covers, named by <see cref="Abstractions.Configuration.ProductDescriptor.ArchiveFolder"/>
     /// — the same vocabulary as <see cref="BackupManifest.Clients"/>, and the same strings
     /// that prefix every config entry path inside the archive.
     /// </summary>
     /// <remarks>
     /// That last part is the invariant worth protecting: a reader uses this list to know
     /// which folders an export contains. Both sides derive from
-    /// <see cref="ProductDescriptor.ArchiveFolder"/> so they cannot drift apart.
+    /// <see cref="Abstractions.Configuration.ProductDescriptor.ArchiveFolder"/> so they cannot drift apart.
     /// </remarks>
     /// <remarks>
     /// The setter coalesces null because a property initialiser does <b>not</b> survive an

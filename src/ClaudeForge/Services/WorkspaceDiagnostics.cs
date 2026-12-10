@@ -3,7 +3,7 @@ using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Diagnostics;
-using Bennewitz.Ninja.AgentForge.Sdk.Internal;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Serilog;
 
 namespace Bennewitz.Ninja.ClaudeForge.Services;
@@ -52,7 +52,7 @@ internal static class WorkspaceDiagnostics
         // would put a product's threat model into a file that gets attached to bug reports.
         foreach (DirtySource source in sources)
         {
-            LogSdkChanges(source.Client.SnapshotDirtyDocuments(), source.DisplayName);
+            LogSdkChanges(source.Client.GetDirtyDocuments(), source.DisplayName);
         }
     }
 
@@ -63,12 +63,12 @@ internal static class WorkspaceDiagnostics
     /// secret-bearing keys.
     /// </summary>
     private static void LogSdkChanges(
-        IReadOnlyList<DirtyDocumentSnapshot> snapshots,
+        IReadOnlyList<DirtyDocument> snapshots,
         string workspaceName)
     {
-        foreach (DirtyDocumentSnapshot doc in snapshots)
+        foreach (DirtyDocument doc in snapshots)
         {
-            IReadOnlyList<PropertyDiff> diffs = JsonDiff.Compute(doc.BaselineRoot, doc.CurrentRoot);
+            IReadOnlyList<PropertyDiff> diffs = doc.ComputeDiff();
             if (diffs.Count == 0)
             {
                 continue;

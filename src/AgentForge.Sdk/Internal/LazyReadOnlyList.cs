@@ -22,12 +22,12 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Internal;
 /// other threads do not affect this list.
 /// </para>
 /// <para>
-/// <see langword="internal"/> by design — the SDK uses this internally; it
-/// is not part of the public contract. Consumers see only
-/// <see cref="IReadOnlyList{T}"/>.
+/// Public so a product SDK's own accessors can return the same lazy snapshot the
+/// neutral ones do (plans/00011 decision 6). A consumer of an accessor still sees
+/// only <see cref="IReadOnlyList{T}"/>.
 /// </para>
 /// </remarks>
-internal sealed class LazyReadOnlyList<T> : IReadOnlyList<T>
+public sealed class LazyReadOnlyList<T> : IReadOnlyList<T>
 {
     private readonly Func<IReadOnlyList<T>> _materialize;
     private IReadOnlyList<T>? _snapshot;

@@ -1,0 +1,38 @@
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument [sealed] implements System.IEquatable<Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument>
+    .ctor(System.String FilePath, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, System.Text.Json.Nodes.JsonObject BaselineRoot, System.Text.Json.Nodes.JsonObject CurrentRoot)
+    Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope { get;init; }
+    Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument <Clone>$()
+    System.Boolean Equals(Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument other)
+    System.Boolean Equals(System.Object obj)
+    System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Diagnostics.PropertyDiff> ComputeDiff()
+    System.Int32 GetHashCode()
+    System.String FilePath { get;init; }
+    System.String ToString()
+    System.Text.Json.Nodes.JsonObject BaselineRoot { get;init; }
+    System.Text.Json.Nodes.JsonObject CurrentRoot { get;init; }
+    System.Void Deconstruct(out System.String FilePath, out Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope Scope, out System.Text.Json.Nodes.JsonObject BaselineRoot, out System.Text.Json.Nodes.JsonObject CurrentRoot)
+    static System.Boolean op_Equality(Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument left, Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument right)
+    static System.Boolean op_Inequality(Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument left, Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument right)
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.RawClientExtensions
+    static Bennewitz.Ninja.AgentForge.Core.Settings.LayeredValue GetLayeredValueSnapshot(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client, System.String key)
+    static Bennewitz.Ninja.AgentForge.Core.Settings.SettingsWorkspace get_WorkspaceForGui(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client)
+    static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument> GetDirtyDocuments(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client)
+    static System.Text.Json.Nodes.JsonNode GetEffectiveNode(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client, System.String path)
+    static System.Text.Json.Nodes.JsonNode GetScopeValue(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client, System.String path, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
+    static System.Text.Json.Nodes.JsonObject ComputeEffectiveSnapshot(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client)
+    static System.Text.Json.Nodes.JsonObject get_PreservedFields(Bennewitz.Ninja.AgentForge.Sdk.McpServers.McpServer server)
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.RawClientExtensions+<G>$5B3C237FD2D0494C302C1A7812C322A5 [sealed]
+    Bennewitz.Ninja.AgentForge.Core.Settings.LayeredValue GetLayeredValueSnapshot(System.String key)
+    Bennewitz.Ninja.AgentForge.Core.Settings.SettingsWorkspace WorkspaceForGui { get; }
+    System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Sdk.Raw.DirtyDocument> GetDirtyDocuments()
+    System.Text.Json.Nodes.JsonNode GetEffectiveNode(System.String path)
+    System.Text.Json.Nodes.JsonNode GetScopeValue(System.String path, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
+    System.Text.Json.Nodes.JsonObject ComputeEffectiveSnapshot()
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.RawClientExtensions+<G>$5B3C237FD2D0494C302C1A7812C322A5+<M>$14E59E0045335DD2922F0B1C642AFF74
+    static System.Void <Extension>$(Bennewitz.Ninja.AgentForge.Sdk.AgentConfigClientCore client)
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.RawClientExtensions+<G>$5BDA3769C0A1CAE612350AC695B2DA3E [sealed]
+    System.Text.Json.Nodes.JsonObject PreservedFields { get; }
+class Bennewitz.Ninja.AgentForge.Sdk.Raw.RawClientExtensions+<G>$5BDA3769C0A1CAE612350AC695B2DA3E+<M>$CC187FD2ACD919B6CCDA42DADD8BE6F0
+    static System.Void <Extension>$(Bennewitz.Ninja.AgentForge.Sdk.McpServers.McpServer server)
+class Bennewitz.Ninja.AutoVersioning.DirectoryBuildInfo
+    const System.String BuildRelease

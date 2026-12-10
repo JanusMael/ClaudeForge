@@ -137,7 +137,75 @@ the defect.
 
 ---
 
-## ▶ RESUME HERE — `plans/00008` is COMPLETE (step 17 measured 2026-12-07, item 8); next is the maintainer's review of the draft `plans/00011` (AgentForge moves to its own repository). The table below is older and is reconciled against `git` before it is trusted
+## ▶ `plans/00011` — AgentForge moves to its own repository · approved 2026-12-08, merged as #215
+
+| Step | State |
+|---|---|
+| 1 · public in place, and the Raw package | ▶ on `refactor/agentforge-public-and-raw`, uncommitted (Raw is `git add`ed). Solution builds with 0 errors, suite **3,627 · 0 failed · 11 skipped**, baselines accepted. Package canary **PASSED** (six packages incl. Raw, 3,627/0/11 in package mode). Trimmed win-x64 Release publish: **0 IL warnings**. IVT probe pass 1 (grants withdrawn per consumer): Sdk.Claude, AvaloniaUI and the app **0 errors** each, after fixing the 5 it found — two crefs to internal members in `PermissionsAccessor`, `LinearRegex.Create` (internal) → `Get`, and a `_client!` whose null-forgiveness does not carry through Raw's extension receiver (CS8602, fixed with a local); pass 2 is moot when pass 1 compiles every body. Sdk.Claude.Tests 622/0, ClaudeForge.Tests 1,647/0 after the fixes. Boot smoke **PASSED** (2026-12-10, trimmed exe, hidden desktop): Claude Desktop's MCP editor, an `x-smoke-extra` object on a seeded server, the command edited `echo` → `echo2` and saved; the extra field came back byte-identical and the log shows the write went only to the scratch file, with no `ERR`/`FTL`. Isolation needed `--linux` plus a scratch `XDG_CONFIG_HOME`, because `CLAUDE_CONFIG_DIR` does not move Claude Desktop's config (retest README lesson 15). **Left:** the PR (say that the two jobs are red by design), Auto-fix on, and admin-merge when green apart from those two |
+| 2–13 | not started |
+
+⛔ **From step 1's merge until step 11, `Published Version` and `Feed Restore` are RED BY DESIGN.** Both
+build against the published packages at `2026.4.1111`. `AgentForge.Sdk.Raw` does not exist on any feed
+(`NU1101`), and the public-surface baselines no longer match the published bytes. `scripts/package-canary.ps1`
+is the signal meanwhile, and it must stay green.
+
+**What step 1 made public in place (5):** `LazyReadOnlyList<T>`, `BackupClient`, `LinearRegex.Get`,
+`SchemaRegistry.ApplyMergePatch` and `AgentConfigClientCore.AllDefinedKeysSnapshot`.
+
+**What goes through `AgentForge.Sdk.Raw` (8 members, plus its own `DirtyDocument` type):**
+`GetScopeValue`, `GetEffectiveNode`, `ComputeEffectiveSnapshot`, `GetLayeredValueSnapshot`,
+`GetDirtyDocuments`, `WorkspaceForGui` and `McpServer.PreservedFields`, all C# 14 `extension` members
+over the internal originals. `AssemblyLayeringTests.SharedSourceProjectsNeverReferenceRaw` stops any
+shared library under `src/` from referencing Raw by project or by package. It was canaried red by
+planting a Raw `PackageReference` in Core's csproj.
+
+### Drift from the approved plan
+
+- **`GetLayeredValueSnapshot` goes through Raw, not public in place.** Decision 6 listed it as public.
+  The probe that sized decision 6 ran with `-p:RunAnalyzers=false`, so it never met BNCQ1002, which
+  rejects it: `LayeredValue.GetValueAt` returns `JsonNode?`. The count is therefore 5 public, not 6.
+- **Raw's names are not decision 16's.** Raw has `GetDirtyDocuments()` returning its own `DirtyDocument`
+  record, and `DirtyDocument.ComputeDiff()`. It does not expose `SnapshotDirtyDocuments`,
+  `DirtyDocumentSnapshot` or `JsonDiff`. ⚠ The reason is C#'s lookup rule: while the solution-wide
+  `InternalsVisibleTo` grants exist, an instance member beats an extension of the same name. A
+  same-named Raw extension would compile and never be called, and step 11's grant cut would then break
+  ClaudeForge instead of proving it already went through Raw. `MainWindowViewModel` and
+  `WorkspaceDiagnostics` now call the distinct names.
+- **XML docs are on in Core, Abstractions and the Shell, with `CS1591` and `CS1573` suppressed** (a
+  missing comment, and a param tag missing on a partly documented member). A broken `cref` or
+  `paramref` is not suppressed. Turning docs on found **22** broken references, all fixed. Several
+  named ClaudeForge types the Shell cannot see. One named a `BackupEngine.Default` that does not exist,
+  and the remark around it described a Claude-only restore that the engine no longer does. One summary
+  had come loose from `RestoreEngine.IsUnderUserProfile` and sat on top of `IsUncShaped`.
+- ⚠ **`LazyReadOnlyList<T>` is now public in a namespace called `Sdk.Internal`.** Decision 6 says "in
+  place", so it stayed there. Moving it is a breaking rename, and the window for one closes at the
+  first nuget.org publish (step 12).
+
+### Backlog: typed replacements for Raw (decision 16)
+
+Each Raw member gets a typed replacement in `AgentForge.Sdk`. When one lands, mark the Raw member
+`[Obsolete]` and point it at the replacement. Raw retires once it is empty. ⓘ Not scheduled: no
+step of 00011 does this.
+
+### Incoming rules: Inspections 00018, approved
+
+| Rule | Replaces | Note |
+|---|---|---|
+| **BNCQ1014**, "A view-model names no colour" | `GuardRawHexInViewModels`, and AgentForge's copied raw-hex test (decision 8) | It also covers the Shell's `GroupTab`, `SharedScopeContext` and `StatusController`, all clean today |
+| **BNCQ1015**, "Every string resource is read, and read by name" | `GuardUnusedResxKeys` | ⚠ It sees **one project only**, so a key read only by a test is reported. All 993 of ClaudeForge's keys are read in their own project today |
+
+Both arrive in a later CodeQuality release, on by default as warnings. **Keep both guards until that
+version is adopted.** Inspections will send the version.
+
+**Sibling releases since approval, checked 2026-12-10 — none changes the plan:**
+
+| Release | What it brings | Effect on 00011 |
+|---|---|---|
+| Templates `v2026.4.1210` | `bbconsole` runs case after case in one process (its plans/00015); docs | Decision 1 says "the current Templates release", so step 2 generates from whatever is current then (now 1210, not the 1204 the plan names as "today"); nothing in `bbpkg` changed |
+| CodeQuality `2026.4.1208` | `BNCQ1013` (a console app's run leaves state in the process); a `BNCQ3003` fix for MSTest 4 | `BNCQ1013` fires only where `AppMain.RunConsoleAsync` is called; ClaudeForge calls `RunDesktop` and AgentForge has no app, so it is inert here. xUnit, so the 3003 fix doesn't apply. It does **not** carry BNCQ1014/1015, so the two guards stay |
+| AppServices `2026.4.1210` | `AppMainOptions.Out` and `.Error` (AppKit plans/00011) | Additive; null keeps the old console behaviour. No raise needed. If ClaudeForge raises to it first, decision 12 still holds: AgentForge starts no higher |
+
+## ▶ RESUME HERE — `plans/00011` step 1 is in progress (see the section above). `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|
@@ -1112,7 +1180,7 @@ step 3. The items below are kept in order; those marked ✅ are done.
    - **Drift: the next plan is `00011`, not `00009`.** `00009` and `00010` were used for the November
      dependency refresh and release. The draft is
      `plans/00011-agentforge-moves-to-its-own-repository.md`, committed on its own once approved.
-   ▶ **Next:** the maintainer reviews and approves `00011`. Plan 00008 is complete.
+   ✅ `00011` approved 2026-12-08 and merged as #215; see the `plans/00011` section near the top.
    - **Drift: step 4's project is `AgentForge.AvaloniaUI.Shell.Tests`.** `plans/00010` step R
      renamed `AgentForge.Avalonia.Shell` to `AgentForge.AvaloniaUI.Shell` (2026-11-10); the frozen
      plan keeps the old name.

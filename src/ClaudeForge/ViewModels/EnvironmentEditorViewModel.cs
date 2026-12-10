@@ -12,6 +12,7 @@ using Bennewitz.Ninja.AgentForge.Core.Text;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Diagnostics;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -69,7 +70,7 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
     // ⛔ No match timeout. This had 50 ms and returned "invalid" when it fired, so on a
     // loaded machine a valid name typed into the Add row was refused, depending on how busy
     // the machine was. The engine is linear in the input length, so there is nothing to bound.
-    internal static readonly Regex EnvKeyRegex = LinearRegex.Create(
+    internal static readonly Regex EnvKeyRegex = LinearRegex.Get(
         @"^[A-Za-z_][A-Za-z0-9_]*$",
         RegexOptions.CultureInvariant);
 
@@ -723,7 +724,8 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
     {
         try
         {
-            LayeredValue layered = _client!.GetLayeredValueSnapshot("env");
+            AgentConfigClientCore client = _client!;
+            LayeredValue layered = client.GetLayeredValueSnapshot("env");
             JsonObject? existing = layered.GetValueAt(ClaudeConfigScopes.User) as JsonObject;
 
             JsonObject updated = new();
@@ -749,11 +751,11 @@ public partial class EnvironmentEditorViewModel : ObservableObject, IDisposable,
             {
                 if (updated.Count == 0)
                 {
-                    _client.RemoveValue("env", ClaudeConfigScopes.User);
+                    client.RemoveValue("env", ClaudeConfigScopes.User);
                 }
                 else
                 {
-                    _client.SetValue("env", updated, ClaudeConfigScopes.User);
+                    client.SetValue("env", updated, ClaudeConfigScopes.User);
                 }
             }
             finally

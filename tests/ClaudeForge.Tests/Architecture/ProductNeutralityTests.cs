@@ -196,9 +196,10 @@ public sealed class ProductNeutralityTests
                 .Select(path => Assembly.Load(AssemblyName.GetAssemblyName(path))),
         ];
 
-        // Premise: all five, or the resource and shape scans measured less than they claim.
-        MessageAssert.Equal(5, assemblies.Length,
-            "Expected the five AgentForge assemblies beside the test; found: "
+        // Premise: all six, or the resource and shape scans measured less than they claim.
+        // The sixth is AgentForge.Sdk.Raw (plans/00011 decision 16).
+        MessageAssert.Equal(6, assemblies.Length,
+            "Expected the six AgentForge assemblies beside the test; found: "
             + string.Join(", ", assemblies.Select(a => a.GetName().Name)));
         return assemblies;
     }

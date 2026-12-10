@@ -2,13 +2,14 @@ using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Internal;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 
 /// <summary>
 /// Default <see cref="IPermissionsAccessor"/> implementation. Reads via
-/// <see cref="AgentConfigClientCore.GetEffectiveNode"/> for merged views and
-/// <see cref="AgentConfigClientCore.GetScopeValue"/> for scope-targeted
+/// <c>GetEffectiveNode</c> for merged views and
+/// <c>GetScopeValue</c> (both from <c>AgentForge.Sdk.Raw</c>) for scope-targeted
 /// mutations; writes via the public <c>SetValue</c> / <c>RemoveValue</c>
 /// surface so the workspace lock and Changed event are honoured uniformly.
 /// </summary>

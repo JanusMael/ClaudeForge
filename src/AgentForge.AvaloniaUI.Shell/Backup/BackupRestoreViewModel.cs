@@ -24,7 +24,7 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup;
 /// Top-level ViewModel for the "Backup / Restore" navigation section.
 /// Coordinates the <see cref="BackupEngine"/> with the GUI, enforces the dirty-workspace
 /// guard before any restore, manages the credentials-prompt preference, and raises
-/// <see cref="RestoreCompleted"/> so <see cref="MainWindowViewModel"/> can reload afterwards.
+/// <see cref="OnRestoreCompleted"/> so the host can reload afterwards.
 /// </summary>
 /// <remarks>
 /// The VM is self-contained: all long-running operations are guarded by
@@ -92,7 +92,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     public Func<bool /* isRestoreContext */, Task>? SaveAllWorkspaces { get; set; }
 
     /// <summary>
-    /// Bridge properties set by the host (<see cref="MainWindowViewModel"/>) before
+    /// Bridge properties set by the host (ClaudeForge's <c>MainWindowViewModel</c>) before
     /// <see cref="Refresh"/> is called.  Values come from the persisted
     /// <c>ClaudeForge-gui-state.json</c> via <c>WindowStateService</c>.
     /// </summary>
@@ -120,8 +120,8 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     ///
     /// <para>
     /// Threaded into <see cref="BackupRequest.ExplicitProjectDirs"/> in
-    /// <see cref="CreateBackupAsync"/>.  Pre-fix, that field was always empty —
-    /// <see cref="BackupEngine.AddProjectClaudeData"/> is only invoked for items in
+    /// <see cref="BackupAsync"/>.  Pre-fix, that field was always empty —
+    /// the engine adds a project's data only for items in
     /// the list, so the open project's <c>.claude</c> directory (settings.json,
     /// settings.local.json, hooks, MCP config, permissions, …) was silently absent
     /// from every backup archive the app produced.
@@ -129,7 +129,7 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     ///
     /// <para>
     /// Diverges from the plain <c>{ get; set; }</c> shape of the other <c>Initial*</c>
-    /// properties: this one is an <see cref="ObservableProperty"/> so the Backup-tab
+    /// properties: this one is an <see cref="ObservablePropertyAttribute">observable property</see> so the Backup-tab
     /// inclusion label can react to mid-session project switches without requiring an
     /// explicit <see cref="Refresh"/> call.
     /// </para>
@@ -174,14 +174,8 @@ public partial class BackupRestoreViewModel : ObservableObject, IDisposable, INa
     // PersistentStateChanged and RebuildBackupList are not invoked redundantly.
     private bool _initialized;
 
+    /// <summary>Creates the page's view-model for one host.</summary>
     /// <param name="dialogService">Modal host for the credentials prompt and confirmations.</param>
-    /// <param name="shareService">Optional share target for exported archives.</param>
-    /// <param name="products">
-    /// Products offered as checkboxes, in order. Optional so the many tests that construct
-    /// this VM keep working; the shell passes its own section list, which is authoritative.
-    /// Defaults to the two products this app hosts.
-    /// </param>
-    /// <param name="dialogService">Host dialog surface.</param>
     /// <param name="options">
     /// What this host backs up, through which engine, and in whose words.
     /// <para>

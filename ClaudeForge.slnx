@@ -16,6 +16,7 @@
         <Project Path="src/AgentForge.Core/AgentForge.Core.csproj"/>
         <Project Path="src/AgentForge.Artifacts/AgentForge.Artifacts.csproj"/>
         <Project Path="src/AgentForge.Sdk/AgentForge.Sdk.csproj"/>
+        <Project Path="src/AgentForge.Sdk.Raw/AgentForge.Sdk.Raw.csproj"/>
         <Project Path="src/ClaudeForge.Sdk.Claude/ClaudeForge.Sdk.Claude.csproj"/>
         <Project Path="src/AgentForge.AvaloniaUI.Shell/AgentForge.AvaloniaUI.Shell.csproj"/>
         <Project Path="src/ClaudeForge.AvaloniaUI/ClaudeForge.AvaloniaUI.csproj"/>

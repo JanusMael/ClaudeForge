@@ -189,7 +189,7 @@ public sealed class SchemaRegistry : IDisposable
     /// <exception cref="SchemaUnavailableException">
     /// No source could supply the schema. There is no empty-schema fallback — see that
     /// exception's remarks for why returning one would be worse than failing.
-    /// </summary>
+    /// </exception>
     public async Task<JsonSchemaNode> GetSettingsNodeAsync(
         ProductDescriptor product,
         CancellationToken ct)
@@ -803,7 +803,7 @@ public sealed class SchemaRegistry : IDisposable
     /// <remarks>
     /// The merged bytes are retained per file name so the metadata readers
     /// (<see cref="GetHookEventsFor"/>, <see cref="GetHookCommandVariantsFor"/>,
-    /// <see cref="GetEnumDescriptionsFor"/>) can report on the copy that actually won rather
+    /// <see cref="GetEnumDescriptions"/>) can report on the copy that actually won rather
     /// than always on the bundled one. Before network-first they could read bundled and be
     /// right by construction; now that a fetch can win, reading bundled would describe a
     /// different document than the tree was built from.
@@ -1133,7 +1133,8 @@ public sealed class SchemaRegistry : IDisposable
     /// <para>
     /// Used by <see cref="TryReadBundledBytesMerged"/> to layer the
     /// hand-curated overlay onto the verbatim upstream schema at load time.
-    /// Internal for parity testing — see <c>SchemaRegistryOverlayTests</c>.
+    /// Public so a product SDK can layer its own JSON the same way, as
+    /// ClaudeForge's model catalog does (plans/00011 decision 6).
     /// </para>
     /// <para>
     /// when the target already has the patched key, the assignment
@@ -1144,7 +1145,7 @@ public sealed class SchemaRegistry : IDisposable
     /// bottom of the editor list after the overlay was introduced.
     /// </para>
     /// </remarks>
-    internal static JsonNode? ApplyMergePatch(JsonNode? target, JsonNode? patch)
+    public static JsonNode? ApplyMergePatch(JsonNode? target, JsonNode? patch)
     {
         // RFC 7396 §1: if patch is not an object, patch replaces target wholesale.
         if (patch is not JsonObject patchObj)

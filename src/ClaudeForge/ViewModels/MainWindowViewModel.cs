@@ -23,7 +23,7 @@ using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AppServices.Abstractions.Dialogs;
-using Bennewitz.Ninja.AgentForge.Sdk.Internal;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Status;
@@ -2129,7 +2129,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
                 // available — only the FilePath is needed for the B4Forge copy.
                 foreach (ProductSection section in OpenSections)
                 {
-                    CreateB4ForgeBackupsFromPaths(section.Client!.SnapshotDirtyDocuments());
+                    CreateB4ForgeBackupsFromPaths(section.Client!.GetDirtyDocuments());
                 }
 
                 // route through the SDK's SaveAsync
@@ -2190,7 +2190,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     /// <summary>SDK-snapshot variant — only the FilePath is needed.</summary>
     private static void CreateB4ForgeBackupsFromPaths(
-        IReadOnlyList<DirtyDocumentSnapshot> snapshots)
+        IReadOnlyList<DirtyDocument> snapshots)
     {
         CopyB4ForgeBackups(snapshots.Select(s => s.FilePath));
     }
