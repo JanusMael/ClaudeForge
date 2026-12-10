@@ -42,6 +42,7 @@ using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("AgentForge.AvaloniaUI.Shell")]
 [assembly: InternalsVisibleTo("AgentForge.Core")]
 [assembly: InternalsVisibleTo("AgentForge.Sdk")]
+[assembly: InternalsVisibleTo("AgentForge.Sdk.Raw")]
 
 // ── Product-specific halves and the two app assemblies ───────────────────────────────────────
 [assembly: InternalsVisibleTo("ClaudeForge")]

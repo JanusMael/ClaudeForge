@@ -61,7 +61,7 @@ public enum EssentialsCardKind
 /// the "why this matters" body, the danger-banner predicate, and the
 /// callbacks needed to read/write through the SDK or env accessor.
 /// <para>
-/// Cards are constructed by <see cref="EssentialsViewModel"/> as a
+/// Cards are constructed by the host's Essentials page (ClaudeForge's <c>EssentialsViewModel</c>) as a
 /// curated list — this class does NOT resolve the value itself;
 /// it's plumbed via the
 /// <see cref="ReadAsync"/> / <see cref="WriteAsync"/> delegates the
@@ -348,7 +348,7 @@ public partial class EssentialsCardViewModel : ObservableObject
     /// <para>
     /// Maintained imperatively by <see cref="RecomputeIsDanger"/> rather
     /// than as a computed getter, so the notification flows through CTK's
-    /// generated <see cref="ObservableProperty"/> infrastructure (which
+    /// generated <see cref="ObservablePropertyAttribute"/> infrastructure (which
     /// Avalonia's compiled binding pipeline reliably subscribes to).  An
     /// earlier shape used <c>public bool IsDanger =&gt; predicate(this);</c>
     /// + manual <c>OnPropertyChanged(nameof(IsDanger))</c> calls — that

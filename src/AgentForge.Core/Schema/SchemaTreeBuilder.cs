@@ -95,7 +95,7 @@ public static partial class SchemaTreeBuilder
     /// <summary>
     /// Build a single SchemaNode with explicit control over the "force all as
     /// new" debug override.  See
-    /// <see cref="BuildTopLevel(JsonSchemaNode, ISet{string}?, bool)"/> for the
+    /// <see cref="BuildTopLevel(JsonSchemaNode, ISet{string}, bool, IReadOnlyDictionary{string, IReadOnlyDictionary{string, string}})"/> for the
     /// rationale.
     /// </summary>
     public static SchemaNode BuildNode(

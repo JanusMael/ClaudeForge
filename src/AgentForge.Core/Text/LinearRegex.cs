@@ -36,7 +36,7 @@ namespace Bennewitz.Ninja.AgentForge.Core.Text;
 /// bounds it when a live tester builds a new pattern on every keystroke.
 /// </para>
 /// </remarks>
-internal static class LinearRegex
+public static class LinearRegex
 {
     /// <summary>Number of cached instances at which the cache is cleared.</summary>
     internal const int Capacity = 512;
@@ -54,7 +54,7 @@ internal static class LinearRegex
     /// <exception cref="NotSupportedException">
     /// <paramref name="pattern"/> uses a construct NonBacktracking does not support.
     /// </exception>
-    internal static Regex Get(string pattern, RegexOptions options = RegexOptions.None)
+    public static Regex Get(string pattern, RegexOptions options = RegexOptions.None)
     {
         ArgumentNullException.ThrowIfNull(pattern);
 

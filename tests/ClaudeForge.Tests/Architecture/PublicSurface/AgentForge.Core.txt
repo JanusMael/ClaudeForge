@@ -413,6 +413,7 @@ class Bennewitz.Ninja.AgentForge.Core.Schema.SchemaRegistry [sealed] implements 
     static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.HookCommandVariantInfo> GetHookCommandVariants(Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor product)
     static System.Collections.Generic.IReadOnlyList<Bennewitz.Ninja.AgentForge.Core.Schema.HookEventInfo> GetHookEvents(Bennewitz.Ninja.AgentForge.Abstractions.Configuration.ProductDescriptor product)
     static System.Nullable<Bennewitz.Ninja.AgentForge.Core.Schema.SchemaSourceOverride> ProcessSourceOverride { get;set; }
+    static System.Text.Json.Nodes.JsonNode ApplyMergePatch(System.Text.Json.Nodes.JsonNode target, System.Text.Json.Nodes.JsonNode patch)
 class Bennewitz.Ninja.AgentForge.Core.Schema.SchemaSnapshotService [sealed]
     .ctor(System.String directory)
     System.Collections.Generic.HashSet<System.String> LoadSnapshot(System.String schemaName)
@@ -567,6 +568,8 @@ class Bennewitz.Ninja.AgentForge.Core.Settings.SettingsWorkspace [sealed]
     System.Void RemoveValue(System.String key, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
     System.Void SetValue(System.String key, System.Text.Json.Nodes.JsonNode value, Bennewitz.Ninja.AgentForge.Core.Settings.ConfigScope scope)
     event System.EventHandler Changed
+class Bennewitz.Ninja.AgentForge.Core.Text.LinearRegex
+    static System.Text.RegularExpressions.Regex Get(System.String pattern, System.Text.RegularExpressions.RegexOptions options = 0)
 class Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateCoordinator [sealed]
     .ctor(Bennewitz.Ninja.AgentForge.Core.Updates.AppUpdateOptions options, System.Version currentVersion, System.Func<System.Net.Http.HttpClient> httpClientFactory = null)
     System.Threading.Tasks.Task<Bennewitz.Ninja.AgentForge.Core.Updates.UpdateCheckResult> CheckManualAsync(System.Threading.CancellationToken ct)

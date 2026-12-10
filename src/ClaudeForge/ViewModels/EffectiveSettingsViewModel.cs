@@ -6,6 +6,7 @@ using System.Text.Json.Nodes;
 using Avalonia.Threading;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using Bennewitz.Ninja.AppServices.Abstractions;

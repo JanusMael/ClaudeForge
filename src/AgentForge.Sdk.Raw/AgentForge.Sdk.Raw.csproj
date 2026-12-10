@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Library</OutputType>
+        <IsPackable>true</IsPackable>
+        <RootNamespace>Bennewitz.Ninja.AgentForge.Sdk.Raw</RootNamespace>
+        <AssemblyName>AgentForge.Sdk.Raw</AssemblyName>
+        <Description>
+            The raw layer below AgentForge.Sdk's typed surface: a scope's stored JSON, the merged
+            effective document, the documents a save would write with their diffs, the fields a
+            typed model does not know about, and the live settings workspace.
+
+            For product-SDK authors building typed accessors, and for hosts that must show or log
+            what is about to be written. A consumer that only reads and writes settings needs
+            AgentForge.Sdk alone, and should not take this package.
+
+            AgentForge.Sdk keeps JSON types off its public surface on purpose (plans/00010
+            decision 6), so this layer is a separate package that a consumer asks for by name
+            (plans/00011 decision 16). Typed replacements for these members are planned; when they
+            land, the matching members here are marked obsolete and later removed.
+
+            Invariant: nothing in AgentForge references this package, and AgentForge.* must never
+            reference ClaudeForge.* or OpenCode.*. AssemblyLayeringTests enforces both.
+        </Description>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <!-- BNCQ1002 forbids JsonNode on a public surface. Carrying JSON in public signatures is
+             this package's whole purpose (plans/00011 decision 16), so the rule is off here and
+             stays on in AgentForge.Sdk, which is the surface it protects. -->
+        <NoWarn>$(NoWarn);BNCQ1002</NoWarn>
+    </PropertyGroup>
+
+    <!-- The solution's friend grants, in one shared file next to the .slnx. LINKED, not
+         copied, by a relative path with forward slashes so Linux and macOS resolve it the
+         same way Windows does. This package reaches AgentForge.Sdk's internals through it. -->
+    <ItemGroup>
+        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.cs"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <ProjectReference Include="..\AgentForge.Sdk\AgentForge.Sdk.csproj"/>
+    </ItemGroup>
+
+</Project>

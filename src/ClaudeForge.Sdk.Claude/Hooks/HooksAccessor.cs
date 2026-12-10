@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk.Internal;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Hooks;
 

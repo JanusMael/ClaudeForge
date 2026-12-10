@@ -339,6 +339,9 @@
     <ItemGroup>
         <ProjectReference Include="..\AgentForge.Core\AgentForge.Core.csproj"/>
         <ProjectReference Include="..\AgentForge.Sdk\AgentForge.Sdk.csproj"/>
+        <!-- plans/00011 decision 16: the dirty-document diffs, the effective-JSON preview, the
+             MCP passthrough fields and the live workspace come from the raw layer. -->
+        <ProjectReference Include="..\AgentForge.Sdk.Raw\AgentForge.Sdk.Raw.csproj"/>
         <ProjectReference Include="..\ClaudeForge.Sdk.Claude\ClaudeForge.Sdk.Claude.csproj"/>
         <ProjectReference Include="..\AgentForge.AvaloniaUI.Shell\AgentForge.AvaloniaUI.Shell.csproj"/>
         <ProjectReference Include="..\ClaudeForge.AvaloniaUI\ClaudeForge.AvaloniaUI.csproj"/>

@@ -242,4 +242,81 @@ public sealed class AssemblyLayeringTests
             + "\n\nThis one fires even without a direct ProjectReference, so check props/"
             + "targets files and transitive references too.");
     }
+
+    // ── the Raw package sits on top of the family, never under it ─────────────
+
+    /// <summary>The project, assembly and package id that carry the raw-JSON reads.</summary>
+    private const string RawProject = "AgentForge.Sdk.Raw";
+
+    /// <summary>The package id <see cref="RawProject"/> publishes as.</summary>
+    private const string RawPackageId = "Bennewitz.Ninja.AgentForge.Sdk.Raw";
+
+    /// <summary>
+    /// No shared library under <c>src/</c> may reference <c>AgentForge.Sdk.Raw</c>, by project or by
+    /// package (plans/00011 decision 16).
+    /// </summary>
+    /// <remarks>
+    /// Raw exists so a host can reach raw JSON while the typed surface of every other package stays
+    /// free of it. The moment a shared library references Raw, that library's consumers inherit the
+    /// raw surface whether they wanted it or not, and the typed replacements planned for Raw stop
+    /// being able to retire it. Products and tests may reference it; the family below it may not.
+    /// </remarks>
+    [Fact]
+    public void SharedSourceProjectsNeverReferenceRaw()
+    {
+        string srcRoot = Path.Combine(FindRepositoryRoot(), "src");
+        string[] sharedSourceProjects =
+        [
+            .. SharedProjectFiles
+                .Where(p => p.StartsWith(srcRoot, StringComparison.OrdinalIgnoreCase))
+                .Where(p => !string.Equals(Path.GetFileNameWithoutExtension(p), RawProject,
+                    StringComparison.OrdinalIgnoreCase)),
+        ];
+
+        Assert.True(
+            sharedSourceProjects.Length > 0,
+            $"No shared project other than {RawProject} was found under '{srcRoot}', so this guard "
+            + "has nothing to check and would pass no matter what references Raw.");
+
+        List<string> violations = [];
+
+        foreach (string projectFile in sharedSourceProjects)
+        {
+            string shared = Path.GetFileNameWithoutExtension(projectFile);
+            XDocument doc = XDocument.Load(projectFile);
+
+            foreach (XElement reference in doc.Descendants())
+            {
+                string? include = reference.Attribute("Include")?.Value;
+                if (string.IsNullOrEmpty(include))
+                {
+                    continue;
+                }
+
+                bool isViolation = reference.Name.LocalName switch
+                {
+                    "ProjectReference" => include.Replace('\\', '/')
+                                                 .Split('/', StringSplitOptions.RemoveEmptyEntries
+                                                             | StringSplitOptions.TrimEntries)
+                                                 .Any(segment => segment.StartsWith(RawProject,
+                                                     StringComparison.OrdinalIgnoreCase)),
+                    "PackageReference" => string.Equals(include, RawPackageId,
+                        StringComparison.OrdinalIgnoreCase),
+                    _ => false,
+                };
+
+                if (isViolation)
+                {
+                    violations.Add($"{shared}.csproj -> {reference.Name.LocalName} {include}");
+                }
+            }
+        }
+
+        Assert.True(
+            violations.Count == 0,
+            $"A shared library references {RawProject}, which hands the raw-JSON surface to every "
+            + "consumer of that library:\n  " + string.Join("\n  ", violations)
+            + "\n\nOnly products and tests may reference Raw. If a shared library needs a value Raw "
+            + "exposes, give it a typed member in AgentForge.Sdk instead.");
+    }
 }

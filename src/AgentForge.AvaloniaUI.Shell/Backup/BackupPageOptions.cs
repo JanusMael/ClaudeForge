@@ -28,10 +28,10 @@ public sealed record BackupPageOptions
     /// The engine this page creates and restores through.
     /// </summary>
     /// <remarks>
-    /// ⛔ <b>NOT <see cref="BackupEngine.Default"/> for every host.</b> A backup takes its products
-    /// from the request, so the default engine writes any product's archive happily — and restores
-    /// only Claude's, reporting success while returning nothing. A host must pass an engine whose
-    /// restorable products match what it backs up. See <c>OpenCodeBackup.Engine</c>.
+    /// ⛔ <b>NOT one shared engine for every host.</b> A backup takes its products from the
+    /// request, so any engine writes any product's archive happily — but it restores only the
+    /// products it was constructed with, reporting success while returning nothing for the rest.
+    /// A host must pass an engine whose restorable products match what it backs up.
     /// </remarks>
     public required BackupEngine Engine { get; init; }
 

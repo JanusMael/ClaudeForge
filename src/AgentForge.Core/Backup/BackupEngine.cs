@@ -573,7 +573,7 @@ public sealed class BackupEngine
     /// handled <c>\\</c> and <c>"</c>).
     /// </summary>
     /// <remarks>
-    /// Only the filename (<see cref="Path.GetFileName"/>) is included
+    /// Only the filename (<see cref="Path.GetFileName(string)"/>) is included
     /// in the placeholder — never the absolute path.  Consistent with
     /// the M1 hygiene principle for error messages: errors shouldn't
     /// disclose user directory layout to a support workflow.

@@ -42,7 +42,7 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Backup;
 /// for the v1 contract this trade-off is documented and acceptable.
 /// </para>
 /// </remarks>
-internal sealed class BackupClient : IBackupClient
+public sealed class BackupClient : IBackupClient
 {
     private readonly BackupEngine _engine;
     private readonly IReadOnlyList<ProductDescriptor> _products;

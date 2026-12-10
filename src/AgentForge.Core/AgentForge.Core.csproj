@@ -7,6 +7,14 @@
              results and schema nodes are JsonNode/JsonObject, and every consumer already binds to
              System.Text.Json through them. -->
         <NoWarn>$(NoWarn);BNCQ1002</NoWarn>
+        <!-- plans/00011 decision 14: every AgentForge package ships XML documentation, so
+             nuget.org consumers get the doc comments this source already carries. CS1591 is
+             off, as in AgentForge.Sdk and AgentForge.Artifacts: the file is emitted from what
+             is documented today, and an undocumented public member is not a build error. CS1573
+             (a parameter left out where its siblings are documented) is the same gap one level
+             down. A broken cref or paramref is NOT suppressed: that is a wrong document. -->
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);CS1591;CS1573</NoWarn>
         <RootNamespace>Bennewitz.Ninja.AgentForge.Core</RootNamespace>
         <AssemblyName>AgentForge.Core</AssemblyName>
         <Description>

@@ -82,7 +82,7 @@ public sealed class SettingsDocument
     /// <remarks>
     /// <para>
     /// ⚠ <b>A document carrying this is a placeholder, not content.</b>
-    /// <see cref="ConfigFileLoader.LoadAsync"/> deliberately does not throw — a corrupt file
+    /// <see cref="FileIO.ConfigFileLoader.LoadAsync"/> deliberately does not throw — a corrupt file
     /// must still degrade to an empty-root document rather than crash the editor, a contract
     /// pinned by <c>ConfigFileLoaderTests</c>. But the caller that reloads the whole app needs
     /// to distinguish "this file is empty" from "this file could not be parsed", because
@@ -173,7 +173,7 @@ public sealed class SettingsDocument
     /// Clones both inputs before stripping so the call doesn't mutate the
     /// live document tree.  The clones are short-lived (single comparison)
     /// so the GC cost is negligible.  Hot-path concern: this runs on every
-    /// SDK <see cref="AgentConfigClientCore.Changed"/> event; if it ever
+    /// SDK <c>AgentConfigClientCore.Changed</c> event; if it ever
     /// shows up in a profile, switch to a per-key DeepEquals walk that
     /// skips the metadata key without cloning.
     /// </remarks>

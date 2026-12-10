@@ -1166,7 +1166,7 @@ public abstract class AgentConfigClientCore : IAgentConfigClient
     /// Empty when the workspace is not loaded. Used by the GUI's
     /// effective-settings table.
     /// </summary>
-    internal IReadOnlyList<string> AllDefinedKeysSnapshot()
+    public IReadOnlyList<string> AllDefinedKeysSnapshot()
     {
         ThrowIfDisposed();
         EnterStateLock();
@@ -1182,10 +1182,11 @@ public abstract class AgentConfigClientCore : IAgentConfigClient
     }
 
     /// <summary>
-    /// Internal hook for the GUI's effective-settings table to read the
-    /// per-scope view of one key. Returns an empty
-    /// <see cref="LayeredValue"/> when the workspace is not loaded.
+    /// The per-scope view of one top-level key: its value at every loaded
+    /// scope and which one wins. Returns an empty <see cref="LayeredValue"/>
+    /// when the workspace is not loaded.
     /// </summary>
+    /// <param name="key">A top-level settings key.</param>
     internal LayeredValue GetLayeredValueSnapshot(string key)
     {
         ThrowIfDisposed();

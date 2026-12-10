@@ -563,13 +563,6 @@ internal static class RestoreEngine
     }
 
     /// <summary>
-    /// Returns <c>true</c> when <paramref name="candidate"/> is an absolute path that
-    /// lies under the current user's profile directory. ⓘ One of the two allows in
-    /// <see cref="IsAuthorisedRestoreTarget"/>, which is what callers ask — on its own this
-    /// was a scope limit wearing a security check's clothes, and it is why a project kept
-    /// outside the home directory could be backed up but never restored.
-    /// </summary>
-    /// <summary>
     /// True when <paramref name="path"/> has the shape of a UNC / network path.
     /// </summary>
     /// <remarks>
@@ -590,6 +583,13 @@ internal static class RestoreEngine
                || path.StartsWith("//", StringComparison.Ordinal);
     }
 
+    /// <summary>
+    /// Returns <c>true</c> when <paramref name="candidate"/> is an absolute path that
+    /// lies under the current user's profile directory. ⓘ One of the two allows in
+    /// <see cref="IsAuthorisedRestoreTarget"/>, which is what callers ask — on its own this
+    /// was a scope limit wearing a security check's clothes, and it is why a project kept
+    /// outside the home directory could be backed up but never restored.
+    /// </summary>
     internal static bool IsUnderUserProfile(string? candidate)
     {
         if (string.IsNullOrWhiteSpace(candidate))

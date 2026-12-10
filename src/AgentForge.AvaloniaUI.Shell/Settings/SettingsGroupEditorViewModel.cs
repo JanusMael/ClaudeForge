@@ -290,7 +290,7 @@ public partial class SettingsGroupEditorViewModel
     /// navigation (search result / "View in group") rather than typed by the user. Drives
     /// an orange frame on the filter box — matching the deep-link "Back" button — so the
     /// filter reads as part of that navigation state. Cleared the instant the user edits
-    /// or clears the filter (see <see cref="OnFilterTextChanged"/>).
+    /// or clears the filter (see <see cref="OnFilterTextChanged(string)"/>).
     /// </summary>
     [ObservableProperty] private bool _filterFromNavigation;
 
@@ -715,7 +715,7 @@ public partial class SettingsGroupEditorViewModel
     /// <summary>
     /// Write editor values back to the workspace (in memory — does not save to disk).
     /// Call before saving to ensure the workspace reflects UI state.
-    /// Only editors whose <see cref="PropertyEditorViewModel.IsModified"/> flag is set
+    /// Only editors whose <c>IsModified</c> flag is set
     /// are written; unmodified (inherited / default) values are intentionally skipped so
     /// that clicking Save never creates phantom diff entries for fields the user did not touch.
     /// </summary>
