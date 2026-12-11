@@ -35,128 +35,9 @@ public class SearchViewModelTests
     private static readonly Func<IReadOnlyList<SyntheticSearchEntry>> ClaudeEntries =
         () => ClaudeSyntheticSearch.Build("Claude Code");
 
-    // ── BuildSnippet ─────────────────────────────────────────────────────
-
-    [Fact]
-    public void BuildSnippet_EmptyText_ReturnsEmpty()
-    {
-        Assert.Equal(string.Empty, SearchViewModel.BuildSnippet(string.Empty, "x", 50));
-    }
-
-    [Fact]
-    public void BuildSnippet_NoMatch_TruncatesToLeadingMaxLen()
-    {
-        // No occurrence of the query — return the leading maxLen characters
-        // with an ellipsis suffix when truncation occurred.
-        string text = new('a', 200);
-        string snip = SearchViewModel.BuildSnippet(text, "needle", 50);
-
-        Assert.True(snip.EndsWith("…"), "Truncated no-match snippet must end with ellipsis.");
-        MessageAssert.Equal(50 + 1, snip.Length, "Length = maxLen + ellipsis char.");
-    }
-
-    [Fact]
-    public void BuildSnippet_NoMatch_ShortText_ReturnsAsIs()
-    {
-        string snip = SearchViewModel.BuildSnippet("short", "needle", 50);
-        MessageAssert.Equal("short", snip, "When text fits in maxLen, no truncation or ellipsis.");
-    }
-
-    [Fact]
-    public void BuildSnippet_MatchInMiddle_PadsBothSides()
-    {
-        // Long text with the match in the middle — both leading and trailing
-        // ellipses appear because the match is bounded away from both ends.
-        string text =
-            "This is a long line of text containing the special needle word inside the middle of the surrounding context window.";
-        string snip = SearchViewModel.BuildSnippet(text, "needle", 70);
-
-        Assert.True(snip.StartsWith("…"), $"Expected leading ellipsis, got: {snip}");
-        Assert.True(snip.EndsWith("…"), $"Expected trailing ellipsis, got: {snip}");
-        OrdinalAssert.Contains("needle", snip);
-    }
-
-    [Fact]
-    public void BuildSnippet_MatchAtStart_NoLeadingEllipsis()
-    {
-        string snip = SearchViewModel.BuildSnippet("needle is the first word here", "needle", 70);
-        Assert.False(snip.StartsWith("…"),
-            "Match at index 0 has no preceding text to elide; no leading ellipsis.");
-        OrdinalAssert.Contains("needle", snip);
-    }
-
-    [Fact]
-    public void BuildSnippet_CaseInsensitiveMatch()
-    {
-        // Query in upper case must locate the lower-case occurrence.
-        string snip = SearchViewModel.BuildSnippet("descriptive text mentioning Claude here", "CLAUDE", 70);
-        OrdinalAssert.Contains("Claude", snip);
-    }
-
-    // ── FlattenSchemaNodes ────────────────────────────────────────────────
-
-    [Fact]
-    public void FlattenSchemaNodes_EmptyInput_YieldsEmpty()
-    {
-        List<SchemaNode> result = SearchViewModel.FlattenSchemaNodes([]).ToList();
-        Assert.Empty(result);
-    }
-
-    [Fact]
-    public void FlattenSchemaNodes_FlatList_YieldsEachNodeOnce()
-    {
-        SchemaNode[] nodes =
-        [
-            new SchemaNode("a", "a"),
-            new SchemaNode("b", "b"),
-            new SchemaNode("c", "c"),
-        ];
-
-        List<SchemaNode> result = SearchViewModel.FlattenSchemaNodes(nodes).ToList();
-
-        Assert.Equal(3, result.Count);
-        Assert.Equal(
-            new[] { "a", "b", "c" },
-            result.Select(n => n.Name).ToArray());
-    }
-
-    [Fact]
-    public void FlattenSchemaNodes_NestedTree_YieldsDepthFirst()
-    {
-        // sandbox
-        //   └─ allowUnsandboxedCommands
-        //   └─ networkAccess
-        //         └─ allowedHosts
-        SchemaNode sandbox = new("sandbox", "sandbox")
-        {
-            Properties =
-            [
-                new SchemaNode("sandbox.allowUnsandboxedCommands", "allowUnsandboxedCommands"),
-                new SchemaNode("sandbox.networkAccess", "networkAccess")
-                {
-                    Properties =
-                    [
-                        new SchemaNode("sandbox.networkAccess.allowedHosts", "allowedHosts"),
-                    ],
-                },
-            ],
-        };
-        SchemaNode top = new("permissions", "permissions");
-
-        List<SchemaNode> result = SearchViewModel.FlattenSchemaNodes([top, sandbox]).ToList();
-
-        // Depth-first order: each parent appears before its children.
-        Assert.Equal(
-            new[]
-            {
-                "permissions",
-                "sandbox",
-                "allowUnsandboxedCommands",
-                "networkAccess",
-                "allowedHosts",
-            },
-            result.Select(n => n.Name).ToArray());
-    }
+    // The snippet, phrase-quote and tree-flattening helpers, and the loading guard, are product
+    // neutral and are tested in AgentForge.AvaloniaUI.Shell.Tests' SearchViewModelNeutralTests
+    // (plans/00011 step 2). What stays here is search over Claude's own pages and pinned rows.
 
     // ── ExecuteSearch — synthetic-result path ─────────────────────────────
 
@@ -241,26 +122,6 @@ public class SearchViewModelTests
         vm.ExecuteSearch("zzz");
 
         Assert.Empty(vm.SearchResults);
-    }
-
-    [Fact]
-    public void ExecuteSearch_WhileLoading_ReturnsEarly_WithoutAddingResults()
-    {
-        // _isLoadingProbe() returning true means the parent VM is in the
-        // middle of LoadAllWorkspacesAsync — the navigation tree may be
-        // half-built. Search results would be misleading, so the pass is
-        // skipped entirely.
-        NavigationNodeViewModel permNode = new("Permissions");
-        NavigationNodeViewModel ccHeader = new("Claude Code");
-        ccHeader.Children.Add(permNode);
-        ObservableCollection<NavigationNodeViewModel> tree = [ccHeader];
-
-        SearchViewModel vm = new(() => tree, isLoadingProbe: () => true, ClaudeEntries);
-
-        vm.ExecuteSearch("danger");
-
-        MessageAssert.Equal(0, vm.SearchResults.Count,
-            "ExecuteSearch must return early while the parent is mid-load.");
     }
 
     // ── ExecuteSearch — JsonPath matching ─────────────────────────────────
@@ -393,55 +254,7 @@ public class SearchViewModelTests
             "Without an SDK provider, page-title fallback must still match 'perm' to Permissions.");
     }
 
-    // ── StripPhraseQuotes ────────────────────────────────────────────────
-
-    [Fact]
-    public void StripPhraseQuotes_StraightDoubleQuotes_StripsPair()
-    {
-        Assert.Equal("permissions.allow",
-            SearchViewModel.StripPhraseQuotes("\"permissions.allow\""));
-    }
-
-    [Fact]
-    public void StripPhraseQuotes_StraightSingleQuotes_StripsPair()
-    {
-        Assert.Equal("permissions.allow",
-            SearchViewModel.StripPhraseQuotes("'permissions.allow'"));
-    }
-
-    [Fact]
-    public void StripPhraseQuotes_CurlyDoubleQuotes_StripsPair()
-    {
-        Assert.Equal("permissions.allow",
-            SearchViewModel.StripPhraseQuotes("“permissions.allow”"));
-    }
-
-    [Fact]
-    public void StripPhraseQuotes_MismatchedQuotes_LeftIntact()
-    {
-        // Opening quote only — user mid-typing — must not strip; the substring
-        // search will then find no results until the closing quote arrives.
-        Assert.Equal("\"permissions.allow",
-            SearchViewModel.StripPhraseQuotes("\"permissions.allow"));
-        Assert.Equal("permissions.allow\"",
-            SearchViewModel.StripPhraseQuotes("permissions.allow\""));
-        Assert.Equal("\"permissions.allow'",
-            SearchViewModel.StripPhraseQuotes("\"permissions.allow'"));
-    }
-
-    [Fact]
-    public void StripPhraseQuotes_NoQuotes_LeftIntact()
-    {
-        Assert.Equal("permissions.allow",
-            SearchViewModel.StripPhraseQuotes("permissions.allow"));
-    }
-
-    [Fact]
-    public void StripPhraseQuotes_TooShort_LeftIntact()
-    {
-        Assert.Equal("\"", SearchViewModel.StripPhraseQuotes("\""));
-        Assert.Equal("", SearchViewModel.StripPhraseQuotes(""));
-    }
+    // ── ExecuteSearch — quoted phrases ────────────────────────────────────
 
     [Fact]
     public void ExecuteSearch_QuotedQuery_StripsQuotesBeforeMatching()

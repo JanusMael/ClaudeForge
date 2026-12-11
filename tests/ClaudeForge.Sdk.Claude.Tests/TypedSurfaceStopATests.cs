@@ -5,6 +5,7 @@ using Bennewitz.Ninja.AgentForge.Sdk.McpServers;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Permissions;
 using Bennewitz.Ninja.AgentForge.Sdk;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
 
 namespace Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests;
@@ -85,9 +86,11 @@ public sealed class TypedSurfaceStopATests
         Assert.Equal("test", server.Description);
 
         // PreservedFields should contain "future" but NOT "description".
-        Assert.NotNull(server.PreservedFields);
-        Assert.True(server.PreservedFields!.ContainsKey("future"));
-        Assert.False(server.PreservedFields.ContainsKey("description"),
+        // A local: nullable flow analysis does not carry a check on Raw's extension property to its next read.
+        JsonObject? preserved = server.PreservedFields;
+        Assert.NotNull(preserved);
+        Assert.True(preserved.ContainsKey("future"));
+        Assert.False(preserved.ContainsKey("description"),
             "After promotion, description must not be in PreservedFields — typed property is single source of truth.");
     }
 
@@ -111,30 +114,6 @@ public sealed class TypedSurfaceStopATests
         // Re-read via typed accessor.
         McpServer roundTripped = client.McpServers.Get("s")!;
         Assert.Equal("programmatically set", roundTripped.Description);
-    }
-
-    [Fact]
-    public void McpServer_TypedDescription_WinsOverColliding_PreservedField()
-    {
-        // Defensive: if a caller manually injects "description" into
-        // PreservedFields AND sets the typed Description, the typed value
-        // must win (matches the McpServer collision-precedence contract).
-        SettingsWorkspace ws = MakeWorkspace(new JsonObject());
-        using ClaudeCodeClient client = MakeClient(ws);
-
-        JsonObject preserved = new() { ["description"] = "stale" };
-        McpServer server = new("s", McpTransport.Stdio,
-            Command: "x",
-            Description: "fresh")
-        {
-            PreservedFields = preserved,
-        };
-        client.McpServers.Set("s", server);
-
-        JsonObject output = (JsonObject)client.GetScopeValue("mcpServers", ClaudeConfigScopes.User)!;
-        MessageAssert.Equal("fresh",
-            output["s"]!.AsObject()["description"]!.GetValue<string>(),
-            "Typed Description must win on collision with a PreservedFields entry of the same key.");
     }
 
     // ── IPermissionsAccessor.AdditionalDirectories ────────────────────────

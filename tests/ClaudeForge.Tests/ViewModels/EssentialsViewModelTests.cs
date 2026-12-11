@@ -3,6 +3,7 @@ using System.Collections;
 using Bennewitz.Ninja.ClaudeForge.Localization;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using Bennewitz.Ninja.AgentForge.Sdk;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;

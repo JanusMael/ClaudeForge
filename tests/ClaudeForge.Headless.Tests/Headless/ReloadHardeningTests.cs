@@ -4,7 +4,7 @@ using Avalonia.Headless;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Backup;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Sdk;
-using Bennewitz.Ninja.AgentForge.Sdk.Internal;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.Abstractions;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
@@ -207,8 +207,8 @@ public sealed class ReloadHardeningTests : IDisposable
             // but we CAN assert the SDK is non-null and the workspace
             // root contains the latest write.
             Assert.NotNull(vm.ClaudeCodeSdk);
-            IReadOnlyList<DirtyDocumentSnapshot> doc = vm.ClaudeCodeSdk!.SnapshotDirtyDocuments();
-            // SnapshotDirtyDocuments is empty on a freshly-loaded
+            IReadOnlyList<DirtyDocument> doc = vm.ClaudeCodeSdk!.GetDirtyDocuments();
+            // GetDirtyDocuments is empty on a freshly-loaded
             // workspace (no in-memory edits).  The relevant assertion
             // is structural: the post-reload state is consistent and
             // queryable.  The lack of deadlock is itself the assertion.

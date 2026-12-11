@@ -69,7 +69,10 @@ public sealed class ModelCatalogSchemaParityTests
         MessageAssert.NotNull(catBytes, "model-catalog.json must be embedded.");
         MessageAssert.NotNull(schBytes, "model-catalog.schema.json must be embedded.");
 
-        JsonSchema schema = SchemaRegistry.ParseSchema(Encoding.UTF8.GetString(schBytes));
+        // A registry of its own, so the parse never touches Json.Schema's global one.
+        JsonSchema schema = JsonSchema.FromText(
+            Encoding.UTF8.GetString(schBytes),
+            new BuildOptions { SchemaRegistry = new Json.Schema.SchemaRegistry() });
         using JsonDocument doc = JsonDocument.Parse(catBytes);
         EvaluationResults results = schema.Evaluate(
             doc.RootElement,

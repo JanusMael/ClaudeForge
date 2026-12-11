@@ -8,7 +8,7 @@ namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.ViewModels;
 /// The parts of <see cref="SearchViewModel"/> that ClaudeForge.Tests' <c>SearchViewModelTests</c>
 /// covers through Claude's tree and pinned rows, ported against a fabricated product
 /// (plans/00008 step 15): the loading guard, phrase quoting, snippet building, trigger misses and
-/// disposal. <see cref="SearchViewModelSeamTests"/> holds the rest of the neutral seam.
+/// disposal. Tree flattening joined them in plans/00011 step 2. <see cref="SearchViewModelSeamTests"/> holds the rest of the neutral seam.
 /// </summary>
 public sealed class SearchViewModelNeutralTests
 {
@@ -155,6 +155,57 @@ public sealed class SearchViewModelNeutralTests
         Assert.StartsWith("…", row.Snippet, StringComparison.Ordinal);
         Assert.EndsWith("…", row.Snippet, StringComparison.Ordinal);
         Assert.Equal(description, row.FullDescription);
+    }
+
+    // ── Tree flattening ──────────────────────────────────────────────────────
+
+    [Fact]
+    public void FlattenSchemaNodes_EmptyInput_YieldsEmpty()
+    {
+        Assert.Empty(SearchViewModel.FlattenSchemaNodes([]).ToList());
+    }
+
+    [Fact]
+    public void FlattenSchemaNodes_FlatList_YieldsEachNodeOnce()
+    {
+        SchemaNode[] nodes =
+        [
+            new SchemaNode("a", "a"),
+            new SchemaNode("b", "b"),
+            new SchemaNode("c", "c"),
+        ];
+
+        List<SchemaNode> result = SearchViewModel.FlattenSchemaNodes(nodes).ToList();
+
+        Assert.Equal(new[] { "a", "b", "c" }, result.Select(n => n.Name).ToArray());
+    }
+
+    [Fact]
+    public void FlattenSchemaNodes_NestedTree_YieldsDepthFirst()
+    {
+        // widget
+        //   └─ size
+        //   └─ finish
+        //         └─ colour
+        SchemaNode widget = new("widget", "widget")
+        {
+            Properties =
+            [
+                new SchemaNode("widget.size", "size"),
+                new SchemaNode("widget.finish", "finish")
+                {
+                    Properties = [new SchemaNode("widget.finish.colour", "colour")],
+                },
+            ],
+        };
+        SchemaNode top = new("sprocket", "sprocket");
+
+        List<SchemaNode> result = SearchViewModel.FlattenSchemaNodes([top, widget]).ToList();
+
+        MessageAssert.SequenceEqual(
+            new[] { "sprocket", "widget", "size", "finish", "colour" },
+            result.Select(n => n.Name).ToArray(),
+            "Depth-first: each parent appears before its children.");
     }
 
     // ── Lifecycle ────────────────────────────────────────────────────────────

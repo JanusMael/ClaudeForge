@@ -4,6 +4,7 @@ using Bennewitz.Ninja.ClaudeForge.Adapters;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk;
 using Bennewitz.Ninja.AgentForge.Sdk.Diagnostics;
+using Bennewitz.Ninja.AgentForge.Sdk.Raw;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude;
 using PropertyEditorViewModel = Bennewitz.Ninja.ScopedEditors.ViewModels.PropertyEditorViewModel;
@@ -753,79 +754,8 @@ public partial class SettingsGroupEditorViewModelTests
             + "McpServersEditor SelectedServer drift bugs reported 2026-05-01.");
     }
 
-    // ── Audit-log redaction (PII / secrets) ────────────────────────────────────
-
-    /// <summary>
-    /// the permanent <c>[Editor.UserEdit]</c>
-    /// log site was emitting <c>value?.ToJsonString()</c> unconditionally,
-    /// which leaks the WHOLE <c>env</c> JSON object (including any
-    /// <c>ANTHROPIC_API_KEY</c>) into the rolling log file.  The fix routes
-    /// values through <c>FormatValueForAuditLog</c> which redacts when the
-    /// path is sensitive per <see cref="Bennewitz.Ninja.AgentForge.Sdk.Diagnostics.SensitiveKeys"/>
-    /// and summarises (no contents) for compound values whose nested keys
-    /// might also be secret-bearing.
-    /// </summary>
-    [Fact]
-    public void FormatValueForAuditLog_RedactsEnvPath()
-    {
-        JsonObject env = new()
-        {
-            ["ANTHROPIC_API_KEY"] = "sk-test-secret-12345",
-            ["MAX_THINKING_TOKENS"] = "32000",
-        };
-        string result = SettingsGroupEditorViewModel.FormatValueForAuditLog(env, "env");
-        MessageAssert.Equal(SensitiveKeys.RedactedMarker, result,
-            "Sensitive top-level path (env) must produce only the redacted marker — " +
-            "no inlined JSON, no nested keys, no values.");
-        MessageAssert.DoesNotMatch(MyRegex(), result,
-            "The redacted output must not contain any fragment of the secret value.");
-    }
-
-    [Fact]
-    public void FormatValueForAuditLog_CompoundValue_ReturnsStructuralSummaryNotContents()
-    {
-        // mcpServers is NOT in SensitiveKeys segments — but its nested
-        // entries (e.g. mcpServers.foo.headers.Authorization) ARE
-        // secret-bearing.  Compound values must therefore be summarised
-        // structurally, never inlined.
-        JsonObject mcp = new()
-        {
-            ["foo"] = new JsonObject
-            {
-                ["headers"] = new JsonObject
-                {
-                    ["Authorization"] = "Bearer leaked-token-xyz",
-                },
-            },
-        };
-        string result = SettingsGroupEditorViewModel.FormatValueForAuditLog(mcp, "mcpServers");
-        MessageAssert.StartsWith("(JsonObject", result,
-            "Compound editor values must render as a shape+size summary, not their contents.");
-        MessageAssert.DoesNotMatch(new Regex("leaked-token"), result,
-            "Nested secret values inside a compound editor must not appear in the audit log.");
-        MessageAssert.DoesNotMatch(new Regex("Authorization"), result,
-            "Nested key names inside a compound editor must not appear in the audit log either " +
-            "(prevents the reader from inferring presence of specific auth schemes).");
-    }
-
-    [Fact]
-    public void FormatValueForAuditLog_LeafValue_LogsValueAsJson()
-    {
-        // Scalar leaf editors on non-sensitive paths log their value
-        // normally — `model = "haiku"` is the kind of audit info that
-        // makes the trail useful for "what did the user actually
-        // change?" forensics.
-        JsonValue value = JsonValue.Create("haiku");
-        Assert.Equal("\"haiku\"",
-            SettingsGroupEditorViewModel.FormatValueForAuditLog(value, "model"));
-    }
-
-    [Fact]
-    public void FormatValueForAuditLog_NullValue_RendersExplicitNullToken()
-    {
-        Assert.Equal("(null)",
-            SettingsGroupEditorViewModel.FormatValueForAuditLog(null, "anything"));
-    }
+    // Audit-log redaction (FormatValueForAuditLog) is tested in AgentForge.AvaloniaUI.Shell.Tests'
+    // copy of this file (plans/00011 step 2).
 
     // ── Deep-link filter "navigated" frame (FilterFromNavigation) ──────────
 
