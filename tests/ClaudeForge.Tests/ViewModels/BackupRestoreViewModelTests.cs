@@ -1413,34 +1413,9 @@ public sealed class BackupRestoreViewModelTests
             "Corrupt backups (no manifest) must not be restorable.");
     }
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // InitialProjectRoot → BackupRequest.ExplicitProjectDirs contract.
-    //
-    // Pre-fix the open project's `.claude` directory was silently absent from
-    // every backup because `BackupRequest.ExplicitProjectDirs` was always
-    // `Array.Empty<string>()`.  These tests pin the wiring at the field-
-    // projection layer via the `BuildBackupRequest` internal seam, avoiding
-    // a dependency on the real BackupEngine / filesystem sandbox.
-    // ─────────────────────────────────────────────────────────────────────────
-
-    [Fact]
-    public void CreateBackup_PropagatesInitialProjectRoot_AsExplicitProjectDir()
-    {
-        const string projectRoot = @"C:/repos/MyApp";
-        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create())
-        {
-            InitialProjectRoot = projectRoot,
-        };
-
-        BackupRequest request = vm.BuildBackupRequest(@"C:/tmp/test-backup.zip");
-
-        MessageAssert.NotNull(request.ExplicitProjectDirs,
-            "ExplicitProjectDirs must never be null — empty array if no project open.");
-        MessageAssert.SequenceEqual(new[] { projectRoot }, request.ExplicitProjectDirs.ToArray(),
-            "When InitialProjectRoot is set, BuildBackupRequest must thread it into " +
-            "ExplicitProjectDirs verbatim — that's how BackupEngine.AddProjectClaudeData " +
-            "learns to include the project's `.claude` directory.");
-    }
+    // The BackupRequest projection (InitialProjectRoot → ExplicitProjectDirs, selection →
+    // Products) is tested through the page's internal BuildBackupRequest, so those tests live in
+    // AgentForge.AvaloniaUI.Shell.Tests' copy of this file (plans/00011 step 2).
 
     // ─────────────────────────────────────────────────────────────────────────
     //  Per-product checkbox selection → BackupRequest.Products
@@ -1465,77 +1440,6 @@ public sealed class BackupRestoreViewModelTests
             vm.SelectableProducts.Select(p => p.DisplayName).ToArray(),
             "Labels must still come from the resource table, in display order — the nine "
             + "locale translations are unchanged by moving the checkboxes into a template.");
-    }
-
-    [Fact]
-    public void BuildBackupRequest_CarriesOnlyTheSelectedProducts()
-    {
-        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
-
-        // Deselect the FIRST product, so a request that ignored selection and listed
-        // everything, and one that stopped at the first entry, both fail.
-        vm.SelectableProducts[0].IsSelected = false;
-
-        BackupRequest request = vm.BuildBackupRequest(@"C:/tmp/test-backup.zip");
-
-        MessageAssert.Equal(1, request.Products.Count,
-            "Only the still-selected product may be requested.");
-        Assert.False(request.Includes(ClaudeProducts.ClaudeCodeProductFor(ClaudeEnvironment.Empty)),
-            "Deselecting Claude Code must actually exclude it — otherwise the checkbox is "
-            + "decorative and the user's choice is silently ignored.");
-        Assert.True(request.Includes(ClaudeProducts.ClaudeDesktopProduct));
-    }
-
-    [Fact]
-    public void BuildBackupRequest_WithNothingSelected_RequestsNoProducts()
-    {
-        // Legal and deliberately not gated: the engine produces a valid empty archive
-        // (manifest + bundled schemas) rather than rejecting the request.
-        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create());
-        foreach (BackupProductViewModel product in vm.SelectableProducts)
-        {
-            product.IsSelected = false;
-        }
-
-        BackupRequest request = vm.BuildBackupRequest(@"C:/tmp/test-backup.zip");
-
-        Assert.Empty(request.Products);
-    }
-
-    [Fact]
-    public void SelectableProducts_ComeFromTheInjectedProductList()
-    {
-        // The shell passes its own section list, so the checkboxes cannot drift from the
-        // products the window actually hosts. A product with no translated label falls back
-        // to its own display name rather than failing to render.
-        ProductDescriptor other = new(
-            "other-agent", "Other Agent", "bundled://other", "other.json", ArchiveFolder: "OtherAgent");
-
-        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create([other]));
-
-        Assert.Single(vm.SelectableProducts);
-        MessageAssert.Equal("Other Agent", vm.SelectableProducts[0].DisplayName,
-            "An unrecognised product falls back to its descriptor's display name.");
-
-        BackupRequest request = vm.BuildBackupRequest(@"C:/tmp/test-backup.zip");
-        Assert.True(request.Includes(other));
-    }
-
-    [Fact]
-    public void CreateBackup_WithNullProjectRoot_PassesEmptyExplicitProjectDirs()
-    {
-        BackupRestoreViewModel vm = new(new StubDialogService(), BackupPageTestOptions.Create())
-        {
-            InitialProjectRoot = null,
-        };
-
-        BackupRequest request = vm.BuildBackupRequest(@"C:/tmp/test-backup.zip");
-
-        MessageAssert.NotNull(request.ExplicitProjectDirs,
-            "ExplicitProjectDirs must be empty (not null) when no project is open.");
-        MessageAssert.Equal(0, request.ExplicitProjectDirs.Count,
-            "No project open → no entries in ExplicitProjectDirs " +
-            "(preserves pre-fix behaviour for user-level-only backups).");
     }
 
     [Fact]
