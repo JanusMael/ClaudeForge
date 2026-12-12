@@ -267,12 +267,9 @@ public partial class EssentialsCardViewModel : ObservableObject
     /// an inter-related dropdown is each product's own <c>BuildCards</c> host, which is a separate
     /// assembly. Same for <see cref="IsLoading"/>.
     ///
-    /// ⓘ This used to add "widening these beat adding an <c>InternalsVisibleTo</c> for the apps,
-    /// which would have quietly exposed every other internal too". That argument has been
-    /// overtaken by <c>AssemblyInfo.InternalsVisibleTo.cs</c>, the solution-wide friend grant
-    /// every assembly now links — the exposure it warned about is the deliberate design. These
-    /// two stay public regardless: public is the honest shape for something another assembly is
-    /// expected to call, and it says so without the caller needing to know about a grant file.
+    /// ⓘ No product assembly is granted AgentForge's internals
+    /// (<c>AssemblyInfo.InternalsVisibleTo.AgentForge.cs</c>, plans/00011 decision 7), so public
+    /// is the only shape another assembly can call — and the honest one.
     /// </remarks>
     public void SetFilteredOptions(IEnumerable<string> options)
     {

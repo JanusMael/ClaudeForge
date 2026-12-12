@@ -142,9 +142,10 @@ the defect.
 | Step | State |
 |---|---|
 | 1 · public in place, and the Raw package | ✅ merged as #216 (`a8a49002`, 2026-12-10), admin-merged with only the two red-by-design jobs failing (one macOS job was never given a runner; its twin on the same head passed). Solution builds with 0 errors, suite **3,627 · 0 failed · 11 skipped**, baselines accepted. Package canary **PASSED** (six packages incl. Raw, 3,627/0/11 in package mode). Trimmed win-x64 Release publish: **0 IL warnings**. IVT probe pass 1 (grants withdrawn per consumer): Sdk.Claude, AvaloniaUI and the app **0 errors** each, after fixing the 5 it found — two crefs to internal members in `PermissionsAccessor`, `LinearRegex.Create` (internal) → `Get`, and a `_client!` whose null-forgiveness does not carry through Raw's extension receiver (CS8602, fixed with a local); pass 2 is moot when pass 1 compiles every body. Sdk.Claude.Tests 622/0, ClaudeForge.Tests 1,647/0 after the fixes. Boot smoke **PASSED** (2026-12-10, trimmed exe, hidden desktop): Claude Desktop's MCP editor, an `x-smoke-extra` object on a seeded server, the command edited `echo` → `echo2` and saved; the extra field came back byte-identical and the log shows the write went only to the scratch file, with no `ERR`/`FTL`. Isolation needed `--linux` plus a scratch `XDG_CONFIG_HOME`, because `CLAUDE_CONFIG_DIR` does not move Claude Desktop's config (retest README lesson 15). |
-| 2 · test internals | ⏳ in review (branch `test/agentforge-test-internals`). The pull request's table gives each of the **10** test-only members a fate:<br>• **deleted, covered by Shell:** `BuildSnippet`, `StripPhraseQuotes`, `BuildBackupRequest`, `FormatValueForAuditLog`, and the search loading guard;<br>• **moved** to Shell's `SearchViewModelNeutralTests`: `FlattenSchemaNodes`;<br>• **rewritten** on `JsonSchema.FromText`: `ParseSchema`;<br>• **Claude-data seams for step 3 to grant:** `AgentForge.Core` → `ClaudeForge.Sdk.Claude.Tests` (`TryReadBundledBytesMerged`, `OverlayFileNameFor`, `TestAppBaseDirOverride`) and `AgentForge.AvaloniaUI.Shell` → `ClaudeForge.Tests` (`ExecuteSearch` over Claude's pinned rows).<br>Tests on the Raw members import `AgentForge.Sdk.Raw`. One test that set `McpServer.PreservedFields` through its internal `init` was deleted; `AgentForge.Sdk.Tests` covers that rule.<br>Probe at `9bd73d4d`: products, Headless.Tests and AvaloniaUI.Tests **0** errors; Sdk.Claude.Tests 8 and ClaudeForge.Tests 23, exactly the seams. Suite **3,604 · 0 failed · 11 skipped** (−23 deleted). |
-| 3 · grants | ▶ next: split `AssemblyInfo.InternalsVisibleTo.cs`. The only external grants are the two seams above |
-| 4–13 | not started |
+| 2 · test internals | ✅ merged as #218 (`ab17307f`, 2026-12-11), admin-merged with only the two red-by-design jobs failing. The pull request's table gives each of the **10** test-only members a fate:<br>• **deleted, covered by Shell:** `BuildSnippet`, `StripPhraseQuotes`, `BuildBackupRequest`, `FormatValueForAuditLog`, and the search loading guard;<br>• **moved** to Shell's `SearchViewModelNeutralTests`: `FlattenSchemaNodes`;<br>• **rewritten** on `JsonSchema.FromText`: `ParseSchema`;<br>• **Claude-data seams for step 3 to grant:** `AgentForge.Core` → `ClaudeForge.Sdk.Claude.Tests` (`TryReadBundledBytesMerged`, `OverlayFileNameFor`, `TestAppBaseDirOverride`) and `AgentForge.AvaloniaUI.Shell` → `ClaudeForge.Tests` (`ExecuteSearch` over Claude's pinned rows).<br>Tests on the Raw members import `AgentForge.Sdk.Raw`. One test that set `McpServer.PreservedFields` through its internal `init` was deleted; `AgentForge.Sdk.Tests` covers that rule.<br>Probe at `9bd73d4d`: products, Headless.Tests and AvaloniaUI.Tests **0** errors; Sdk.Claude.Tests 8 and ClaudeForge.Tests 23, exactly the seams. Suite **3,604 · 0 failed · 11 skipped** (−23 deleted). |
+| 3 · grants | ⏳ in review (branch `build/agentforge-grants-split`). `AssemblyInfo.InternalsVisibleTo.cs` split into `…AgentForge.cs` (the family, plus `ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests` only) and `…ClaudeForge.cs` (ClaudeForge only); each of the 17 projects links its family's file. `SharedFriendGrantsTests` now asserts the right file per project, that AgentForge names nothing outside the family but those two, that ClaudeForge names only ClaudeForge, and that the old file is gone. Solution builds **0 warnings, 0 errors** with no product granted AgentForge internals, which proves steps 1 and 2. Suite **3,605 · 0 failed · 11 skipped** (+1 guard test). Canary: a planted `ClaudeForge.Sdk.Claude` grant failed the AgentForge test (1 of 5), naming it; reverted, 5 of 5 pass |
+| 4 · guards move | ▶ next. ⚠ Sequencing question open with the maintainer: CodeQuality `2026.4.1211` now carries BNCQ1014/1015 (see "Incoming rules" below) |
+| 5–13 | not started |
 
 ⛔ **From step 1's merge until step 11, `Published Version` and `Feed Restore` are RED BY DESIGN.** Both
 build against the published packages at `2026.4.1111`. `AgentForge.Sdk.Raw` does not exist on any feed
@@ -200,6 +201,14 @@ step of 00011 does this.
 Both arrive in a later CodeQuality release, on by default as warnings. **Keep both guards until that
 version is adopted.** Inspections will send the version.
 
+✅ **It arrived: CodeQuality `2026.4.1211` on nuget.org carries both** (Inspections, 2026-12-11). They
+measured both rules silent over ClaudeForge at `5057cb0e`, the AgentForge projects included, and over
+`AgentForge.Sdk.Raw`; each guard's own failure cases, planted in a scratch copy, were reported by the
+matching rule. BNCQ1015 reports a key read only by tests or another assembly; silence one with an
+`[assembly: SuppressMessage(…, Scope = "member", Target = "~P:…")]` (without `Scope = "member"` the
+compiler ignores `Target`). Not adopted yet: adoption is the "later change" decision 8 names, which
+retires `GuardRawHexInViewModels`, `GuardUnusedResxKeys` and, if step 4 has added it, Shell's raw-hex test.
+
 **Sibling releases since approval, checked 2026-12-10 — none changes the plan:**
 
 | Release | What it brings | Effect on 00011 |
@@ -208,7 +217,7 @@ version is adopted.** Inspections will send the version.
 | CodeQuality `2026.4.1208` | `BNCQ1013` (a console app's run leaves state in the process); a `BNCQ3003` fix for MSTest 4 | `BNCQ1013` fires only where `AppMain.RunConsoleAsync` is called; ClaudeForge calls `RunDesktop` and AgentForge has no app, so it is inert here. xUnit, so the 3003 fix doesn't apply. It does **not** carry BNCQ1014/1015, so the two guards stay |
 | AppServices `2026.4.1210` | `AppMainOptions.Out` and `.Error` (AppKit plans/00011) | Additive; null keeps the old console behaviour. No raise needed. If ClaudeForge raises to it first, decision 12 still holds: AgentForge starts no higher |
 
-## ▶ RESUME HERE — `plans/00011` step 2 is in review and step 3 is next (see the section above). `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
+## ▶ RESUME HERE — `plans/00011` step 3 is in review and step 4 is next (see the section above). `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|

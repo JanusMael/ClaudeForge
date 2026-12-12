@@ -81,19 +81,27 @@ Where a product genuinely needs privileged access to neutral internals, the seam
 `InternalsVisibleTo` grant rather than a reference. An attribute is not a dependency; layering
 holds.
 
-⭐ **Those grants are no longer per-project.** `AssemblyInfo.InternalsVisibleTo.cs` sits beside
-`ClaudeForge.slnx` and is **linked** — never copied — by every project as
-`../../AssemblyInfo.InternalsVisibleTo.cs`, relative and forward-slashed so Linux and macOS resolve
-it as Windows does. One list that is obviously complete, in place of a dozen that were individually
-precise and collectively unknowable.
+⭐ **Those grants are no longer per-project: there is one file per family.**
+`AssemblyInfo.InternalsVisibleTo.AgentForge.cs` and `AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs`
+sit beside `ClaudeForge.slnx`, and each project **links** — never copies — its own family's file as
+`../../AssemblyInfo.InternalsVisibleTo.<Family>.cs`, relative and forward-slashed so Linux and macOS
+resolve it as Windows does. One list per family that is obviously complete, in place of a dozen that
+were individually precise and collectively unknowable. plans/00011 split the old solution-wide file.
 
-⛔ **The cost is that `internal` now means SOLUTION-internal.** The file compiles into every linking
-assembly, so every grant applies to every assembly. If a member must not be reachable from another
-assembly, `internal` no longer expresses that — make it private. ⚠ The names in it are **assembly**
-names (`AgentForge.Core`), not the `Bennewitz.Ninja.*` root namespaces; a grant naming the namespace
-form compiles, ships, and grants nothing. `SharedFriendGrantsTests` guards the shape, including that
-no project declares a grant of its own in **either** spelling — the SDK `<InternalsVisibleTo>` item
-or a raw `<AssemblyAttribute>`, both of which were in use before the consolidation.
+⛔ **AgentForge grants to AgentForge, and outside it only to two ClaudeForge TEST assemblies**,
+`ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests`, each for a seam driven with Claude's own
+data. No ClaudeForge product assembly reaches an AgentForge internal: what a product needs is public,
+or comes through `AgentForge.Sdk.Raw`.
+
+⛔ **The cost is that `internal` now means FAMILY-internal.** A file compiles into every assembly
+that links it, so every grant applies to every assembly of that family. If a member must not be
+reachable from another assembly, `internal` no longer expresses that — make it private. ⚠ The names
+are **assembly** names (`AgentForge.Core`), not the `Bennewitz.Ninja.*` root namespaces; a grant
+naming the namespace form compiles, ships, and grants nothing. `SharedFriendGrantsTests` guards the
+shape: each project links its own family's file, AgentForge's file names nothing outside the family
+but the two test assemblies, and no project declares a grant of its own in **either** spelling — the
+SDK `<InternalsVisibleTo>` item or a raw `<AssemblyAttribute>`, both of which were in use before the
+consolidation.
 
 ## The package layer
 
