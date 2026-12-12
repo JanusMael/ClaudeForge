@@ -28,11 +28,11 @@
         <NoWarn>$(NoWarn);BNCQ1002</NoWarn>
     </PropertyGroup>
 
-    <!-- The solution's friend grants, in one shared file next to the .slnx. LINKED, not
+    <!-- The AgentForge family's friend grants, in one shared file next to the .slnx. LINKED, not
          copied, by a relative path with forward slashes so Linux and macOS resolve it the
          same way Windows does. This package reaches AgentForge.Sdk's internals through it. -->
     <ItemGroup>
-        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.cs"/>
+        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.AgentForge.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.AgentForge.cs"/>
     </ItemGroup>
 
     <ItemGroup>

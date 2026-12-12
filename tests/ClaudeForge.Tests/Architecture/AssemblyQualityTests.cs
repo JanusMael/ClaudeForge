@@ -22,7 +22,7 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// <c>PackageMetadataTests</c> discovers them: every project directly under <c>src/</c>, split by
 /// its own <c>IsPackable</c>. A new project joins the scan by existing. BNAQ1005's allow-list is
 /// the set of project names under <c>src/</c> and <c>tests/</c>, never copied from
-/// <c>AssemblyInfo.InternalsVisibleTo.cs</c>: an allow-list built from the file it checks cannot
+/// the <c>AssemblyInfo.InternalsVisibleTo.*.cs</c> files: an allow-list built from the file it checks cannot
 /// fail.
 /// </para>
 /// <para>

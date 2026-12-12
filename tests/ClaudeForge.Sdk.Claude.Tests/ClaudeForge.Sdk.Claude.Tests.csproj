@@ -4,12 +4,12 @@
         <RootNamespace>Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Tests</RootNamespace>
     </PropertyGroup>
 
-    <!-- The solution's friend grants, in one shared file next to the .slnx. LINKED, not
+    <!-- The ClaudeForge family's friend grants, in one shared file next to the .slnx. LINKED, not
          copied, by a relative path with forward slashes so Linux and macOS resolve it the
          same way Windows does. Read that file before adding a name: it is compiled into
-         every assembly, so a grant there applies to all of them. -->
+         every ClaudeForge assembly, so a grant there applies to all of them. -->
     <ItemGroup>
-        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.cs"/>
+        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs"/>
     </ItemGroup>
 
     <ItemGroup>

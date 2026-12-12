@@ -33,12 +33,12 @@
         <NoWarn>$(NoWarn);CS1591</NoWarn>
     </PropertyGroup>
 
-    <!-- The solution's friend grants, in one shared file next to the .slnx. LINKED, not
+    <!-- The AgentForge family's friend grants, in one shared file next to the .slnx. LINKED, not
          copied, by a relative path with forward slashes so Linux and macOS resolve it the
          same way Windows does. Read that file before adding a name: it is compiled into
-         every assembly, so a grant there applies to all of them. -->
+         every AgentForge assembly, so a grant there applies to all of them. -->
     <ItemGroup>
-        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.cs"/>
+        <Compile Include="../../AssemblyInfo.InternalsVisibleTo.AgentForge.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.AgentForge.cs"/>
     </ItemGroup>
 
 </Project>
