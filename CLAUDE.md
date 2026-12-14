@@ -137,8 +137,9 @@ referenced one shared library by project and another by package would hold two
 ⚠ **The switch has to live in the ROOT targets file.** It runs after each csproj declares its
 `ProjectReference`s, which rules out `Directory.Build.props`; and the obvious alternative — a
 `Directory.Build.targets` under `src/` — is a trap, because MSBuild imports only the CLOSEST one.
-Adding it would silently detach every `src` project from the root file, taking the publish strip,
-the dead-resx guard and the raw-hex guard with it, and nothing would fail.
+Adding it would silently detach every `src` project from the root file, taking the publish strip
+and the shipping-publish guard with it, and nothing would fail. (The dead-resx and raw-hex guards
+lived there too until CodeQuality's BNCQ1015 and BNCQ1014 replaced them.)
 
 **One version, from one source.** `PackageVersion` is assigned from `$(AutoPackageVersion)` in
 that same root file — the CalVer stamp AutoVersioning writes into the assemblies — so a package

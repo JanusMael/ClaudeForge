@@ -17,8 +17,8 @@ namespace Bennewitz.Ninja.ClaudeForge.Converters;
 /// <c>SaveChangeEntryViewModel</c> used to expose <c>KindBackground</c> returning a hex string,
 /// which put presentation in a view-model and put three literals beyond the reach of the theme.
 /// The view-model already exposes <see cref="ChangeKind"/>; a converter over that is the same
-/// shape as <c>AppSeverityToBrushConverter</c>, and the <c>GuardRawHexInViewModels</c> build
-/// target now fails on the old form.
+/// shape as <c>AppSeverityToBrushConverter</c>, and CodeQuality's <c>BNCQ1014</c> now fails
+/// the build on the old form.
 /// </para>
 /// <para>
 /// ⚠ <b>Themed lookup, like the severity converter.</b> The <c>AppChangeKind*Brush</c> keys live
