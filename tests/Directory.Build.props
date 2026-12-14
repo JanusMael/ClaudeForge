@@ -32,7 +32,7 @@
         <!-- FakeTimeProvider: a clock tests advance by hand, so anything on a
              TimeProvider (StatusController's auto-clear) is deterministic without
              sleeping or pumping a dispatcher. -->
-        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.1" />
+        <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
     </ItemGroup>
 
     <ItemGroup>
