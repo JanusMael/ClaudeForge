@@ -235,7 +235,7 @@ Six, because slice 6 added one the original five did not anticipate.
 | 2 | **Schema-key coverage** | A schema refresh smuggling in an untriaged key | `ClaudeDangerTableTests.EverySettingsSchemaKeyIsClassified`, plus `NoClassifiedPathIsAStaleSchemaKey` for the reverse |
 | 3 | **Per-surface behaviour** | A surface classifying with the wrong scope or value | `EffectiveRowDangerTests`, `SavePreviewDangerTests`, `SearchDangerAgreementTests` |
 | 4 | **Dual-coding + markup scan** | A severity bound to a brush with no glyph, or annotated with `Name` instead of `HelpText` | `DangerSurfaceMarkupTests` — 4 view-model types across 7 markup files, each with a minimum-file-count assertion so it cannot pass vacuously |
-| 5 | **No raw hex in view-models** | A colour placed beyond the theme's reach | `GuardRawHexInViewModels` in `Directory.Build.targets` — build error |
+| 5 | **No raw hex in view-models** | A colour placed beyond the theme's reach | CodeQuality's `BNCQ1014`, in every `src` build — an error under `TreatWarningsAsErrors` (replaced `GuardRawHexInViewModels`) |
 | 6 | **End-to-end wiring** | The table never reaching the real window | `DangerWiringEndToEndTests` |
 
 ### ⭐⭐ Why guard 6 exists

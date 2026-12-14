@@ -239,8 +239,8 @@ public sealed class SaveChangeEntryViewModel
     };
 
     // The pill's colour is NOT here. A view-model returning a hex string puts presentation in the
-    // view-model and puts the value beyond the theme's reach; `GuardRawHexInViewModels` now fails
-    // the build on it. The view binds `Kind` through ClaudeForge's ChangeKindToBrushConverter,
+    // view-model and puts the value beyond the theme's reach; CodeQuality's BNCQ1014 now fails the
+    // build on it. The view binds `Kind` through ClaudeForge's ChangeKindToBrushConverter,
     // which resolves the themed `AppChangeKind*Brush` token.
     //
     // ⛔ Removing the old `KindBackground` also fixed a measured accessibility defect. It returned

@@ -120,10 +120,6 @@ $pubDir      = Join-Path (Resolve-PublishAppPath -RelativePath $projectDir) `
 
 if (-not $SkipPublish) {
     Write-Host "[smoke] publishing $($appInfo.Name) $Rid..."
-    # -p:RunResxKeyGuard=false skips the dev/CI unused-resx-key guard during publish
-    # (see Publish-Rid.ps1 / Directory.Build.targets) — the inline guard task can flake
-    # under concurrent-build / temp-dir contention and isn't needed for the binary.
-    #
     # ⭐ -p:AllowProjectReferencePublish=true is the NAMED escape hatch from
     # GuardShippingPublishUsesPackages (plans/00003, Phase D step D3). That guard fails any
     # Release publish of a shipping app that is not in package mode, because the release claimed
@@ -134,7 +130,6 @@ if (-not $SkipPublish) {
     # "ESCAPE HATCH USED" at high importance, so this run says which mode produced its binary.
     & dotnet publish $projectPath `
         -c Release -r $Rid --nologo -v minimal `
-        -p:RunResxKeyGuard=false `
         -p:AllowProjectReferencePublish=true
     if ($LASTEXITCODE -ne 0) {
         Write-Error "[smoke] publish failed (exit $LASTEXITCODE) — boot smoke aborted."

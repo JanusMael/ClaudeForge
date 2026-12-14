@@ -155,11 +155,11 @@ variant, so the **light**-theme red and amber were what shipped into dark
 mode. Severity travels as an enum now; a colour string could also be
 malformed, which is why the old code needed a fallback branch at all.
 
-⛔⛔ **NORMATIVE: a view-model must not name a colour.** `GuardRawHexInViewModels`
-in `Directory.Build.targets` fails the build on a hex literal under
-`*ViewModel.cs` or `ViewModels/` (comments stripped, so prose citing an old
-hex is fine). Declare an `App*Brush` per variant in each app's `App.axaml`
-and bind through a converter over the enum.
+⛔⛔ **NORMATIVE: a view-model must not name a colour.** CodeQuality's `BNCQ1014`
+fails the build on a hex string constant, or a colour built or named with
+Avalonia's colour types, in any view-model (prose in comments is fine). It
+replaced the `GuardRawHexInViewModels` target. Declare an `App*Brush` per
+variant in each app's `App.axaml` and bind through a converter over the enum.
 
 ⚠ The rule is scoped to view-models, not to the repo: `App.axaml` **is** the
 token declaration, and converters, controls and `BrushHelper` fallbacks are
