@@ -16,6 +16,17 @@ reconcile them against and renumbering them would be guesswork.
 
 ## [Unreleased]
 
+### Added
+
+- **Claude Opus 5.6 and Sonnet 5.6.** The `opus` and `sonnet` aliases now resolve to them, and
+  Opus 5.5 and Sonnet 5.5 move to legacy: still pinnable, no longer in the default suggestions.
+  Both support every effort level, default to **medium** effort and allow auto permission mode, as
+  Claude Code documents. They need Claude Code 2.1.354 or later.
+- **Two new Claude Code settings from the refreshed schema.** `onFailure` on a hook chooses whether
+  the action goes ahead or is blocked when the hook itself fails, and
+  `blockWritesOutsideWorkingDirectories` makes the Write, Edit and NotebookEdit tools refuse paths
+  outside the working directories.
+
 ### Fixed
 
 - **The Environment editor no longer writes the values you save into ClaudeForge's log.** Saving

@@ -24,10 +24,10 @@ public sealed class ModelCatalogTests
     [Fact]
     public void Resolve_StripsContextSuffix_AndUsesAliases()
     {
-        Assert.Equal("claude-opus-5-5", Catalog.Resolve("opus[1m]")?.Id);
-        Assert.Equal("claude-opus-5-5", Catalog.Resolve("opus")?.Id);
+        Assert.Equal("claude-opus-5-6", Catalog.Resolve("opus[1m]")?.Id);
+        Assert.Equal("claude-opus-5-6", Catalog.Resolve("opus")?.Id);
         Assert.Equal("claude-fable-5-2", Catalog.Resolve("fable")?.Id);
-        Assert.Equal("claude-sonnet-5-5", Catalog.Resolve("sonnet")?.Id);
+        Assert.Equal("claude-sonnet-5-6", Catalog.Resolve("sonnet")?.Id);
         Assert.Equal("claude-haiku-5-5", Catalog.Resolve("haiku")?.Id);
         Assert.Equal("claude-sonnet-4-6", Catalog.Resolve("claude-sonnet-4-6[1m]")?.Id);
         MessageAssert.Null(Catalog.Resolve("some-custom-model"), "Unknown id resolves to null.");
