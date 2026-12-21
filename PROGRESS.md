@@ -237,12 +237,14 @@ The maintainer asked for it on 2026-12-21. Step 13 has the next app release buil
 this one is **drift from 00011**: it is built from the GitHub feed, as `v2026.4.1111` was. `main`
 cannot publish against `2026.4.1206`, which has no `AgentForge.Sdk.Raw`, so the order is:
 
-1. The model catalog, overlay and tooltips (branch `feat/opus-5-6-sonnet-5-6`), read from Claude
+1. ✅ #230 (`fa9c2d29`). The model catalog, overlay and tooltips, read from Claude
    Code's `model-config` and `permission-modes` docs on 2026-12-21. The bundled schema was already current.
-2. A package release from that merge: **six** packages, the first to carry `AgentForge.Sdk.Raw`.
-3. The pin, with the changelog section dated. ⚠ `release.yml` takes the release notes from the body
+2. ✅ `packages-v2026.4.1221` (run `50889306204`): **six** packages, the first to carry
+   `AgentForge.Sdk.Raw`, all six verified on the feed. `verify-feed-restore.ps1` now checks six.
+3. ▶ The pin (branch `release/2026.4.1221`), with the changelog section dated. ⚠ `release.yml` takes the release notes from the body
    of the pull request whose merge commit is tagged, so that body is the release notes, in ASCII.
-4. The app tag on the pin's merge. Signing and winget are the maintainer's.
+4. The app tag `v2026.4.1221` on the pin's merge, approved by the maintainer 2026-12-21. The
+   maintainer then signs with `packaging/sign-release.ps1`, which itself submits to winget.
 
 ⚠ Step 2 ends the red-by-design period early: `Feed Restore` and `Published Version` should go green
 with the pin, and a later failure in them is a real one unless a shared library has changed since.

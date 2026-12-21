@@ -16,6 +16,8 @@ reconcile them against and renumbering them would be guesswork.
 
 ## [Unreleased]
 
+## [2026.4.1221] - 2026-12-21
+
 ### Added
 
 - **Claude Opus 5.6 and Sonnet 5.6.** The `opus` and `sonnet` aliases now resolve to them, and
@@ -38,6 +40,22 @@ reconcile them against and renumbering them would be guesswork.
   save fail with "Access to the path is denied", and the edit never reached disk. ClaudeForge now
   retries for up to about a second before reporting the failure. A file that is genuinely
   read-only still fails at once.
+
+### Breaking for consumers of the `Bennewitz.Ninja.AgentForge.*` packages
+
+This release is built from those packages at `2026.4.1221`. They no longer contain anything specific
+to Claude or OpenCode; a product now supplies its own data and layout.
+
+- **Removed from `AgentForge.Core`:** the bundled schemas and model catalog, install detection and
+  version probes, `ProfileEngine`, `ConfigFileDiscoverer`, `KnownProjectsDiscovery`,
+  `ClaudeEnvironment`, `ConfigFileType`, `ScopeLadder.Default` and the `ConfigScope` statics.
+- **Removed from `AgentForge.Sdk`:** `EnvVarKey` and the typed properties of `IEnvAccessor`,
+  `ClaudeArtifactPaths`, `FootprintCatalog.Default` and the `FootprintCategory` statics. The memory
+  and footprint services take an `IArtifactLayout`.
+- **Changed:** `BackupEngine`'s constructor no longer takes a `ClaudeEnvironment`,
+  `GithubReleaseChecker` requires its releases URL, and a default `ConfigScope` or
+  `FootprintCategory` throws when it is used instead of standing for a real one.
+- **New package `Bennewitz.Ninja.AgentForge.Sdk.Raw`:** opt-in access to the raw JSON below the typed SDK.
 
 ## [2026.4.1111] - 2026-11-11
 
