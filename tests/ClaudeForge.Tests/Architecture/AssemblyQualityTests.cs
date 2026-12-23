@@ -84,7 +84,10 @@ public sealed class AssemblyQualityTests
     [Fact]
     public void BNAQ1006_EveryReferenceResolvesAndEveryInternalIsStillGranted()
     {
-        AssertClean(new FriendReferenceRule(), Scan.Value.All);
+        // ⛔ Two scans, not one over both. The rule examines references OUT of a scan, so scanning the
+        // families together would never examine the app's references into AgentForge.
+        AssertClean(new FriendReferenceRule(), Scan.Value.Products);
+        AssertClean(new FriendReferenceRule(), Scan.Value.Packable);
     }
 
     [Fact]
