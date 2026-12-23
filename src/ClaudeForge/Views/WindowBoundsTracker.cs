@@ -25,6 +25,7 @@ internal sealed class WindowBoundsTracker
     private WindowBounds _settled;
     private WindowState _state = WindowState.Normal;
 
+    /// <summary>Starts tracking a window that has just been opened in its normal state.</summary>
     /// <param name="initial">The normal bounds the window was opened with.</param>
     /// <param name="time">The clock that decides when bounds have settled.</param>
     public WindowBoundsTracker(WindowBounds initial, TimeProvider time)
