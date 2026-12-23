@@ -56,7 +56,7 @@ public sealed class NoDefaultScopeOrCategoryTests
     {
         foreach (string file in Sources(root))
         {
-            string code = ProductNeutralityTests.StripComments(File.ReadAllText(file));
+            string code = CSharpSource.StripComments(File.ReadAllText(file));
             string[] lines = code.Split('\n');
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
 

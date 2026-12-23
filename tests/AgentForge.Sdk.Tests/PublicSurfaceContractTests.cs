@@ -10,7 +10,7 @@ namespace Bennewitz.Ninja.AgentForge.Sdk.Tests;
 /// ⓘ Two tests left this class in plans/00010 step Q, each after a canary reddened it and its
 /// replacement together: the defaulted-token check is BNAQ1001, now over every packable
 /// assembly, and the JsonNode check is BNAQ1002, still Sdk only. Both live in
-/// <c>ClaudeForge.Tests</c>' <c>Architecture/AssemblyQualityTests</c>.
+/// <c>AgentForge.AvaloniaUI.Shell.Tests</c>' <c>Architecture/AssemblyQualityTests</c>.
 /// </remarks>
 public class PublicSurfaceContractTests
 {
