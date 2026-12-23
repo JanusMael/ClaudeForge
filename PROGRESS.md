@@ -241,14 +241,23 @@ cannot publish against `2026.4.1206`, which has no `AgentForge.Sdk.Raw`, so the 
    Code's `model-config` and `permission-modes` docs on 2026-12-21. The bundled schema was already current.
 2. ✅ `packages-v2026.4.1221` (run `50889306204`): **six** packages, the first to carry
    `AgentForge.Sdk.Raw`, all six verified on the feed. `verify-feed-restore.ps1` now checks six.
-3. ▶ The pin (branch `release/2026.4.1221`), with the changelog section dated. ⚠ `release.yml` takes the release notes from the body
+3. ✅ #231 (`ab64a703`). The pin, with the changelog section dated. ⚠ `release.yml` takes the release notes from the body
    of the pull request whose merge commit is tagged, so that body is the release notes, in ASCII.
-4. The app tag `v2026.4.1221` on the pin's merge, approved by the maintainer 2026-12-21. The
-   maintainer then signs with `packaging/sign-release.ps1`, which itself submits to winget.
+4. ✅ `v2026.4.1221` on the pin's merge, published 2026-12-21 with all six downloads (run
+   `50893362664`, third attempt: GitHub twice had no macOS runner).
+5. ▶ The maintainer's: `packaging/sign-release.ps1 -Tag v2026.4.1221`, which signs, re-uploads and
+   itself submits to winget. Not done when last checked, 2026-12-23.
 
 ⚠ Step 2 ends the red-by-design period early: `Feed Restore` and `Published Version` should go green
 with the pin, and a later failure in them is a real one unless a shared library has changed since.
 Decision 4 of 00011 still holds: the first nuget.org version must be later than this package release.
+
+**After it, 2026-12-23: the window forgot that it was maximized** (branch
+`fix/remember-maximized-window`, reported by two other sessions). It saved the full-screen size as
+the normal one. `WindowBoundsTracker` now keeps the two apart, and the state file gains `maximized`.
+Driven on a hidden Windows desktop: the old build failed 7 of 8 checks, the new one passed all 8,
+twice. That run also caught what no headless test can: maximizing before a layout pass leaves the
+window restoring to the XAML's size. ⚠ Not run on a real Linux or macOS window. Suite 3,613 / 0 / 11.
 
 ## ▶ RESUME HERE — `plans/00011` step 3 is merged and CodeQuality `2026.4.1212` adopted; the app release above comes first, then step 4. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 

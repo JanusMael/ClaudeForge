@@ -16,6 +16,14 @@ reconcile them against and renumbering them would be guesswork.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ClaudeForge remembers that its window was maximized.** Closing it maximized saved the full
+  screen as the window's ordinary size, so the next start opened a normal window that large and the
+  size you had before was lost. It now opens maximized again, and restoring it brings back the
+  earlier size and position. Closing it while minimized no longer saves an off-screen position
+  either.
+
 ## [2026.4.1221] - 2026-12-21
 
 ### Added

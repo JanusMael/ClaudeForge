@@ -45,6 +45,12 @@ public partial class MainWindow : Window
     /// </summary>
     private const int SaveDebounceMs = 500;
 
+    /// <summary>
+    /// What gets saved as the window's size and position: its normal ones, never the maximized
+    /// ones. Null until <see cref="OnOpened"/> has restored the saved geometry.
+    /// </summary>
+    private WindowBoundsTracker? _bounds;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -133,21 +139,49 @@ public partial class MainWindow : Window
                 Position = new PixelPoint(cx, cy);
             }
         }
+
+        _bounds = new WindowBoundsTracker(CurrentBounds, TimeProvider.System);
+        if (geo.IsMaximized)
+        {
+            // ⛔ The platform window gets the size set above only in a layout pass. Maximizing
+            // before one leaves it returning to the size in the XAML when it is restored.
+            UpdateLayout();
+            WindowState = WindowState.Maximized;
+        }
     }
 
-    // Both handlers delegate to the same debounce path; we don't actually
-    // need the event args because FlushWindowStateSave reads Width/Height/
-    // Position directly off the Window at flush time, which means the saved
-    // value is always the FINAL settled geometry rather than whatever
-    // intermediate frame happened to trigger the last event.
+    private WindowBounds CurrentBounds => new(Width, Height, Position.X, Position.Y);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == WindowStateProperty)
+        {
+            RecordBounds();
+        }
+    }
+
+    private void RecordBounds()
+    {
+        if (_bounds is null)
+        {
+            return;
+        }
+
+        _bounds.Observe(WindowState, CurrentBounds);
+        DebouncedSaveWindowState();
+    }
+
+    // Both handlers record the bounds as they arrive, because the tracker needs to know when
+    // each one was reported, and share one debounced save.
     private void OnSizeChanged(object? sender, SizeChangedEventArgs e)
     {
-        DebouncedSaveWindowState();
+        RecordBounds();
     }
 
     private void OnPositionChanged(object? sender, PixelPointEventArgs e)
     {
-        DebouncedSaveWindowState();
+        RecordBounds();
     }
 
     /// <summary>
@@ -204,8 +238,20 @@ public partial class MainWindow : Window
     {
         if (DataContext is MainWindowViewModel vm)
         {
-            vm.SaveWindowState(Width, Height, Position.X, Position.Y);
+            SaveGeometry(vm);
         }
+    }
+
+    private void SaveGeometry(MainWindowViewModel vm)
+    {
+        if (_bounds is null)
+        {
+            vm.SaveWindowState();
+            return;
+        }
+
+        WindowBounds normal = _bounds.NormalBounds;
+        vm.SaveWindowState(normal.Width, normal.Height, normal.X, normal.Y, _bounds.IsMaximized);
     }
 
     private void OnClosed(object? sender, EventArgs e)
@@ -232,7 +278,7 @@ public partial class MainWindow : Window
             // capture, so without this the next launch would restore the page the
             // user was on *before* this one.
             vm.CaptureDeepPathForShutdown();
-            vm.SaveWindowState(Width, Height, Position.X, Position.Y);
+            SaveGeometry(vm);
             vm.Dispose();
         }
         else
