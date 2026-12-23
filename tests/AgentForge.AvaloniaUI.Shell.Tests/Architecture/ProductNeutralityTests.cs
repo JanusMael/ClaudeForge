@@ -5,10 +5,10 @@ using System.Text.RegularExpressions;
 using Bennewitz.Ninja.AgentForge.Core.Settings;
 using Bennewitz.Ninja.AgentForge.Sdk.Memory;
 
-namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
+namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.Architecture;
 
 /// <summary>
-/// plans/00008, decision 1: the five <c>AgentForge.*</c> libraries know nothing about Claude, and
+/// plans/00008, decision 1: the <c>AgentForge.*</c> libraries know nothing about Claude, and
 /// three guards keep it that way. None has an allow-list: any hit is a failure. The only exemption
 /// is decision 5's permanent list of persisted wire strings.
 /// </summary>
@@ -145,7 +145,7 @@ public sealed class ProductNeutralityTests
             filesScanned++;
             string relative = Path.GetRelativePath(root, file).Replace('\\', '/');
             string[] exempt = PermanentWireStrings.Where(p => p.File == relative).Select(p => p.Literal).ToArray();
-            foreach (string rawLine in StripComments(File.ReadAllText(file)).Split('\n'))
+            foreach (string rawLine in CSharpSource.StripComments(File.ReadAllText(file)).Split('\n'))
             {
                 string line = rawLine;
                 foreach (string literal in exempt)
@@ -269,139 +269,6 @@ public sealed class ProductNeutralityTests
                 _ => 4,
             };
         }
-    }
-
-    /// <summary>
-    /// The source with every <c>//</c> and <c>/* */</c> comment removed and every string and char
-    /// literal kept, so a commented-out Claude path does not count and a Claude path in a string
-    /// does. Newlines inside block comments are kept so lines stay lines.
-    /// </summary>
-    internal static string StripComments(string source)
-    {
-        StringBuilder output = new(source.Length);
-        int i = 0;
-        while (i < source.Length)
-        {
-            char c = source[i];
-            char next = i + 1 < source.Length ? source[i + 1] : '\0';
-            if (c == '/' && next == '/')
-            {
-                while (i < source.Length && source[i] != '\n')
-                {
-                    i++;
-                }
-
-                continue;
-            }
-
-            if (c == '/' && next == '*')
-            {
-                i += 2;
-                while (i < source.Length && !(source[i] == '*' && i + 1 < source.Length && source[i + 1] == '/'))
-                {
-                    if (source[i] == '\n')
-                    {
-                        output.Append('\n');
-                    }
-
-                    i++;
-                }
-
-                i += 2;
-                continue;
-            }
-
-            if (c == '"')
-            {
-                i = CopyString(source, i, output);
-                continue;
-            }
-
-            if (c == '\'')
-            {
-                output.Append(c);
-                i++;
-                while (i < source.Length && source[i] != '\'' && source[i] != '\n')
-                {
-                    if (source[i] == '\\' && i + 1 < source.Length)
-                    {
-                        output.Append(source[i]);
-                        i++;
-                    }
-
-                    output.Append(source[i]);
-                    i++;
-                }
-
-                if (i < source.Length && source[i] == '\'')
-                {
-                    output.Append('\'');
-                    i++;
-                }
-
-                continue;
-            }
-
-            output.Append(c);
-            i++;
-        }
-
-        return output.ToString();
-    }
-
-    /// <summary>Copies one string literal starting at its opening quote; returns the index after it.</summary>
-    private static int CopyString(string source, int start, StringBuilder output)
-    {
-        int quotes = 0;
-        while (start + quotes < source.Length && source[start + quotes] == '"')
-        {
-            quotes++;
-        }
-
-        // A raw string literal: three or more quotes open it, the same run closes it.
-        if (quotes >= 3)
-        {
-            string fence = new('"', quotes);
-            int end = source.IndexOf(fence, start + quotes, StringComparison.Ordinal);
-            end = end < 0 ? source.Length : end + quotes;
-            output.Append(source, start, end - start);
-            return end;
-        }
-
-        bool verbatim = false;
-        for (int back = start - 1; back >= 0 && (source[back] == '@' || source[back] == '$'); back--)
-        {
-            verbatim |= source[back] == '@';
-        }
-
-        int i = start + 1;
-        output.Append('"');
-        while (i < source.Length)
-        {
-            char c = source[i];
-            if (verbatim && c == '"' && i + 1 < source.Length && source[i + 1] == '"')
-            {
-                output.Append("\"\"");
-                i += 2;
-                continue;
-            }
-
-            if (!verbatim && c == '\\' && i + 1 < source.Length)
-            {
-                output.Append(c).Append(source[i + 1]);
-                i += 2;
-                continue;
-            }
-
-            output.Append(c);
-            i++;
-            if (c == '"' || (!verbatim && c == '\n'))
-            {
-                break;
-            }
-        }
-
-        return i;
     }
 
     private static string RepoRoot()

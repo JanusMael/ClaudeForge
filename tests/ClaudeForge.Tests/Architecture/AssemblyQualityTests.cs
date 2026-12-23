@@ -7,8 +7,10 @@ using Bennewitz.Ninja.AssemblyQuality.Rules;
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
 /// <summary>
-/// The six <c>Bennewitz.Ninja.AssemblyQuality</c> rules over the compiled <c>src/</c> assemblies:
-/// what a consumer of the published packages actually binds against. plans/00010, step Q.
+/// <c>Bennewitz.Ninja.AssemblyQuality</c>'s rules over ClaudeForge's compiled assemblies (plans/00010,
+/// step Q). AgentForge's are held to them by the class of the same name in
+/// <c>AgentForge.AvaloniaUI.Shell.Tests</c>, except that BNAQ1006 runs over both here: this output
+/// is where the app and the AgentForge assemblies it ships with meet (plans/00011 step 4).
 /// </summary>
 /// <remarks>
 /// <para>
@@ -36,15 +38,10 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// What each rule replaces or adds to:
 /// </para>
 /// <list type="table">
-///   <item><term>BNAQ1001</term><description>Every packable assembly. Replaced the Sdk-only
-///   <c>PublicSurfaceContractTests.EveryAsyncMethod_HasRequiredCancellationToken</c>.</description></item>
-///   <item><term>BNAQ1002</term><description><c>AgentForge.Sdk</c> only, by decision 6:
-///   <c>JsonNode</c> is the settings model's currency in Core, Abstractions and the Shell. Replaced
-///   <c>NoPublicApi_LeaksSystemTextJsonNodes</c>.</description></item>
 ///   <item><term>BNAQ1003</term><description>The reflection half of
 ///   <see cref="AssemblyLayeringTests"/>, which keeps its csproj-XML half: the compiler drops an
 ///   unused reference, and this rule cannot see one.</description></item>
-///   <item><term>BNAQ1004</term><description>Every assembly, internal types included. The
+///   <item><term>BNAQ1004</term><description>Internal types included. The
 ///   <c>.Avalonia</c> segments it found are why step R renamed them.</description></item>
 ///   <item><term>BNAQ1005</term><description>Adds the allow-list half that
 ///   <see cref="SharedFriendGrantsTests"/> never had.</description></item>
@@ -62,25 +59,6 @@ public sealed class AssemblyQualityTests
     private static readonly Lazy<Subjects> Scan = new(Discover);
 
     [Fact]
-    public void BNAQ1001_NoPackedAssemblyDefaultsACancellationToken()
-    {
-        AssertClean(new CancellationTokenRule(), Scan.Value.Packable);
-    }
-
-    [Fact]
-    public void BNAQ1002_TheSdkLeaksNoJsonNodeOrNewtonsoftType()
-    {
-        Assembly sdk = Assert.Single(Scan.Value.Packable, a => a.GetName().Name == SdkAssemblyName);
-        AssertClean(new SurfaceLeakRule(), [sdk]);
-    }
-
-    [Fact]
-    public void BNAQ1003_SharedAssembliesReferenceNoProduct()
-    {
-        AssertClean(new ForbiddenReferenceRule(ProductPrefixes), Scan.Value.Packable);
-    }
-
-    [Fact]
     public void BNAQ1003_ProductsReferenceNoOtherProduct()
     {
         // Each product family may reference itself and the shared layer, never another product.
@@ -94,13 +72,13 @@ public sealed class AssemblyQualityTests
     [Fact]
     public void BNAQ1004_NoNamespaceSegmentShadowsAReferencedRoot()
     {
-        AssertClean(NamespaceShadowRule.IncludingInternalTypes(), Scan.Value.All);
+        AssertClean(NamespaceShadowRule.IncludingInternalTypes(), Scan.Value.Products);
     }
 
     [Fact]
     public void BNAQ1005_EveryFriendGrantNamesAProjectInThisRepository()
     {
-        AssertClean(new FriendGrantRule(Scan.Value.ProjectNames), Scan.Value.All);
+        AssertClean(new FriendGrantRule(Scan.Value.ProjectNames), Scan.Value.Products);
     }
 
     [Fact]
