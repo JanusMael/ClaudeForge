@@ -127,8 +127,8 @@ rule.
 | 2 · test internals | ✅ merged as #218 (`ab17307f`, 2026-12-11), admin-merged with only the two red-by-design jobs failing. The pull request's table gives each of the **10** test-only members a fate:<br>• **deleted, covered by Shell:** `BuildSnippet`, `StripPhraseQuotes`, `BuildBackupRequest`, `FormatValueForAuditLog`, and the search loading guard;<br>• **moved** to Shell's `SearchViewModelNeutralTests`: `FlattenSchemaNodes`;<br>• **rewritten** on `JsonSchema.FromText`: `ParseSchema`;<br>• **Claude-data seams for step 3 to grant:** `AgentForge.Core` → `ClaudeForge.Sdk.Claude.Tests` (`TryReadBundledBytesMerged`, `OverlayFileNameFor`, `TestAppBaseDirOverride`) and `AgentForge.AvaloniaUI.Shell` → `ClaudeForge.Tests` (`ExecuteSearch` over Claude's pinned rows).<br>Tests on the Raw members import `AgentForge.Sdk.Raw`. One test that set `McpServer.PreservedFields` through its internal `init` was deleted; `AgentForge.Sdk.Tests` covers that rule.<br>Probe at `9bd73d4d`: products, Headless.Tests and AvaloniaUI.Tests **0** errors; Sdk.Claude.Tests 8 and ClaudeForge.Tests 23, exactly the seams. Suite **3,604 · 0 failed · 11 skipped** (−23 deleted). |
 | 3 · grants | ✅ merged as #219 (`362d48aa`, 2026-12-11), admin-merged with only the two red-by-design jobs failing; package canary PASSED (3,605 · 0 · 11). `AssemblyInfo.InternalsVisibleTo.cs` split into `…AgentForge.cs` (the family, plus `ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests` only) and `…ClaudeForge.cs` (ClaudeForge only); each of the 17 projects links its family's file. `SharedFriendGrantsTests` now asserts the right file per project, that AgentForge names nothing outside the family but those two, that ClaudeForge names only ClaudeForge, and that the old file is gone. Solution builds **0 warnings, 0 errors** with no product granted AgentForge internals, which proves steps 1 and 2. Suite **3,605 · 0 failed · 11 skipped** (+1 guard test). Canary: a planted `ClaudeForge.Sdk.Claude` grant failed the AgentForge test (1 of 5), naming it; reverted, 5 of 5 pass |
 | 4 · guards move | ✅ merged as #233 (`7871883c`, 2026-12-23), every check green. **Phase A is complete.** `ProductNeutralityTests`, `PublicSurfaceBaselineTests` with its six baselines, and the AgentForge half of `AssemblyQualityTests` are in `tests/AgentForge.AvaloniaUI.Shell.Tests/Architecture`, which now references `AgentForge.Sdk.Raw` so all six assemblies are in its output. No raw-hex test copy (maintainer decision 2026-12-14, under "Incoming rules" below). Suite **3,617 · 0 failed · 11 skipped**: +4, because `BNAQ1004`, `BNAQ1005`, `BNAQ1006` and `TheScanCoversBothLayers…` now run once per family; no other name was added or lost. `BNAQ1006` still covers both families in `ClaudeForge.Tests`, where the canary script runs it by name, now as **two scans**: the rule examines only references out of a scan, so one scan over both families never examined the app's references into AgentForge (measured: with a method missing from `AgentForge.Sdk.Raw` the joint scan passed and the split one named the call). Keep the split at step 10. Canaries, in a throwaway worktree: 9 planted violations failed the 9 other moved guards, and an emptied `ScopedEditors.ViewModels` failed `BNAQ1006`. Package canary PASSED before the split (3,617 · 0 · 11). ⚠ **For step 5:** two more `tests/Shared` files are linked by both sides and need a copy in each repository, `CSharpSource.cs` and `AgentForgeExternalFriends.cs`. The second is decision 7's one-file list of ClaudeForge test assemblies; `SharedFriendGrantsTests` reads it too |
-| 5 · generate the new repository | ▶ next. ⚠ Its provenance commit freezes `src/AgentForge.*`, `tests/AgentForge.*` and `tests/Shared` here, and the new repository may pin nothing higher than this one (decision 12), so dependency raises that touch them are best taken first. Open on 2026-12-24: Dependabot #222, #225, #226 and #227 touch them; #228 and #229 (Svg.Skia 6.0.0, a major) are the app's only. Whether to take them first is the maintainer's to answer. Templates `2026.4.1217` was current on 2026-12-23 |
-| 6–13 | not started. 6, 8, 9, 13 and `apply` in 7 are the maintainer's |
+| 5 · generate the new repository | ✅ done locally 2026-12-24, at `C:\c\cl\Bennewitz.Ninja.AgentForge`, not pushed: that is step 6. Generated from Templates `2026.4.1217`; import commit `24df581`, taken from this repository's `ed691d34` (#222, #225, #226 and #227 merged first, so the pins start level). Every check the step lists passed: 0 warnings, 310 files byte-identical by blob id, the evaluated properties and resolved packages equal, the 1,269 moved test names equal plus 8 in `AgentForge.Tests`, and `check --offline`. The canaries for `BNCQ1001` and `VSTHRD110` both failed the build, and the family's analyzers find nothing new. Two commits follow the import: `705f9cd` and `df11080`, below. ⛔ **From `ed691d34` on, `src/AgentForge.*`, `tests/AgentForge.*` and `tests/Shared/` are FROZEN here**; a change to them lands there |
+| 6–13 | ▶ 6 is next and is the maintainer's: create `JanusMael/Bennewitz.Ninja.AgentForge` and push `main`. 8, 9, 13 and `apply` in 7 are theirs too. The documents, topics and required checks of 7 are written; the `.csproj` descriptions, which still name ClaudeForge, are not |
 
 ✅ **`Published Version` and `Feed Restore` are green again since `2026.4.1221` (2026-12-21).** The plan had
 them red until step 11. A failure in them is now a real one, unless a shared library has changed since
@@ -144,7 +144,26 @@ over the internal originals. `AssemblyLayeringTests.SharedSourceProjectsNeverRef
 shared library under `src/` from referencing Raw by project or by package. It was canaried red by
 planting a Raw `PackageReference` in Core's csproj.
 
+### Decisions, maintainer, 2026-12-24
+
+- **ClaudeForge moves to .NET 11 after step 12**, once it consumes AgentForge from nuget.org (Templates'
+  `plans/00016`). AgentForge, AppKit and JsonC wait for it, so the new repository targets `net10.0`. ⚠ Three
+  scripts hardcode `net10.0` in an output path and no build shows it: `Analyze-XamlClosures.ps1:119`,
+  `publish.ps1:251` and `Smoke-PublishedBinary.ps1:119`, all in `src/publish/`. Clear `bin` and `obj` before
+  the first publish on 11, or one can pass on an old output.
+- **Central transitive pinning is off in the new repository**, unlike the template: on, three packages listed
+  dependencies that their projects do not reference.
+- **`LazyReadOnlyList<T>` moved to `Bennewitz.Ninja.AgentForge.Sdk`** there (`df11080`). ⚠ At step 10,
+  `HooksAccessor`, `MarketplacesAccessor`, `PermissionsAccessor` and `EnabledPluginsAccessor` change their
+  `using` here.
+- **Svg.Skia 6.0.0 waits until AgentForge is out.** #228 stays open, to be taken alone with the app's images
+  checked on screen; #229 was a duplicate and is closed.
+
 ### Drift from the approved plan
+
+- **`SharedSourceProjectsNeverReferenceRaw` had no home in decision 8.** It is in the half of
+  `AssemblyLayeringTests` that step 10 removes, and the repository boundary does not replace it. The new
+  repository has `RawReferenceTests` for it (`705f9cd`), seen to fail on a planted reference.
 
 - **`GetLayeredValueSnapshot` goes through Raw, not public in place.** Decision 6 listed it as public.
   The probe that sized decision 6 ran with `-p:RunAnalyzers=false`, so it never met BNCQ1002, which
@@ -163,9 +182,8 @@ planting a Raw `PackageReference` in Core's csproj.
   and the remark around it described a Claude-only restore that the engine no longer does. One summary
   had come loose from `RestoreEngine.IsUnderUserProfile` and sat on top of `IsUncShaped`.
 - **There are 10 test-only members, not 11.** Re-measured at `93ed12ef` with pass 2, per test consumer (step 2). The plan's 11 was measured on 2026-12-08, before step 1 changed the surface.
-- ⚠ **`LazyReadOnlyList<T>` is now public in a namespace called `Sdk.Internal`.** Decision 6 says "in
-  place", so it stayed there. Moving it is a breaking rename, and the window for one closes at the
-  first nuget.org publish (step 12).
+- **`LazyReadOnlyList<T>` stayed in a namespace called `Sdk.Internal` here**, because decision 6 says "in
+  place". It moved in the new repository; see the decisions above.
 
 ### Backlog: typed replacements for Raw (decision 16)
 
@@ -241,7 +259,7 @@ Driven on a hidden Windows desktop: the old build failed 7 of 8 checks, the new 
 twice. That run also caught what no headless test can: maximizing before a layout pass leaves the
 window restoring to the XAML's size. ⚠ Not run on a real Linux or macOS window. Suite 3,613 / 0 / 11.
 
-## ▶ RESUME HERE — `plans/00011` Phase A (steps 1–4) is merged; step 5 is next. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
+## ▶ RESUME HERE — `plans/00011` steps 1–5 are done; step 6 is next, the maintainer's. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|
