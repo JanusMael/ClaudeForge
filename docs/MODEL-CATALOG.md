@@ -185,7 +185,10 @@ credentials, `GET /v1/models` is the programmatic equivalent (`max_input_tokens`
    them to the new snapshot. Tests that use the *demoted* id as a concrete model
    (effort support, auto-mode, brand label, round-trip) keep passing unchanged —
    only its `legacy`/`alias` flags moved, not its capabilities.
-5. Verify: `pwsh scripts/validate-model-catalog.ps1`, then
+5. **`tests/ClaudeForge.Tests/Golden/Fixtures/backup.json`**: re-mint it with the explicit
+   `GoldenFixtureTests.WriteGoldens`. A backup carries the overlay, and the fixture records its
+   SHA-256. The overlay's hash must be the only line that changes.
+6. Verify: `pwsh scripts/validate-model-catalog.ps1`, then
    `dotnet test ClaudeForge.slnx --filter "FullyQualifiedName~ModelCatalog|FullyQualifiedName~ModelPropertyPromotion"`.
 
 The source layer (`ModelSuggestionCatalog`, `ModelSuggestionFilter`,
