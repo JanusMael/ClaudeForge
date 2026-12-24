@@ -3491,7 +3491,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
     private bool _suppressStateSave;
 
     public void SaveWindowState(double? width = null, double? height = null,
-                                double? x = null, double? y = null)
+                                double? x = null, double? y = null, bool? isMaximized = null)
     {
         if (_suppressStateSave)
         {
@@ -3529,6 +3529,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         _cachedState.Height = _savedHeight;
         _cachedState.X = _savedX;
         _cachedState.Y = _savedY;
+        _cachedState.IsMaximized = isMaximized ?? _cachedState.IsMaximized;
         _cachedState.LastSelectedNodeTitle = _lastNodeTitle;
 
         // Persisted verbatim from the field — see the _lastDeepPath declaration
@@ -3579,7 +3580,8 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
     public SavedWindowGeometry GetSavedGeometry()
     {
-        return new SavedWindowGeometry(_cachedState.Width, _cachedState.Height, _cachedState.X, _cachedState.Y);
+        return new SavedWindowGeometry(
+            _cachedState.Width, _cachedState.Height, _cachedState.X, _cachedState.Y, _cachedState.IsMaximized);
     }
 
     /// <summary>
@@ -5293,4 +5295,4 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 // diff machinery moved into ClaudeForge.Services.WorkspaceDiagnostics.
 
 /// <summary>Persisted window geometry returned by <see cref="MainWindowViewModel.GetSavedGeometry"/>.</summary>
-public sealed record SavedWindowGeometry(double W, double H, double? X, double? Y);
+public sealed record SavedWindowGeometry(double W, double H, double? X, double? Y, bool IsMaximized);

@@ -94,6 +94,18 @@ public sealed class WindowStateServiceTests : IDisposable
     }
 
     [Fact]
+    public void Maximized_RoundTripsBesideTheNormalSize_AndDefaultsToFalse()
+    {
+        Assert.False(WindowStateService.Load(ClaudeEnvironment.Empty).IsMaximized);
+
+        WindowStateService.Save(ClaudeEnvironment.Empty, new WindowState { Width = 1234, IsMaximized = true });
+        WindowState loaded = WindowStateService.Load(ClaudeEnvironment.Empty);
+
+        Assert.True(loaded.IsMaximized);
+        Assert.Equal(1234, loaded.Width);
+    }
+
+    [Fact]
     public void LoadAfterDelete_ReturnsDefaults()
     {
         // After delete, Load must return a fresh default WindowState rather

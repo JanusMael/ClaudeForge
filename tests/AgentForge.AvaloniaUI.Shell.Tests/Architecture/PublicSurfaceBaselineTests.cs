@@ -3,11 +3,11 @@ using System.Reflection;
 using System.Text;
 using System.Xml.Linq;
 
-namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
+namespace Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Tests.Architecture;
 
 /// <summary>
 /// Pins the public API of every packable project against a checked-in baseline, so a change to
-/// what the eleven NuGet packages expose is a deliberate act with a reviewable diff.
+/// what the NuGet packages expose is a deliberate act with a reviewable diff.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -42,7 +42,7 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 public sealed class PublicSurfaceBaselineTests
 {
     /// <summary>Where the baselines live, relative to the repo root.</summary>
-    private static readonly string[] BaselineDir = ["tests", "ClaudeForge.Tests", "Architecture", "PublicSurface"];
+    private static readonly string[] BaselineDir = ["tests", "AgentForge.AvaloniaUI.Shell.Tests", "Architecture", "PublicSurface"];
 
     [Fact]
     public void EveryPackableAssembly_MatchesItsCheckedInSurfaceBaseline()
@@ -69,7 +69,7 @@ public sealed class PublicSurfaceBaselineTests
             {
                 problems.Add(
                     $"[{name}] is packable but '{name}.dll' is not beside the test assembly, so "
-                    + "its surface cannot be read. Add a ProjectReference from ClaudeForge.Tests, "
+                    + "its surface cannot be read. Add a ProjectReference from AgentForge.AvaloniaUI.Shell.Tests, "
                     + "or this package publishes unguarded.");
                 continue;
             }

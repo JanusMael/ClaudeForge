@@ -20,10 +20,23 @@
         <!-- The product that is not Claude (plans/00008 step 5), LINKED as in Core's and Sdk's
              tests so all three share one definition. -->
         <Compile Include="../Shared/NeutralTestProduct.cs" Link="Shared/NeutralTestProduct.cs"/>
+        <!-- Shared with the guards that stay in ClaudeForge.Tests (plans/00011 step 4). -->
+        <Compile Include="../Shared/AgentForgeExternalFriends.cs" Link="Shared/AgentForgeExternalFriends.cs"/>
+        <Compile Include="../Shared/CSharpSource.cs" Link="Shared/CSharpSource.cs"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <!-- Architecture/AssemblyQualityTests. TEST-ONLY: the rules are not trim-safe, and a
+             reference from src/ would become a dependency of the published packages. Keep the
+             version in step with ClaudeForge.Tests. -->
+        <PackageReference Include="Bennewitz.Ninja.AssemblyQuality" Version="2026.4.1126" />
     </ItemGroup>
 
     <ItemGroup>
         <ProjectReference Include="..\..\src\AgentForge.AvaloniaUI.Shell\AgentForge.AvaloniaUI.Shell.csproj"/>
+        <!-- Nothing here uses Raw. The guards under Architecture/ read all six AgentForge
+             assemblies from this output, and the Shell brings the other five. -->
+        <ProjectReference Include="..\..\src\AgentForge.Sdk.Raw\AgentForge.Sdk.Raw.csproj"/>
         <!-- Deliberately NO reference to any ClaudeForge.* project: this project exists to show
              what the shell does without one. AssemblyLayeringTests holds that for every
              AgentForge.* csproj, tests included. -->

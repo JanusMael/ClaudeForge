@@ -3,14 +3,14 @@
   "model": {
     "fable": "Claude Fable 5.2 - most capable; for your hardest, longest-running tasks. Alias: tracks the latest Fable build (Claude apps gateway sessions resolve it to Fable 5 unless ANTHROPIC_DEFAULT_FABLE_MODEL is set).",
     "opus[1m]": "Opus with the 1M-token extended-context window, for long sessions over large codebases.",
-    "opus": "Latest Opus - complex reasoning and architecture (today Opus 5.5, which defaults to medium effort rather than high). Alias: tracks the recommended build.",
+    "opus": "Latest Opus - complex reasoning and architecture (today Opus 5.6, which defaults to medium effort). Alias: tracks the recommended build.",
     "sonnet[1m]": "Sonnet with the 1M-token extended-context window, for long sessions.",
-    "sonnet": "Latest Sonnet - balanced daily coding (today Sonnet 5.5 on the Anthropic API, which defaults to medium effort). Alias: tracks the recommended build.",
+    "sonnet": "Latest Sonnet - balanced daily coding (today Sonnet 5.6, which defaults to medium effort). Alias: tracks the recommended build.",
     "haiku": "Latest Haiku - fast and efficient for simple tasks (today Haiku 5.5 on the Anthropic API, with effort and a native 1M-token window). Alias: tracks the recommended build.",
-    "best": "Uses the same model as opus (today Opus 5.5).",
+    "best": "Uses the same model as opus (today Opus 5.6).",
     "opusplan": "Hybrid: Opus while planning, then automatically switches to Sonnet for execution.",
     "claude-fable-5-2": "Pins exactly Fable 5.2 - a fixed snapshot that never auto-updates (unlike the 'fable' alias).",
-    "claude-opus-5-5": "Pins exactly Opus 5.5 - a fixed snapshot that never auto-updates (unlike the 'opus' alias).",
-    "claude-sonnet-5-5": "Pins exactly Sonnet 5.5 - a fixed snapshot that never auto-updates (unlike the 'sonnet' alias)."
+    "claude-opus-5-6": "Pins exactly Opus 5.6 - a fixed snapshot that never auto-updates (unlike the 'opus' alias).",
+    "claude-sonnet-5-6": "Pins exactly Sonnet 5.6 - a fixed snapshot that never auto-updates (unlike the 'sonnet' alias)."
   }
 }

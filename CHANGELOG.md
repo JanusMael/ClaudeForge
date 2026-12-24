@@ -18,6 +18,27 @@ reconcile them against and renumbering them would be guesswork.
 
 ### Fixed
 
+- **ClaudeForge remembers that its window was maximized.** Closing it maximized saved the full
+  screen as the window's ordinary size, so the next start opened a normal window that large and the
+  size you had before was lost. It now opens maximized again, and restoring it brings back the
+  earlier size and position. Closing it while minimized no longer saves an off-screen position
+  either.
+
+## [2026.4.1221] - 2026-12-21
+
+### Added
+
+- **Claude Opus 5.6 and Sonnet 5.6.** The `opus` and `sonnet` aliases now resolve to them, and
+  Opus 5.5 and Sonnet 5.5 move to legacy: still pinnable, no longer in the default suggestions.
+  Both support every effort level, default to **medium** effort and allow auto permission mode, as
+  Claude Code documents. They need Claude Code 2.1.354 or later.
+- **Two new Claude Code settings from the refreshed schema.** `onFailure` on a hook chooses whether
+  the action goes ahead or is blocked when the hook itself fails, and
+  `blockWritesOutsideWorkingDirectories` makes the Write, Edit and NotebookEdit tools refuse paths
+  outside the working directories.
+
+### Fixed
+
 - **The Environment editor no longer writes the values you save into ClaudeForge's log.** Saving
   a variable logged the value as typed, so an API key or token saved there ended up in the log
   file that is attached to bug reports. The log now records the variable's name, scope and the
@@ -27,6 +48,22 @@ reconcile them against and renumbering them would be guesswork.
   save fail with "Access to the path is denied", and the edit never reached disk. ClaudeForge now
   retries for up to about a second before reporting the failure. A file that is genuinely
   read-only still fails at once.
+
+### Breaking for consumers of the `Bennewitz.Ninja.AgentForge.*` packages
+
+This release is built from those packages at `2026.4.1221`. They no longer contain anything specific
+to Claude or OpenCode; a product now supplies its own data and layout.
+
+- **Removed from `AgentForge.Core`:** the bundled schemas and model catalog, install detection and
+  version probes, `ProfileEngine`, `ConfigFileDiscoverer`, `KnownProjectsDiscovery`,
+  `ClaudeEnvironment`, `ConfigFileType`, `ScopeLadder.Default` and the `ConfigScope` statics.
+- **Removed from `AgentForge.Sdk`:** `EnvVarKey` and the typed properties of `IEnvAccessor`,
+  `ClaudeArtifactPaths`, `FootprintCatalog.Default` and the `FootprintCategory` statics. The memory
+  and footprint services take an `IArtifactLayout`.
+- **Changed:** `BackupEngine`'s constructor no longer takes a `ClaudeEnvironment`,
+  `GithubReleaseChecker` requires its releases URL, and a default `ConfigScope` or
+  `FootprintCategory` throws when it is used instead of standing for a real one.
+- **New package `Bennewitz.Ninja.AgentForge.Sdk.Raw`:** opt-in access to the raw JSON below the typed SDK.
 
 ## [2026.4.1111] - 2026-11-11
 
