@@ -156,6 +156,12 @@ public sealed class WindowState
     [JsonPropertyName("height")] public double Height { get; set; } = 900;
     [JsonPropertyName("x")] public double? X { get; set; }
     [JsonPropertyName("y")] public double? Y { get; set; }
+
+    /// <summary>
+    /// Whether the window was maximized. The size and position beside it are always the normal
+    /// ones, which the window returns to when it is restored.
+    /// </summary>
+    [JsonPropertyName("maximized")] public bool IsMaximized { get; set; }
     [JsonPropertyName("lastNode")] public string? LastSelectedNodeTitle { get; set; }
 
     /// <summary>

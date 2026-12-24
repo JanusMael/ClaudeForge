@@ -41,16 +41,6 @@ public sealed class SharedFriendGrantsTests
     private const string ClaudeForgeFile = "AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs";
     private const string AgentForgePrefix = "AgentForge.";
 
-    /// <summary>
-    /// The only names outside its family that AgentForge may grant to: ClaudeForge test assemblies
-    /// that drive an AgentForge seam with Claude's own data (plans/00011 decision 6, step 2).
-    /// </summary>
-    private static readonly string[] AgentForgeExternalGrants =
-    [
-        "ClaudeForge.Sdk.Claude.Tests", // AgentForge.Core's SchemaRegistry over Claude's schemas
-        "ClaudeForge.Tests",            // the Shell's SearchViewModel.ExecuteSearch over Claude's rows
-    ];
-
     private static readonly Regex GrantPattern = new(
         @"^\s*\[assembly:\s*InternalsVisibleTo\(""(?<name>[^""]+)""\)\]",
         RegexOptions.Multiline | RegexOptions.CultureInvariant);
@@ -119,7 +109,7 @@ public sealed class SharedFriendGrantsTests
             .Where(n => !n.StartsWith(AgentForgePrefix, StringComparison.Ordinal))
             .ToList();
         List<string> unexpected = outside
-            .Where(n => !AgentForgeExternalGrants.Contains(n, StringComparer.Ordinal))
+            .Where(n => !AgentForgeExternalFriends.TestAssemblies.Contains(n, StringComparer.Ordinal))
             .ToList();
 
         MessageAssert.Equal(
@@ -131,9 +121,9 @@ public sealed class SharedFriendGrantsTests
 
         // Every allowed outsider is a test assembly, and is still needed. An entry left in the
         // allow-list after its seam goes would let the next grant to that name through unreviewed.
-        Assert.All(AgentForgeExternalGrants, n => Assert.EndsWith(".Tests", n, StringComparison.Ordinal));
+        Assert.All(AgentForgeExternalFriends.TestAssemblies, n => Assert.EndsWith(".Tests", n, StringComparison.Ordinal));
         Assert.Equal(
-            AgentForgeExternalGrants.Order(StringComparer.Ordinal),
+            AgentForgeExternalFriends.TestAssemblies.Order(StringComparer.Ordinal),
             outside.Order(StringComparer.Ordinal));
     }
 

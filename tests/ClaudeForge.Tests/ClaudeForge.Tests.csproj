@@ -16,6 +16,9 @@
          every ClaudeForge assembly, so a grant there applies to all of them. -->
     <ItemGroup>
         <Compile Include="../../AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs" Link="Properties/AssemblyInfo.InternalsVisibleTo.ClaudeForge.cs"/>
+        <!-- Shared with AgentForge's guards in AgentForge.AvaloniaUI.Shell.Tests (plans/00011 step 4). -->
+        <Compile Include="../Shared/AgentForgeExternalFriends.cs" Link="Shared/AgentForgeExternalFriends.cs"/>
+        <Compile Include="../Shared/CSharpSource.cs" Link="Shared/CSharpSource.cs"/>
     </ItemGroup>
 
     <ItemGroup>

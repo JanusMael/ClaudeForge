@@ -54,7 +54,7 @@
     },
     {
       "name": "Schemas/claude-code-settings.overlay.json",
-      "sha256": "FB1337910F40852F3086D5EA9F62070E641A41D5FA44F13E4A255A15FF070CF4"
+      "sha256": "00028B5D61600BFE33F5D5742A0969869C609AA3951A4663A765BB9F20744665"
     },
     {
       "name": "Schemas/claude-desktop-config.json",

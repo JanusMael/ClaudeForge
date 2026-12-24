@@ -39,7 +39,7 @@ which is what the *Sharing worked on no platform* CHANGELOG entry is; the other 
 | Trim analyser | ⭐ **`EnableTrimAnalyzer` is on for everything under `src/`**, so the Roslyn half runs on **every build, Debug included**. ⚠ ILLink's whole-program pass, which is what the matrix above measures, still runs only on a publish |
 | Packaging | ⭐ The pack produces **exactly five** `.nupkg` — the five `AgentForge.*` (eleven until plans/00005 moved `LayeredEditors.*` out, six until plans/00007 moved `JsonC` out) — ids prefixed `Bennewitz.Ninja.`, one version. ✅ **Latest published: `2026.4.1206`** (tagged 2026-12-04 as `packages-v2026.4.1206`, run `47440676856`, carrying `plans/00008` step 14: AgentForge's last Claude text gone and the words guard's allow-list removed; all five verified on the feed), and `SharedPackageVersion` consumes it — the suite ran **3,499 / 0 failed** in package mode against the feed before the pin landed. ⓘ This row named `2026.3.914` for three releases — the figure is not worth restating here, because `git ls-remote --tags origin 'packages-v*'` and `user/packages/nuget/<id>/versions` both answer it and neither goes stale |
 | Package canary | ✅ **PASSED** end to end on 2026-09-13. Run it with `pwsh -NoProfile -File scripts/package-canary.ps1` |
-| Package surface | ⭐ **Baselined 2026-09-16, and it was UNGUARDED until then.** `PublicSurfaceBaselineTests` pins all eleven packable assemblies' exported API against checked-in files under `tests/ClaudeForge.Tests/Architecture/PublicSurface/`. ⛔ The gap was measured, not supposed: `F3`'s breaking change to `IShareService` passed a 4,367-test green suite unnoticed, because `PublicSurfaceContractTests` covers `AgentForge.Sdk` only and checks house style, not API shape. ⚠ Established now because **nothing is on the feed yet** — after the first publish a baseline would have to be reconciled against immutable released versions |
+| Package surface | ⭐ **Baselined 2026-09-16, and it was UNGUARDED until then.** `PublicSurfaceBaselineTests` pins all eleven packable assemblies' exported API against checked-in files under `tests/AgentForge.AvaloniaUI.Shell.Tests/Architecture/PublicSurface/` (there since `plans/00011` step 4). ⛔ The gap was measured, not supposed: `F3`'s breaking change to `IShareService` passed a 4,367-test green suite unnoticed, because `PublicSurfaceContractTests` covers `AgentForge.Sdk` only and checks house style, not API shape. ⚠ Established now because **nothing is on the feed yet** — after the first publish a baseline would have to be reconciled against immutable released versions |
 | ⚠ Awaiting | **Nothing from the maintainer — the remaining work is the agent's.** ⓘ This cell twice carried a stale blocker. It said the maintainer was the only thing left while CI was red; then it said `packages-v2026.3.918` was local-only at `b373226` with red CI and had to be deleted and recreated. **Both are now false**: the tag is on `origin` at `19f3885`, `release-packages.yml` succeeded, and all eleven are on the feed at `2026.3.918`. ⛔ **The lesson is that a blocker cell outlives its blocker** — reconcile it against `git ls-remote --tags origin` and `gh run list`, never read it forward. ⛔ **Superseded 2026-09-20: D4 and D5 are DONE, and the only thing left in Phase D is `D6`, which IS the maintainer's** — cutting a `v*.*.*` tag is irreversible and outside the agent's standing permission. So this cell now reads the other way round: **the remaining Phase D work is the maintainer's, and Phase E is the agent's once the tag exists.** Scope for that decision is [`docs/RELEASE-SCOPE.md`](docs/RELEASE-SCOPE.md). ⓘ `F12` FIXED on both branches; `F11` stays open by an earlier locked decision |
 
 ---
@@ -143,8 +143,8 @@ the defect.
 |---|---|
 | 1 · public in place, and the Raw package | ✅ merged as #216 (`a8a49002`, 2026-12-10), admin-merged with only the two red-by-design jobs failing (one macOS job was never given a runner; its twin on the same head passed). Solution builds with 0 errors, suite **3,627 · 0 failed · 11 skipped**, baselines accepted. Package canary **PASSED** (six packages incl. Raw, 3,627/0/11 in package mode). Trimmed win-x64 Release publish: **0 IL warnings**. IVT probe pass 1 (grants withdrawn per consumer): Sdk.Claude, AvaloniaUI and the app **0 errors** each, after fixing the 5 it found — two crefs to internal members in `PermissionsAccessor`, `LinearRegex.Create` (internal) → `Get`, and a `_client!` whose null-forgiveness does not carry through Raw's extension receiver (CS8602, fixed with a local); pass 2 is moot when pass 1 compiles every body. Sdk.Claude.Tests 622/0, ClaudeForge.Tests 1,647/0 after the fixes. Boot smoke **PASSED** (2026-12-10, trimmed exe, hidden desktop): Claude Desktop's MCP editor, an `x-smoke-extra` object on a seeded server, the command edited `echo` → `echo2` and saved; the extra field came back byte-identical and the log shows the write went only to the scratch file, with no `ERR`/`FTL`. Isolation needed `--linux` plus a scratch `XDG_CONFIG_HOME`, because `CLAUDE_CONFIG_DIR` does not move Claude Desktop's config (retest README lesson 15). |
 | 2 · test internals | ✅ merged as #218 (`ab17307f`, 2026-12-11), admin-merged with only the two red-by-design jobs failing. The pull request's table gives each of the **10** test-only members a fate:<br>• **deleted, covered by Shell:** `BuildSnippet`, `StripPhraseQuotes`, `BuildBackupRequest`, `FormatValueForAuditLog`, and the search loading guard;<br>• **moved** to Shell's `SearchViewModelNeutralTests`: `FlattenSchemaNodes`;<br>• **rewritten** on `JsonSchema.FromText`: `ParseSchema`;<br>• **Claude-data seams for step 3 to grant:** `AgentForge.Core` → `ClaudeForge.Sdk.Claude.Tests` (`TryReadBundledBytesMerged`, `OverlayFileNameFor`, `TestAppBaseDirOverride`) and `AgentForge.AvaloniaUI.Shell` → `ClaudeForge.Tests` (`ExecuteSearch` over Claude's pinned rows).<br>Tests on the Raw members import `AgentForge.Sdk.Raw`. One test that set `McpServer.PreservedFields` through its internal `init` was deleted; `AgentForge.Sdk.Tests` covers that rule.<br>Probe at `9bd73d4d`: products, Headless.Tests and AvaloniaUI.Tests **0** errors; Sdk.Claude.Tests 8 and ClaudeForge.Tests 23, exactly the seams. Suite **3,604 · 0 failed · 11 skipped** (−23 deleted). |
-| 3 · grants | ⏳ in review (branch `build/agentforge-grants-split`). `AssemblyInfo.InternalsVisibleTo.cs` split into `…AgentForge.cs` (the family, plus `ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests` only) and `…ClaudeForge.cs` (ClaudeForge only); each of the 17 projects links its family's file. `SharedFriendGrantsTests` now asserts the right file per project, that AgentForge names nothing outside the family but those two, that ClaudeForge names only ClaudeForge, and that the old file is gone. Solution builds **0 warnings, 0 errors** with no product granted AgentForge internals, which proves steps 1 and 2. Suite **3,605 · 0 failed · 11 skipped** (+1 guard test). Canary: a planted `ClaudeForge.Sdk.Claude` grant failed the AgentForge test (1 of 5), naming it; reverted, 5 of 5 pass |
-| 4 · guards move | ▶ next. ⚠ Sequencing question open with the maintainer: CodeQuality `2026.4.1211` now carries BNCQ1014/1015 (see "Incoming rules" below) |
+| 3 · grants | ✅ merged as #219 (`362d48aa`, 2026-12-11), admin-merged with only the two red-by-design jobs failing; package canary PASSED (3,605 · 0 · 11). `AssemblyInfo.InternalsVisibleTo.cs` split into `…AgentForge.cs` (the family, plus `ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests` only) and `…ClaudeForge.cs` (ClaudeForge only); each of the 17 projects links its family's file. `SharedFriendGrantsTests` now asserts the right file per project, that AgentForge names nothing outside the family but those two, that ClaudeForge names only ClaudeForge, and that the old file is gone. Solution builds **0 warnings, 0 errors** with no product granted AgentForge internals, which proves steps 1 and 2. Suite **3,605 · 0 failed · 11 skipped** (+1 guard test). Canary: a planted `ClaudeForge.Sdk.Claude` grant failed the AgentForge test (1 of 5), naming it; reverted, 5 of 5 pass |
+| 4 · guards move | ▶ on `test/agentforge-guards-move` (2026-12-23). `ProductNeutralityTests`, `PublicSurfaceBaselineTests` with its six baselines, and the AgentForge half of `AssemblyQualityTests` are in `tests/AgentForge.AvaloniaUI.Shell.Tests/Architecture`, which now references `AgentForge.Sdk.Raw` so all six assemblies are in its output. No raw-hex test copy (maintainer decision 2026-12-14, under "Incoming rules" below). Suite **3,617 · 0 failed · 11 skipped**: +4, because `BNAQ1004`, `BNAQ1005`, `BNAQ1006` and `TheScanCoversBothLayers…` now run once per family; no other name was added or lost. `BNAQ1006` still covers both families in `ClaudeForge.Tests`, where the canary script runs it by name, now as **two scans**: the rule examines only references out of a scan, so one scan over both families never examined the app's references into AgentForge (measured: with a method missing from `AgentForge.Sdk.Raw` the joint scan passed and the split one named the call). Keep the split at step 10. Canaries, in a throwaway worktree: 9 planted violations failed the 9 other moved guards, and an emptied `ScopedEditors.ViewModels` failed `BNAQ1006`. Package canary PASSED before the split (3,617 · 0 · 11). ⚠ **For step 5:** two more `tests/Shared` files are linked by both sides and need a copy in each repository, `CSharpSource.cs` and `AgentForgeExternalFriends.cs`. The second is decision 7's one-file list of ClaudeForge test assemblies; `SharedFriendGrantsTests` reads it too |
 | 5–13 | not started |
 
 ⛔ **From step 1's merge until step 11, `Published Version` and `Feed Restore` are RED BY DESIGN.** Both
@@ -201,13 +201,27 @@ step of 00011 does this.
 Both arrive in a later CodeQuality release, on by default as warnings. **Keep both guards until that
 version is adopted.** Inspections will send the version.
 
-✅ **It arrived: CodeQuality `2026.4.1211` on nuget.org carries both** (Inspections, 2026-12-11). They
-measured both rules silent over ClaudeForge at `5057cb0e`, the AgentForge projects included, and over
-`AgentForge.Sdk.Raw`; each guard's own failure cases, planted in a scratch copy, were reported by the
-matching rule. BNCQ1015 reports a key read only by tests or another assembly; silence one with an
-`[assembly: SuppressMessage(…, Scope = "member", Target = "~P:…")]` (without `Scope = "member"` the
-compiler ignores `Target`). Not adopted yet: adoption is the "later change" decision 8 names, which
-retires `GuardRawHexInViewModels`, `GuardUnusedResxKeys` and, if step 4 has added it, Shell's raw-hex test.
+✅ **Adopted: CodeQuality `2026.4.1212`**, merged as #223 (`ceb2fb12`, 2026-12-14), from `2026.4.1203`.
+`2026.4.1211` first carried both rules (Inspections, 2026-12-11); `2026.4.1212` (2026-12-14) completes
+three BNCQ1014 cases: a hex handed straight to a colour call is reported once rather than twice, a
+`SolidColorBrush` or `ImmutableSolidColorBrush` made from a `uint`, and MAUI's `Color` from `Vector4`.
+Inspections measured both rules silent over ClaudeForge, the AgentForge projects and `AgentForge.Sdk.Raw`.
+Here: the solution builds **0 warnings, 0 errors** with both guards gone. Canary: a `"#F57C00"` constant
+and a `Strings.ResourceManager.GetString` call planted in `MainWindowViewModel` failed the build with
+exactly BNCQ1014 and BNCQ1015; reverted. `GuardRawHexInViewModels`, `GuardUnusedResxKeys` and the
+publish scripts' `-p:RunResxKeyGuard=false` are removed.
+
+⚠ **BNCQ1015 sees one project; the old guard also scanned `tests/`.** A key read only by a test is now
+reported. Silence one with `[assembly: SuppressMessage("Bennewitz.Ninja.CodeQuality", "BNCQ1015",
+Scope = "member", Target = "~P:<Namespace>.Strings.<Key>", Justification = "…")]`; without
+`Scope = "member"` the compiler ignores `Target`.
+
+**Decision (maintainer, 2026-12-14): adopt before step 4, and step 4 does NOT copy the raw-hex guard
+as an xunit test into `AgentForge.AvaloniaUI.Shell.Tests`.** BNCQ1014 runs in every AgentForge build and
+covers more of Shell's view-models than the copy would have (it also reaches `GroupTab`,
+`SharedScopeContext` and `StatusController`), so the copy would only have been deleted by this change.
+Decision 8's other moves are unchanged. ⚠ Step 4's verification ("the guards' test names are the same
+before and after, plus the new raw-hex test") therefore expects no new raw-hex test.
 
 **Sibling releases since approval, checked 2026-12-10 — none changes the plan:**
 
@@ -217,7 +231,35 @@ retires `GuardRawHexInViewModels`, `GuardUnusedResxKeys` and, if step 4 has adde
 | CodeQuality `2026.4.1208` | `BNCQ1013` (a console app's run leaves state in the process); a `BNCQ3003` fix for MSTest 4 | `BNCQ1013` fires only where `AppMain.RunConsoleAsync` is called; ClaudeForge calls `RunDesktop` and AgentForge has no app, so it is inert here. xUnit, so the 3003 fix doesn't apply. It does **not** carry BNCQ1014/1015, so the two guards stay |
 | AppServices `2026.4.1210` | `AppMainOptions.Out` and `.Error` (AppKit plans/00011) | Additive; null keeps the old console behaviour. No raise needed. If ClaudeForge raises to it first, decision 12 still holds: AgentForge starts no higher |
 
-## ▶ RESUME HERE — `plans/00011` step 3 is in review and step 4 is next (see the section above). `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
+## ▶ An app release for Opus 5.6 and Sonnet 5.6, ahead of `plans/00011` step 13
+
+The maintainer asked for it on 2026-12-21. Step 13 has the next app release built from nuget.org, so
+this one is **drift from 00011**: it is built from the GitHub feed, as `v2026.4.1111` was. `main`
+cannot publish against `2026.4.1206`, which has no `AgentForge.Sdk.Raw`, so the order is:
+
+1. ✅ #230 (`fa9c2d29`). The model catalog, overlay and tooltips, read from Claude
+   Code's `model-config` and `permission-modes` docs on 2026-12-21. The bundled schema was already current.
+2. ✅ `packages-v2026.4.1221` (run `50889306204`): **six** packages, the first to carry
+   `AgentForge.Sdk.Raw`, all six verified on the feed. `verify-feed-restore.ps1` now checks six.
+3. ✅ #231 (`ab64a703`). The pin, with the changelog section dated. ⚠ `release.yml` takes the release notes from the body
+   of the pull request whose merge commit is tagged, so that body is the release notes, in ASCII.
+4. ✅ `v2026.4.1221` on the pin's merge, published 2026-12-21 with all six downloads (run
+   `50893362664`, third attempt: GitHub twice had no macOS runner).
+5. ▶ The maintainer's: `packaging/sign-release.ps1 -Tag v2026.4.1221`, which signs, re-uploads and
+   itself submits to winget. Not done when last checked, 2026-12-23.
+
+⚠ Step 2 ends the red-by-design period early: `Feed Restore` and `Published Version` should go green
+with the pin, and a later failure in them is a real one unless a shared library has changed since.
+Decision 4 of 00011 still holds: the first nuget.org version must be later than this package release.
+
+**After it, 2026-12-23: the window forgot that it was maximized** (branch
+`fix/remember-maximized-window`, reported by two other sessions). It saved the full-screen size as
+the normal one. `WindowBoundsTracker` now keeps the two apart, and the state file gains `maximized`.
+Driven on a hidden Windows desktop: the old build failed 7 of 8 checks, the new one passed all 8,
+twice. That run also caught what no headless test can: maximizing before a layout pass leaves the
+window restoring to the XAML's size. ⚠ Not run on a real Linux or macOS window. Suite 3,613 / 0 / 11.
+
+## ▶ RESUME HERE — `plans/00011` step 3 is merged and CodeQuality `2026.4.1212` adopted; the app release above comes first, then step 4. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|

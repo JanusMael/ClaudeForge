@@ -33,10 +33,20 @@
       "supportsAutoMode": true
     },
     {
-      "id": "claude-opus-5-5",
+      "id": "claude-opus-5-6",
       "alias": "opus",
-      "label": "Opus 5.5",
+      "label": "Opus 5.6",
       "legacy": false,
+      "supports1m": true,
+      "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffortLevel": "medium",
+      "supportsAutoMode": true
+    },
+    {
+      "id": "claude-opus-5-5",
+      "alias": null,
+      "label": "Opus 5.5",
+      "legacy": true,
       "supports1m": true,
       "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"],
       "defaultEffortLevel": "medium",
@@ -53,10 +63,20 @@
       "supportsAutoMode": true
     },
     {
-      "id": "claude-sonnet-5-5",
+      "id": "claude-sonnet-5-6",
       "alias": "sonnet",
-      "label": "Sonnet 5.5",
+      "label": "Sonnet 5.6",
       "legacy": false,
+      "supports1m": true,
+      "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"],
+      "defaultEffortLevel": "medium",
+      "supportsAutoMode": true
+    },
+    {
+      "id": "claude-sonnet-5-5",
+      "alias": null,
+      "label": "Sonnet 5.5",
+      "legacy": true,
       "supports1m": true,
       "supportedEffortLevels": ["low", "medium", "high", "xhigh", "max"],
       "defaultEffortLevel": "medium",
@@ -135,8 +155,8 @@
   ],
   "aliases": {
     "fable": "claude-fable-5-2",
-    "opus": "claude-opus-5-5",
-    "sonnet": "claude-sonnet-5-5",
+    "opus": "claude-opus-5-6",
+    "sonnet": "claude-sonnet-5-6",
     "haiku": "claude-haiku-5-5"
   },
   "effortLevels": [
