@@ -312,8 +312,7 @@ authority on what changed; it ships inside the package, and its source is the Ap
 - **AgentForge needs nothing first:** its Shell tests pass on 1230, 386 of 386, built on it or on 1116.
   One comment in the frozen `EssentialsCardViewModel.cs` still names a converter that is gone; the new
   repository's to fix.
-- Not adopted: CodeQuality `2026.4.1230`, which adds BNCQ1020, BNCQ3009, BNCQ3010, BNCQ3011 and BNCQ3012, all
-  on by default. Its own change, with whatever tests BNCQ1020 and BNCQ3011 show to be passing on nothing.
+- CodeQuality `2026.4.1230` was left out, and came as its own change: see its section below.
 
 Verified: 0 warnings; suite **3,633 / 0 / 11**, which is 3,628 less the one test of the converter that is gone
 and six new. Eleven planted defects, one or more for each new or rewritten guard, each failed the guard it was
@@ -341,6 +340,20 @@ and `EveryPackageInTheLocalFeedNamesOneVersion` skips in a fresh worktree, which
 
 ⚠ A rebuild clears the old copies only for a project that is still built. Leftover output folders of the
 `LayeredEditors.*` test projects keep theirs until someone deletes them.
+
+## CodeQuality `2026.4.1230`, and it now reads the tests, 2026-12-30
+
+From `2026.4.1224`, approved by the maintainer. One `CodeQualityVersion` in the root `Directory.Build.props` serves
+`src/` and `tests/`. Until now only `src/` ran the analyser, so BNCQ3002, BNCQ3004, BNCQ3008 and the new BNCQ3011,
+which read tests, checked nothing here.
+
+- **The five new rules report nothing.** BNCQ1020 cannot: no test here uses FluentAssertions or AwesomeAssertions.
+- **Four older findings in the tests, all BNCQ1009, are fixed:** a throw on a test's own thread ended the whole
+  test process. Each now reaches the test that started the thread.
+- The frozen `AgentForge.*` projects needed nothing.
+
+Verified: 0 warnings; suite **3,634 / 0 / 11**. A planted defect for each of BNCQ3010, BNCQ3011 and BNCQ3012 failed
+the build. BNCQ3009 was not planted: no panel here scrolls itself.
 
 ## ▶ RESUME HERE — `plans/00011` steps 1–7 are done; publishing is on hold, the maintainer's decision. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 

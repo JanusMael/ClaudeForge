@@ -33,6 +33,11 @@
              TimeProvider (StatusController's auto-clear) is deterministic without
              sleeping or pumping a dispatcher. -->
         <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+        <!-- The analyser src/ runs, for the rules that read tests: BNCQ3002, BNCQ3004, BNCQ3008 and
+             BNCQ3011 (a headless dispatch whose body nobody awaits, so the test passes whatever it
+             asserts) check nothing in a src project. BNCQ1020 is inert: no test here uses
+             FluentAssertions or AwesomeAssertions. -->
+        <PackageReference Include="Bennewitz.Ninja.CodeQuality" Version="$(CodeQualityVersion)" PrivateAssets="all" />
     </ItemGroup>
 
     <ItemGroup>

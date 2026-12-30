@@ -42,11 +42,21 @@ public sealed class HeadlessSessionOwnershipTests(HeadlessSessionOwnership owner
     public async Task BackgroundReadsOfUIThread_CannotTakeTheDispatcher_FromTheSession()
     {
         using CancellationTokenSource stop = new();
+        // A throw that left this thread would end the test process, and one that only stopped it would
+        // leave the dispatches below with no noise to survive. It is kept for the assertion.
+        Exception? noiseFailure = null;
         Thread noise = new(() =>
         {
-            while (!stop.IsCancellationRequested)
+            try
             {
-                _ = Dispatcher.UIThread.CheckAccess();
+                while (!stop.IsCancellationRequested)
+                {
+                    _ = Dispatcher.UIThread.CheckAccess();
+                }
+            }
+            catch (Exception ex)
+            {
+                noiseFailure = ex;
             }
         })
         { IsBackground = true, Name = "UIThread reader" };
@@ -75,6 +85,7 @@ public sealed class HeadlessSessionOwnershipTests(HeadlessSessionOwnership owner
             noise.Join();
         }
 
+        Assert.Null(noiseFailure);
         Assert.True(failed == 0,
             $"{failed} of 200 dispatches failed while another thread read Dispatcher.UIThread; first: "
             + $"{first}. Under PerTest isolation the reader claims the UI thread during app set-up.");

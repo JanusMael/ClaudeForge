@@ -367,10 +367,23 @@ public sealed class MemoryEditorViewModelTests : IDisposable
         // queue the call on a dedicated thread to give the "caller is NOT
         // the thread pool" baseline a fair shot of being violated if the
         // Task.Run wrap is missing.
-        Thread callerThread = new(() => { client.Refresh().GetAwaiter().GetResult(); });
+        // A throw that left this thread would end the test process, so it is kept for the assertion.
+        Exception? refreshFailure = null;
+        Thread callerThread = new(() =>
+        {
+            try
+            {
+                client.Refresh().GetAwaiter().GetResult();
+            }
+            catch (Exception ex)
+            {
+                refreshFailure = ex;
+            }
+        });
         callerThread.Start();
         callerThread.Join();
 
+        Assert.Null(refreshFailure);
         Assert.True(snapshotThreadIsPool, "SnapshotUserMemoryFiles must run on a thread-pool thread — " +
             "did someone remove the Task.Run(...) wrap in MemoryEditorViewModel.RefreshAsync?");
     }
