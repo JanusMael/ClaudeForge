@@ -326,6 +326,22 @@ better on the dark page. Pressing a variable in a description, through UI Automa
 page, and `Set-SettingAtScope.ps1` set and saved the model. ⚠ Not tried: Tab and Enter from a real keyboard,
 and `Invoke-UiElement.ps1`.
 
+## Native debug symbols stay in the NuGet cache, 2026-12-30
+
+Suggested by the Templates session, approved by the maintainer. `LeaveNativeSymbolsInTheCache` in the root
+`Directory.Build.targets` stops a build from copying SkiaSharp's and HarfBuzzSharp's `.pdb` files;
+`KeepNativeSymbols` names the ones it keeps. The rule is the `bbavalonia` template's: change it there first.
+
+Measured on SDK 10.0.405, a clean build and an ordinary rebuild alike: the app's Debug output holds 85 MB of
+symbols in place of 325 MB, SkiaSharp's for the build's own platform, and `ClaudeForge.Tests` and
+`ClaudeForge.Headless.Tests` hold none, in place of 325 MB each. The 38 native libraries are the same in all three.
+A trimmed win-x64 publish holds no symbols, as before, with 0 IL warnings. Suite **3,634 / 0 / 12**: one new test,
+and `EveryPackageInTheLocalFeedNamesOneVersion` skips in a fresh worktree, which has no local feed.
+`NativeSymbolsTests` fails on a build without the rule.
+
+⚠ A rebuild clears the old copies only for a project that is still built. Leftover output folders of the
+`LayeredEditors.*` test projects keep theirs until someone deletes them.
+
 ## ▶ RESUME HERE — `plans/00011` steps 1–7 are done; publishing is on hold, the maintainer's decision. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
