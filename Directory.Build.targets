@@ -219,6 +219,46 @@
     </Target>
 
     <!--
+      ══ The native libraries' debug symbols ══
+
+      They stay in the NuGet cache, but for the ones KeepNativeSymbols names. SkiaSharp and
+      HarfBuzzSharp ship a .pdb for each of three Windows platforms, and without this every build
+      copies all of them to the output of every project that can reach Avalonia, tests included.
+
+      KeepNativeSymbols is a list of libraries, such as SkiaSharp;HarfBuzzSharp, to be able to
+      debug into: each one's symbols for the platform the build runs on, or the one it is
+      published for, are copied beside the library, where a debugger looks first. ClaudeForge.csproj
+      names SkiaSharp for a Debug build. On the command line, -p:KeepNativeSymbols=SkiaSharp keeps
+      them in any build, a list has %3B between its names, and -p:KeepNativeSymbols= keeps none.
+
+      ⓘ A publish never holds symbols, kept or not: ExcludeNonDistributableFromPublish below
+      strips every .pdb.
+
+      It runs before anything copies, and the same lists make the .deps.json, so that does not name
+      a file which is not there. NativeSymbolsTests holds the test projects' half. The rule is the
+      bbavalonia template's, in Bennewitz.Ninja.Templates; change it there first.
+    -->
+    <Target Name="LeaveNativeSymbolsInTheCache" AfterTargets="ResolvePackageAssets">
+        <ItemGroup>
+            <!-- Unescaped, because a list given on the command line has its semicolons as %3B. -->
+            <_KeptNativeLibrary Include="$([MSBuild]::Unescape('$(KeepNativeSymbols)'))" />
+            <!-- The file is libSkiaSharp.pdb, and another library's may have no such prefix. -->
+            <_KeptNativeSymbol Include="@(_KeptNativeLibrary->'%(Identity).pdb');@(_KeptNativeLibrary->'lib%(Identity).pdb')"
+                               RuntimeIdentifier="$(NETCoreSdkRuntimeIdentifier)" />
+
+            <!-- With a runtime identifier the SDK resolves that platform alone, into the first list. -->
+            <_NativeSymbol Include="@(NativeCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+            <_NativeSymbol Remove="@(_KeptNativeSymbol)" MatchOnMetadata="Filename" MatchOnMetadataOptions="CaseInsensitive" />
+            <NativeCopyLocalItems Remove="@(_NativeSymbol)" />
+
+            <!-- Without one it resolves every platform, into the second. -->
+            <_RuntimeSymbol Include="@(RuntimeTargetsCopyLocalItems->WithMetadataValue('Extension', '.pdb'))" />
+            <_RuntimeSymbol Remove="@(_KeptNativeSymbol)" MatchOnMetadata="Filename;RuntimeIdentifier" MatchOnMetadataOptions="CaseInsensitive" />
+            <RuntimeTargetsCopyLocalItems Remove="@(_RuntimeSymbol)" />
+        </ItemGroup>
+    </Target>
+
+    <!--
       Strip non-distributable files from the publish output.
   
       The publish output directory is the authoritative list of what goes into the
