@@ -317,7 +317,14 @@ authority on what changed; it ships inside the package, and its source is the Ap
 
 Verified: 0 warnings; suite **3,633 / 0 / 11**, which is 3,628 less the one test of the converter that is gone
 and six new. Eleven planted defects, one or more for each new or rewritten guard, each failed the guard it was
-aimed at. Trimmed win-x64 Release publish: 0 IL warnings. ⚠ Not yet looked at on screen, in either theme.
+aimed at. Trimmed win-x64 Release publish: 0 IL warnings.
+
+Looked at on a hidden Windows desktop, 2026-12-30, a Debug build of `4f4a76d7`: Essentials, Sandbox, General
+and Environment in both themes, General in German, and a switch from light to dark while running. The dots,
+glyphs, danger banner, links and status words are right in each, and the links and Enabled measure 4.5:1 or
+better on the dark page. Pressing a variable in a description, through UI Automation, opened the Environment
+page, and `Set-SettingAtScope.ps1` set and saved the model. ⚠ Not tried: Tab and Enter from a real keyboard,
+and `Invoke-UiElement.ps1`.
 
 ## ▶ RESUME HERE — `plans/00011` steps 1–7 are done; publishing is on hold, the maintainer's decision. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
