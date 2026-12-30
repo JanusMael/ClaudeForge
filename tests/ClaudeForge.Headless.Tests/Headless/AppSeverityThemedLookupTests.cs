@@ -80,8 +80,9 @@ public sealed class AppSeverityThemedLookupTests
     /// Text already on screen follows a change of theme.
     /// </summary>
     /// <remarks>
-    /// The converter this replaced looked a brush up when its binding ran, so a glyph on screen kept the
-    /// colour of the theme it was built in until its row was built again.
+    /// Reported once, 2026-09-14: a brush looked up as a binding ran kept its glyph in the colour of the
+    /// theme it was built in, so one screen showed both palettes. The package's converters then tracked
+    /// the theme themselves; its styles do it through their <c>DynamicResource</c>.
     /// </remarks>
     [Fact]
     public Task TextOnScreenFollowsAChangeOfTheme() => Session.Dispatch(() =>

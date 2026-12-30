@@ -128,7 +128,10 @@ rule.
 | 3 · grants | ✅ merged as #219 (`362d48aa`, 2026-12-11), admin-merged with only the two red-by-design jobs failing; package canary PASSED (3,605 · 0 · 11). `AssemblyInfo.InternalsVisibleTo.cs` split into `…AgentForge.cs` (the family, plus `ClaudeForge.Sdk.Claude.Tests` and `ClaudeForge.Tests` only) and `…ClaudeForge.cs` (ClaudeForge only); each of the 17 projects links its family's file. `SharedFriendGrantsTests` now asserts the right file per project, that AgentForge names nothing outside the family but those two, that ClaudeForge names only ClaudeForge, and that the old file is gone. Solution builds **0 warnings, 0 errors** with no product granted AgentForge internals, which proves steps 1 and 2. Suite **3,605 · 0 failed · 11 skipped** (+1 guard test). Canary: a planted `ClaudeForge.Sdk.Claude` grant failed the AgentForge test (1 of 5), naming it; reverted, 5 of 5 pass |
 | 4 · guards move | ✅ merged as #233 (`7871883c`, 2026-12-23), every check green. **Phase A is complete.** `ProductNeutralityTests`, `PublicSurfaceBaselineTests` with its six baselines, and the AgentForge half of `AssemblyQualityTests` are in `tests/AgentForge.AvaloniaUI.Shell.Tests/Architecture`, which now references `AgentForge.Sdk.Raw` so all six assemblies are in its output. No raw-hex test copy (maintainer decision 2026-12-14, under "Incoming rules" below). Suite **3,617 · 0 failed · 11 skipped**: +4, because `BNAQ1004`, `BNAQ1005`, `BNAQ1006` and `TheScanCoversBothLayers…` now run once per family; no other name was added or lost. `BNAQ1006` still covers both families in `ClaudeForge.Tests`, where the canary script runs it by name, now as **two scans**: the rule examines only references out of a scan, so one scan over both families never examined the app's references into AgentForge (measured: with a method missing from `AgentForge.Sdk.Raw` the joint scan passed and the split one named the call). Keep the split at step 10. Canaries, in a throwaway worktree: 9 planted violations failed the 9 other moved guards, and an emptied `ScopedEditors.ViewModels` failed `BNAQ1006`. Package canary PASSED before the split (3,617 · 0 · 11). ⚠ **For step 5:** two more `tests/Shared` files are linked by both sides and need a copy in each repository, `CSharpSource.cs` and `AgentForgeExternalFriends.cs`. The second is decision 7's one-file list of ClaudeForge test assemblies; `SharedFriendGrantsTests` reads it too |
 | 5 · generate the new repository | ✅ done locally 2026-12-24, at `C:\c\cl\Bennewitz.Ninja.AgentForge`, not pushed: that is step 6. Generated from Templates `2026.4.1217`; import commit `24df581`, taken from this repository's `ed691d34` (#222, #225, #226 and #227 merged first, so the pins start level). Every check the step lists passed: 0 warnings, 310 files byte-identical by blob id, the evaluated properties and resolved packages equal, the 1,269 moved test names equal plus 8 in `AgentForge.Tests`, and `check --offline`. The canaries for `BNCQ1001` and `VSTHRD110` both failed the build, and the family's analyzers find nothing new. Two commits follow the import: `705f9cd` and `df11080`, below. ⛔ **From `ed691d34` on, `src/AgentForge.*`, `tests/AgentForge.*` and `tests/Shared/` are FROZEN here**; a change to them lands there |
-| 6–13 | ▶ 6 is next and is the maintainer's: create `JanusMael/Bennewitz.Ninja.AgentForge` and push `main`. 8, 9, 13 and `apply` in 7 are theirs too. The documents, topics and required checks of 7 are written; the `.csproj` descriptions, which still name ClaudeForge, are not |
+| 6 · create it on GitHub | ✅ done 2026-12-30, on the maintainer's word: [`JanusMael/Bennewitz.Ninja.AgentForge`](https://github.com/JanusMael/Bennewitz.Ninja.AgentForge), public, `main` pushed |
+| 7 · its settings and documents | ✅ done 2026-12-30: its PR 1 (`e143aa5`) gave the six packages descriptions and tags that name no product, `repo-conventions apply` ran, `check --admin` conforms. `main` there takes a pull request and five checks |
+| 8 · trusted publishing | ▶ `NUGET_USER` is set. The policy on nuget.org is the maintainer's to add; then `release.yml` is run there by hand with a blank version, which only signs in |
+| 9–13 | ⛔ **On hold.** The maintainer, 2026-12-30: "I do not plan to publish any nuget packages until more is completed." Step 9 is the first release, 10–12 consume it, and .NET 11 waits for 12. The freeze goes on meanwhile |
 
 ✅ **`Published Version` and `Feed Restore` are green again since `2026.4.1221` (2026-12-21).** The plan had
 them red until step 11. A failure in them is now a real one, unless a shared library has changed since
@@ -150,7 +153,17 @@ planting a Raw `PackageReference` in Core's csproj.
   `plans/00016`). AgentForge, AppKit and JsonC wait for it, so the new repository targets `net10.0`. ⚠ Three
   scripts hardcode `net10.0` in an output path and no build shows it: `Analyze-XamlClosures.ps1:119`,
   `publish.ps1:251` and `Smoke-PublishedBinary.ps1:119`, all in `src/publish/`. Clear `bin` and `obj` before
-  the first publish on 11, or one can pass on an old output.
+  the first publish on 11, or one can pass on an old output. From the Templates session, not measured here:
+  - Change `net10.0` in `Directory.Build.props`, and `global.json` to `11.0.100`, `latestFeature`.
+  - A script names UTF-8 only where it reads git or gh. One that reads pwsh names nothing, since pwsh writes
+    in the console's code page. Test it twice, on a console at code page 437: the first run after an edit
+    hides the fault.
+  - `NU1510`: .NET 11 contains several `Microsoft.Extensions.*` packages, and a direct reference to one is
+    removed, not raised. There was none here on 2026-12-24.
+  - x64 needs x86-64-v2, which the release notes should say. A failed `BackgroundService` throws from
+    `RunAsync`.
+  - Try the six-RID publish without the `Avalonia.DesignerSupport` entry, and change `TrimModeIntegrityTests`
+    and the prose with it. Tell the Templates session the release that moved.
 - **Central transitive pinning is off in the new repository**, unlike the template: on, three packages listed
   dependencies that their projects do not reference.
 - **`LazyReadOnlyList<T>` moved to `Bennewitz.Ninja.AgentForge.Sdk`** there (`df11080`). ⚠ At step 10,
@@ -257,8 +270,9 @@ cannot publish against `2026.4.1206`, which has no `AgentForge.Sdk.Raw`, so the 
    of the pull request whose merge commit is tagged, so that body is the release notes, in ASCII.
 4. ✅ `v2026.4.1221` on the pin's merge, published 2026-12-21 with all six downloads (run
    `50893362664`, third attempt: GitHub twice had no macOS runner).
-5. ▶ The maintainer's: `packaging/sign-release.ps1 -Tag v2026.4.1221`, which signs, re-uploads and
-   itself submits to winget. Not done when last checked, 2026-12-24.
+5. ✅ Signed by the maintainer 2026-12-30 and sent to winget. Checked: both Windows exes carry a valid,
+   timestamped signature, and `microsoft/winget-pkgs#522292` holds the signed zips' hashes. That pull
+   request was still open on 2026-12-30.
 
 ⚠ Step 2 ends the red-by-design period early: `Feed Restore` and `Published Version` should go green
 with the pin, and a later failure in them is a real one unless a shared library has changed since.
@@ -278,10 +292,34 @@ one (measured by Inspections, in another app). That outlasts the tracker's 500 m
 settle. The tracker now records nothing until a window opened maximized gets there, for at most 3 s, and
 bounds that fill the screen's working area never settle. Controls: without the working-area check the
 build fails on BNCQ3007 alone; with the two guards disabled, 3 of the 18 tracker tests fail. Suite
-3,628 / 0 / 11. ⚠ The X11 fault was read from the code, not reproduced, and this change has not been
-driven on a real window on any platform. `BNXQ1022`, new in XamlQuality, is not adopted.
+3,628 / 0 / 11. Driven on a hidden Windows desktop on 2026-12-30, a Debug build of `3d83fe1b`: 8 of 8 checks,
+twice. ⚠ The X11 fault was read from the code, not reproduced. Merged as #236. `BNXQ1022`, new in
+XamlQuality, is not adopted.
 
-## ▶ RESUME HERE — `plans/00011` steps 1–5 are done; step 6 is next, the maintainer's. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
+## ScopedEditors `2026.4.1230`, 2026-12-30
+
+From `2026.4.1116`, approved by the maintainer. The package's README, "Upgrading from 2026.4.1116", is the
+authority on what changed; it ships inside the package, and its source is the AppKit repository.
+
+- **The package draws more of the app than before,** so its words show here: 37 new strings, in all eight
+  languages, mapped in `EditorWords`. `EditorWordsTests` asks the package for its keys, so a key a later
+  version adds fails until it is mapped or listed as never shown.
+- ⛔ **The severity classes are on the package's danger banner as well as on our glyphs.** A plain
+  `Border.SeverityCritical` fill, as first suggested for the Essentials dot, would paint the banner solid.
+  Ours name `SeverityDot`, and `DangerSurfaceMarkupTests` holds them to it.
+- **The row stays ours,** with `IsRow` set. Its own controls still have no automation ids; the parts a theme
+  writes in them do, from the property's path, and `scripts/retest` finds the model box as `model#text`.
+- **AgentForge needs nothing first:** its Shell tests pass on 1230, 386 of 386, built on it or on 1116.
+  One comment in the frozen `EssentialsCardViewModel.cs` still names a converter that is gone; the new
+  repository's to fix.
+- Not adopted: CodeQuality `2026.4.1230`, which adds BNCQ1020, BNCQ3009, BNCQ3010, BNCQ3011 and BNCQ3012, all
+  on by default. Its own change, with whatever tests BNCQ1020 and BNCQ3011 show to be passing on nothing.
+
+Verified: 0 warnings; suite **3,633 / 0 / 11**, which is 3,628 less the one test of the converter that is gone
+and six new. Eleven planted defects, one or more for each new or rewritten guard, each failed the guard it was
+aimed at. Trimmed win-x64 Release publish: 0 IL warnings. ⚠ Not yet looked at on screen, in either theme.
+
+## ▶ RESUME HERE — `plans/00011` steps 1–7 are done; publishing is on hold, the maintainer's decision. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |
 |---|---|
