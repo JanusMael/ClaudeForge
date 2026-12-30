@@ -231,6 +231,18 @@ before and after, plus the new raw-hex test") therefore expects no new raw-hex t
 | CodeQuality `2026.4.1208` | `BNCQ1013` (a console app's run leaves state in the process); a `BNCQ3003` fix for MSTest 4 | `BNCQ1013` fires only where `AppMain.RunConsoleAsync` is called; ClaudeForge calls `RunDesktop` and AgentForge has no app, so it is inert here. xUnit, so the 3003 fix doesn't apply. It does **not** carry BNCQ1014/1015, so the two guards stay |
 | AppServices `2026.4.1210` | `AppMainOptions.Out` and `.Error` (AppKit plans/00011) | Additive; null keeps the old console behaviour. No raise needed. If ClaudeForge raises to it first, decision 12 still holds: AgentForge starts no higher |
 
+## Lessons shared by the family, 2026-12-27 (Templates' plans/00017, step 5)
+
+The Avalonia and resilience lessons that are not ClaudeForge's alone live in Inspections' `docs/`, and a new
+one goes to the Templates session. `src/AGENTS.md` and `tests/AGENTS.md` are new and say what to list
+before a change. `AGENTS.md` links to four entries it used to tell in full, and its second row on
+`Session.Dispatch`, which still called 19 repaired tests inert, is gone. Each guide outside the frozen
+folders has a `CLAUDE.md` holding `@AGENTS.md`, so that Claude Code loads it with the folder's files; that
+loading is as Templates describes it, not tested here. ⓘ The root `CLAUDE.md` still only links to the root
+`AGENTS.md`: at 170 KB, importing it would fill every session. The two frozen guides are the new
+repository's to do. The trim row waits for the .NET 11 move: Avalonia 12.2 marks
+`Avalonia.DesignerSupport` trimmable, so its entry is probably unneeded, to be proven by a six-RID publish.
+
 ## ▶ An app release for Opus 5.6 and Sonnet 5.6, ahead of `plans/00011` step 13
 
 The maintainer asked for it on 2026-12-21. Step 13 has the next app release built from nuget.org, so

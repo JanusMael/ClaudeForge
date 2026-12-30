@@ -163,7 +163,7 @@ AXAML binds via `{x:Static loc:Strings.YourKeyName}`. See [LOCALIZATION.md](./LO
 
 - `dotnet test` should pass on every PR. A handful of platform-specific tests are gated on the host OS and skip on others; the green baseline is whatever the most recent successful run on `main` reported, and the CI status badge in the README reflects it. Don't hardcode the count anywhere — it drifts.
 - New features should land with regression tests where it makes sense — particularly: SDK accessors (round-trip + edge cases), parsing / validation logic, anything security-sensitive.
-- Avalonia-headless tests live under `tests/ClaudeForge.Tests/Headless/`. Pattern: `HeadlessUnitTestSession.GetOrStartForAssembly` + `Session.Dispatch(async () => { … })`. Two existing examples: `TransactionalReloadTests`, `ReloadHardeningTests`.
+- Avalonia-headless tests live under `tests/ClaudeForge.Headless.Tests/`. Pattern: `HeadlessUnitTestSession.GetOrStartForAssembly` + `bool ran = await Session.Dispatch(async () => { …; return true; }, ct)`. The lambda must return a value: without one the test passes whatever the body does. Two existing examples: `TransactionalReloadTests`, `ReloadHardeningTests`.
 - Trim safety: if you add code that lights up new IL2026 paths, fix them rather than suppressing.
 
 ---
