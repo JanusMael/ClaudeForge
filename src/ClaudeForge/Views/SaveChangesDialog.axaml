@@ -3,6 +3,7 @@
         xmlns:vm="using:Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Save"
         xmlns:conv="using:Bennewitz.Ninja.ClaudeForge.Converters"
         xmlns:libconv="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters"
+        xmlns:themes="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Themes"
         xmlns:app="using:Bennewitz.Ninja.ClaudeForge"
         xmlns:loc="clr-namespace:Bennewitz.Ninja.ClaudeForge.Localization"
         x:Class="Bennewitz.Ninja.ClaudeForge.Views.SaveChangesDialog"
@@ -25,7 +26,6 @@
         <conv:LongValueTooltipConverter x:Key="LongValueTooltip" />
         <!-- Severity rendering, shared with both PropertyEditorWrappers and the effective-value
              grids so a tier looks the same wherever it appears. -->
-        <libconv:AppSeverityToBrushConverter x:Key="SeverityToBrush" />
         <libconv:AppSeverityToGlyphConverter x:Key="SeverityToGlyph" />
         <libconv:AppSeverityToFontSizeConverter x:Key="SeverityToFontSize" />
         <!-- The change-kind pill's fill. A converter rather than a bound hex string, so the
@@ -275,7 +275,7 @@
                                                         -->
                                                         <TextBlock IsVisible="{Binding HasDangerSeverity}"
                                                                    Text="{Binding Danger.Severity, Converter={StaticResource SeverityToGlyph}}"
-                                                                   Foreground="{Binding Danger.Severity, Converter={StaticResource SeverityToBrush}}"
+                                                                   themes:EditorClasses.Severity="{Binding Danger.Severity}"
                                                                    FontSize="{Binding Danger.Severity, Converter={StaticResource SeverityToFontSize}, ConverterParameter=11}"
                                                                    FontFamily="{x:Static libconv:AppSeverityToGlyphConverter.GlyphFontFamily}"
                                                                    VerticalAlignment="Center"

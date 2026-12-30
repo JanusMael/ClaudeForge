@@ -3159,4 +3159,118 @@
   <data name="AppDialogHelpCopyNotice" xml:space="preserve">
     <value>将完整的通知文本复制到剪贴板</value>
   </data>
+  <data name="EditorNameSeverityCritical" xml:space="preserve">
+    <value>严重</value>
+  </data>
+  <data name="EditorNameSeverityCaution" xml:space="preserve">
+    <value>注意</value>
+  </data>
+  <data name="EditorNameSeverityInfo" xml:space="preserve">
+    <value>信息</value>
+  </data>
+  <data name="EditorNameSeverityNeutral" xml:space="preserve">
+    <value>一般</value>
+  </data>
+  <data name="EditorNameDanger" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="EditorLabelStatusEnabled" xml:space="preserve">
+    <value>已启用</value>
+  </data>
+  <data name="EditorLabelStatusDisabled" xml:space="preserve">
+    <value>已禁用</value>
+  </data>
+  <data name="EditorLabelStatusUnset" xml:space="preserve">
+    <value>未设置</value>
+  </data>
+  <data name="EditorLabelInherits" xml:space="preserve">
+    <value>（继承：{0}）</value>
+  </data>
+  <data name="EditorLabelItemCount" xml:space="preserve">
+    <value>[{0} 个项目]</value>
+  </data>
+  <data name="EditorLabelAddItemPrompt" xml:space="preserve">
+    <value>添加项目…</value>
+  </data>
+  <data name="EditorLabelExample" xml:space="preserve">
+    <value>例如 {0}</value>
+  </data>
+  <data name="EditorNameGoToEnvVar" xml:space="preserve">
+    <value>转到 {0}</value>
+  </data>
+  <data name="EditorTipEnvVar" xml:space="preserve">
+    <value>{0} — 单击以转到该变量</value>
+  </data>
+  <data name="EditorTipEnvVarDescribed" xml:space="preserve">
+    <value>{0}
+{1}
+
+单击以转到该变量。</value>
+  </data>
+  <data name="EditorLabelCopyValue" xml:space="preserve">
+    <value>复制值</value>
+  </data>
+  <data name="EditorTipCopyValue" xml:space="preserve">
+    <value>将此单元格的值复制到剪贴板</value>
+  </data>
+  <data name="EditorTipJson" xml:space="preserve">
+    <value>格式化的 JSON，可选择并复制</value>
+  </data>
+  <data name="EditorTipIncrease" xml:space="preserve">
+    <value>增大该值</value>
+  </data>
+  <data name="EditorTipDecrease" xml:space="preserve">
+    <value>减小该值</value>
+  </data>
+  <data name="EditorTipClearText" xml:space="preserve">
+    <value>清除文本</value>
+  </data>
+  <data name="EditorTipRevealText" xml:space="preserve">
+    <value>显示或隐藏文本</value>
+  </data>
+  <data name="EditorTipClearSelection" xml:space="preserve">
+    <value>清除选择</value>
+  </data>
+  <data name="EditorTipSuggestionList" xml:space="preserve">
+    <value>建议</value>
+  </data>
+  <data name="EditorNameScrollLineUp" xml:space="preserve">
+    <value>向上一行</value>
+  </data>
+  <data name="EditorNameScrollLineDown" xml:space="preserve">
+    <value>向下一行</value>
+  </data>
+  <data name="EditorNameScrollPageUp" xml:space="preserve">
+    <value>向上一页</value>
+  </data>
+  <data name="EditorNameScrollPageDown" xml:space="preserve">
+    <value>向下一页</value>
+  </data>
+  <data name="EditorNameScrollColumnLeft" xml:space="preserve">
+    <value>向左一列</value>
+  </data>
+  <data name="EditorNameScrollColumnRight" xml:space="preserve">
+    <value>向右一列</value>
+  </data>
+  <data name="EditorNameScrollPageLeft" xml:space="preserve">
+    <value>向左一页</value>
+  </data>
+  <data name="EditorNameScrollPageRight" xml:space="preserve">
+    <value>向右一页</value>
+  </data>
+  <data name="EditorNameScrollPosition" xml:space="preserve">
+    <value>位置</value>
+  </data>
+  <data name="EditorNameScrollHorizontal" xml:space="preserve">
+    <value>水平</value>
+  </data>
+  <data name="EditorNameScrollVertical" xml:space="preserve">
+    <value>垂直</value>
+  </data>
+  <data name="EditorTipScrollMenuUp" xml:space="preserve">
+    <value>向上滚动菜单</value>
+  </data>
+  <data name="EditorTipScrollMenuDown" xml:space="preserve">
+    <value>向下滚动菜单</value>
+  </data>
 </root>

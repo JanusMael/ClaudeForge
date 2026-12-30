@@ -132,9 +132,9 @@ checking — Semi's variant tweaks can drop you below threshold quietly.
 ### 3a. Severity family (`AppSeverity*Brush`)
 
 How much attention a setting's state deserves. Keyed by the
-`AppSeverity` enum (`LayeredEditors.Abstractions`) through
-`AppSeverityToBrushConverter.KeyFor`, and declared per variant in **both**
-apps' `App.axaml`.
+`AppSeverity` enum, by the constants of the ScopedEditors package's `EditorColors`,
+and declared per variant in **both** apps' `App.axaml`. In a view, set
+`EditorClasses.Severity` on the text; never look the brush up.
 
 | Token | Light | Dark | Meaning |
 |---|---|---|---|

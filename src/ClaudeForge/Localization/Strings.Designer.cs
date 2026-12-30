@@ -8171,5 +8171,338 @@ namespace Bennewitz.Ninja.ClaudeForge.Localization {
                 return ResourceManager.GetString("AppDialogHelpCopyNotice", resourceCulture);
             }
         }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Critical.
+        /// </summary>
+        public static string EditorNameSeverityCritical {
+            get {
+                return ResourceManager.GetString("EditorNameSeverityCritical", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Caution.
+        /// </summary>
+        public static string EditorNameSeverityCaution {
+            get {
+                return ResourceManager.GetString("EditorNameSeverityCaution", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Info.
+        /// </summary>
+        public static string EditorNameSeverityInfo {
+            get {
+                return ResourceManager.GetString("EditorNameSeverityInfo", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Neutral.
+        /// </summary>
+        public static string EditorNameSeverityNeutral {
+            get {
+                return ResourceManager.GetString("EditorNameSeverityNeutral", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0}: {1}.
+        /// </summary>
+        public static string EditorNameDanger {
+            get {
+                return ResourceManager.GetString("EditorNameDanger", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Enabled.
+        /// </summary>
+        public static string EditorLabelStatusEnabled {
+            get {
+                return ResourceManager.GetString("EditorLabelStatusEnabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Disabled.
+        /// </summary>
+        public static string EditorLabelStatusDisabled {
+            get {
+                return ResourceManager.GetString("EditorLabelStatusDisabled", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Unset.
+        /// </summary>
+        public static string EditorLabelStatusUnset {
+            get {
+                return ResourceManager.GetString("EditorLabelStatusUnset", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to (inherits: {0}).
+        /// </summary>
+        public static string EditorLabelInherits {
+            get {
+                return ResourceManager.GetString("EditorLabelInherits", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to [{0} item(s)].
+        /// </summary>
+        public static string EditorLabelItemCount {
+            get {
+                return ResourceManager.GetString("EditorLabelItemCount", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Add item….
+        /// </summary>
+        public static string EditorLabelAddItemPrompt {
+            get {
+                return ResourceManager.GetString("EditorLabelAddItemPrompt", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to e.g. {0}.
+        /// </summary>
+        public static string EditorLabelExample {
+            get {
+                return ResourceManager.GetString("EditorLabelExample", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Go to {0}.
+        /// </summary>
+        public static string EditorNameGoToEnvVar {
+            get {
+                return ResourceManager.GetString("EditorNameGoToEnvVar", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} — click to go to it.
+        /// </summary>
+        public static string EditorTipEnvVar {
+            get {
+                return ResourceManager.GetString("EditorTipEnvVar", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to {0} {1} Click to go to it.
+        /// </summary>
+        public static string EditorTipEnvVarDescribed {
+            get {
+                return ResourceManager.GetString("EditorTipEnvVarDescribed", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy value.
+        /// </summary>
+        public static string EditorLabelCopyValue {
+            get {
+                return ResourceManager.GetString("EditorLabelCopyValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Copy this cell's value to the clipboard.
+        /// </summary>
+        public static string EditorTipCopyValue {
+            get {
+                return ResourceManager.GetString("EditorTipCopyValue", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Formatted JSON, which you can select and copy.
+        /// </summary>
+        public static string EditorTipJson {
+            get {
+                return ResourceManager.GetString("EditorTipJson", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Increase the value.
+        /// </summary>
+        public static string EditorTipIncrease {
+            get {
+                return ResourceManager.GetString("EditorTipIncrease", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Decrease the value.
+        /// </summary>
+        public static string EditorTipDecrease {
+            get {
+                return ResourceManager.GetString("EditorTipDecrease", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear the text.
+        /// </summary>
+        public static string EditorTipClearText {
+            get {
+                return ResourceManager.GetString("EditorTipClearText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Show or hide the text.
+        /// </summary>
+        public static string EditorTipRevealText {
+            get {
+                return ResourceManager.GetString("EditorTipRevealText", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Clear the selection.
+        /// </summary>
+        public static string EditorTipClearSelection {
+            get {
+                return ResourceManager.GetString("EditorTipClearSelection", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Suggestions.
+        /// </summary>
+        public static string EditorTipSuggestionList {
+            get {
+                return ResourceManager.GetString("EditorTipSuggestionList", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Line up.
+        /// </summary>
+        public static string EditorNameScrollLineUp {
+            get {
+                return ResourceManager.GetString("EditorNameScrollLineUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Line down.
+        /// </summary>
+        public static string EditorNameScrollLineDown {
+            get {
+                return ResourceManager.GetString("EditorNameScrollLineDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Page up.
+        /// </summary>
+        public static string EditorNameScrollPageUp {
+            get {
+                return ResourceManager.GetString("EditorNameScrollPageUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Page down.
+        /// </summary>
+        public static string EditorNameScrollPageDown {
+            get {
+                return ResourceManager.GetString("EditorNameScrollPageDown", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Column left.
+        /// </summary>
+        public static string EditorNameScrollColumnLeft {
+            get {
+                return ResourceManager.GetString("EditorNameScrollColumnLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Column right.
+        /// </summary>
+        public static string EditorNameScrollColumnRight {
+            get {
+                return ResourceManager.GetString("EditorNameScrollColumnRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Page left.
+        /// </summary>
+        public static string EditorNameScrollPageLeft {
+            get {
+                return ResourceManager.GetString("EditorNameScrollPageLeft", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Page right.
+        /// </summary>
+        public static string EditorNameScrollPageRight {
+            get {
+                return ResourceManager.GetString("EditorNameScrollPageRight", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Position.
+        /// </summary>
+        public static string EditorNameScrollPosition {
+            get {
+                return ResourceManager.GetString("EditorNameScrollPosition", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Horizontal.
+        /// </summary>
+        public static string EditorNameScrollHorizontal {
+            get {
+                return ResourceManager.GetString("EditorNameScrollHorizontal", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Vertical.
+        /// </summary>
+        public static string EditorNameScrollVertical {
+            get {
+                return ResourceManager.GetString("EditorNameScrollVertical", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scroll the menu up.
+        /// </summary>
+        public static string EditorTipScrollMenuUp {
+            get {
+                return ResourceManager.GetString("EditorTipScrollMenuUp", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Scroll the menu down.
+        /// </summary>
+        public static string EditorTipScrollMenuDown {
+            get {
+                return ResourceManager.GetString("EditorTipScrollMenuDown", resourceCulture);
+            }
+        }
     }
 }

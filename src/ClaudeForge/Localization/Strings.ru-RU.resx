@@ -3180,4 +3180,118 @@
   <data name="AppDialogHelpCopyNotice" xml:space="preserve">
     <value>Скопировать весь текст уведомления в буфер обмена</value>
   </data>
+  <data name="EditorNameSeverityCritical" xml:space="preserve">
+    <value>Критично</value>
+  </data>
+  <data name="EditorNameSeverityCaution" xml:space="preserve">
+    <value>Осторожно</value>
+  </data>
+  <data name="EditorNameSeverityInfo" xml:space="preserve">
+    <value>Информация</value>
+  </data>
+  <data name="EditorNameSeverityNeutral" xml:space="preserve">
+    <value>Нейтрально</value>
+  </data>
+  <data name="EditorNameDanger" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EditorLabelStatusEnabled" xml:space="preserve">
+    <value>Включено</value>
+  </data>
+  <data name="EditorLabelStatusDisabled" xml:space="preserve">
+    <value>Отключено</value>
+  </data>
+  <data name="EditorLabelStatusUnset" xml:space="preserve">
+    <value>Не задано</value>
+  </data>
+  <data name="EditorLabelInherits" xml:space="preserve">
+    <value>(наследуется: {0})</value>
+  </data>
+  <data name="EditorLabelItemCount" xml:space="preserve">
+    <value>[элементов: {0}]</value>
+  </data>
+  <data name="EditorLabelAddItemPrompt" xml:space="preserve">
+    <value>Добавить элемент…</value>
+  </data>
+  <data name="EditorLabelExample" xml:space="preserve">
+    <value>напр. {0}</value>
+  </data>
+  <data name="EditorNameGoToEnvVar" xml:space="preserve">
+    <value>Перейти к {0}</value>
+  </data>
+  <data name="EditorTipEnvVar" xml:space="preserve">
+    <value>{0} — нажмите, чтобы перейти</value>
+  </data>
+  <data name="EditorTipEnvVarDescribed" xml:space="preserve">
+    <value>{0}
+{1}
+
+Нажмите, чтобы перейти.</value>
+  </data>
+  <data name="EditorLabelCopyValue" xml:space="preserve">
+    <value>Копировать значение</value>
+  </data>
+  <data name="EditorTipCopyValue" xml:space="preserve">
+    <value>Копировать значение этой ячейки в буфер обмена</value>
+  </data>
+  <data name="EditorTipJson" xml:space="preserve">
+    <value>Форматированный JSON, который можно выделить и скопировать</value>
+  </data>
+  <data name="EditorTipIncrease" xml:space="preserve">
+    <value>Увеличить значение</value>
+  </data>
+  <data name="EditorTipDecrease" xml:space="preserve">
+    <value>Уменьшить значение</value>
+  </data>
+  <data name="EditorTipClearText" xml:space="preserve">
+    <value>Очистить текст</value>
+  </data>
+  <data name="EditorTipRevealText" xml:space="preserve">
+    <value>Показать или скрыть текст</value>
+  </data>
+  <data name="EditorTipClearSelection" xml:space="preserve">
+    <value>Очистить выбор</value>
+  </data>
+  <data name="EditorTipSuggestionList" xml:space="preserve">
+    <value>Подсказки</value>
+  </data>
+  <data name="EditorNameScrollLineUp" xml:space="preserve">
+    <value>Строка вверх</value>
+  </data>
+  <data name="EditorNameScrollLineDown" xml:space="preserve">
+    <value>Строка вниз</value>
+  </data>
+  <data name="EditorNameScrollPageUp" xml:space="preserve">
+    <value>Страница вверх</value>
+  </data>
+  <data name="EditorNameScrollPageDown" xml:space="preserve">
+    <value>Страница вниз</value>
+  </data>
+  <data name="EditorNameScrollColumnLeft" xml:space="preserve">
+    <value>Столбец влево</value>
+  </data>
+  <data name="EditorNameScrollColumnRight" xml:space="preserve">
+    <value>Столбец вправо</value>
+  </data>
+  <data name="EditorNameScrollPageLeft" xml:space="preserve">
+    <value>Страница влево</value>
+  </data>
+  <data name="EditorNameScrollPageRight" xml:space="preserve">
+    <value>Страница вправо</value>
+  </data>
+  <data name="EditorNameScrollPosition" xml:space="preserve">
+    <value>Положение</value>
+  </data>
+  <data name="EditorNameScrollHorizontal" xml:space="preserve">
+    <value>Горизонтальная</value>
+  </data>
+  <data name="EditorNameScrollVertical" xml:space="preserve">
+    <value>Вертикальная</value>
+  </data>
+  <data name="EditorTipScrollMenuUp" xml:space="preserve">
+    <value>Прокрутить меню вверх</value>
+  </data>
+  <data name="EditorTipScrollMenuDown" xml:space="preserve">
+    <value>Прокрутить меню вниз</value>
+  </data>
 </root>

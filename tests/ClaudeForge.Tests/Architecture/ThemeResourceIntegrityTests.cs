@@ -3,8 +3,7 @@ using System.Reflection.Metadata;
 using System.Reflection.Metadata.Ecma335;
 using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
-using Bennewitz.Ninja.ScopedEditors.Abstractions;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
+using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Themes;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
@@ -125,22 +124,20 @@ public sealed class ThemeResourceIntegrityTests
     /// </para>
     /// <para>
     /// ⭐ <b>Read from the compiled package.</b> Compiled AXAML keeps every resource key as a string
-    /// literal, so the assembly's user-string heap names exactly the keys it looks up. Measured at
-    /// <c>2026.3.924</c>: the two heading brushes, and the fragment <c>AppSeverity</c>.
+    /// literal, so the assembly's user-string heap names exactly the keys it looks up. Since
+    /// <c>2026.4.1230</c> the package declares a value of its own for each, so one this app does not
+    /// declare shows in the package's colour, not in none: still not the one this app chose.
     /// </para>
     /// <para>
-    /// ⚠ <b>A fragment is the literal half of a key built at runtime</b> —
-    /// <c>AppSeverityToBrushConverter.KeyFor</c> interpolates <c>$"AppSeverity{severity}Brush"</c>.
-    /// It is accepted only when the package's own key builder completes it; those keys are
-    /// <c>AppSeverityTokenCoverageTests</c>'. Any other <c>App*</c> literal must be declared, so a new
-    /// computed family fails here until something covers it, rather than passing unnoticed.
+    /// Every <c>App*</c> literal must be declared, so the fixed half of a key the package builds at
+    /// run time fails here until something covers its family, rather than passing unnoticed.
     /// </para>
     /// </remarks>
     [Fact]
     public void EveryAppTokenTheEditorPackageRequests_IsDeclaredByClaudeForge()
     {
         string repoRoot = FindRepoRoot();
-        IReadOnlyList<string> literals = AppLiteralsIn(typeof(AppSeverityToBrushConverter).Assembly);
+        IReadOnlyList<string> literals = AppLiteralsIn(typeof(EditorColors).Assembly);
 
         HashSet<string> declared = new(StringComparer.Ordinal);
         foreach (string file in Directory.GetFiles(Path.Combine(repoRoot, "src", "ClaudeForge"), "*.axaml",
@@ -153,19 +150,17 @@ public sealed class ThemeResourceIntegrityTests
             }
         }
 
-        string[] built = [.. Enum.GetValues<AppSeverity>().Select(AppSeverityToBrushConverter.KeyFor)];
-
         List<string> satisfied = [.. literals.Where(declared.Contains)];
         List<string> unexplained = [.. literals
             .Where(l => !declared.Contains(l))
-            .Where(l => !built.Any(k => k.StartsWith(l, StringComparison.Ordinal)))
             .Distinct(StringComparer.Ordinal)
             .Order(StringComparer.Ordinal)];
 
         // Premise before claim: a reader that found nothing, or found only fragments, proves nothing.
-        Assert.True(satisfied.Count > 0,
-            $"Found {literals.Count} App* literal(s) in {typeof(AppSeverityToBrushConverter).Assembly.GetName().Name}, "
-            + "none of them a key ClaudeForge declares. The metadata read or the declaration scan is "
+        // Six since 2026.4.1230: the four severities and the two of a property's heading.
+        Assert.True(satisfied.Distinct(StringComparer.Ordinal).Count() >= 6,
+            $"Found {literals.Count} App* literal(s) in {typeof(EditorColors).Assembly.GetName().Name}, "
+            + "fewer than six of them keys ClaudeForge declares. The metadata read or the declaration scan is "
             + "broken, so this guard would pass without checking anything.");
 
         MessageAssert.Equal(0, unexplained.Count,

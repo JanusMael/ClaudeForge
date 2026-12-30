@@ -1,7 +1,5 @@
 using System.Text.RegularExpressions;
 using Bennewitz.Ninja.AppServices.AvaloniaUI.Localization;
-using Bennewitz.Ninja.ScopedEditors.Abstractions;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
@@ -25,27 +23,25 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// look unreferenced, and 165 of those are shim entries doing exactly their job.
 /// </para>
 /// <para>
-/// ⛔ <b>Two key families are named only inside PACKAGES and can never be found by a text scan.</b>
-/// <c>AppSeverityToBrushConverter</c> asks for <c>$"AppSeverity{severity}Brush"</c>, and AppServices'
-/// dialogs read their <c>AppServices.…Brush</c> keys by name. A guard that did not know this would
-/// declare live tokens dead, and the natural response — deleting them — removes the colour and
-/// leaves the package silently taking its fallback. (This app's own converters built three more
-/// families by interpolation until CodeQuality's <c>BNCQ3003</c>; their keys are constants now.)
+/// ⛔ <b>One key family is named only inside a PACKAGE and can never be found by a text scan.</b>
+/// AppServices' dialogs read their <c>AppServices.…Brush</c> keys by name. A guard that did not know
+/// this would declare live tokens dead, and the natural response — deleting them — removes the colour
+/// and leaves the package silently taking its fallback. (This app's own converters built three more
+/// families by interpolation until CodeQuality's <c>BNCQ3003</c>, and ScopedEditors a fourth, the
+/// severities', until 2026.4.1230; <c>App.axaml</c> names those four itself now.)
 /// </para>
 /// <para>
 /// ⭐ <b>Those exemptions have to earn their keep, or they become an allow-list that outlives its
 /// reason.</b> <see cref="EveryComputedFamilyExemptionIsStillEarned"/> checks that the named source
 /// still constructs a key of that shape, so deleting a converter makes its exemption lapse and its
-/// tokens correctly report dead. A family whose builder ships in a PACKAGE (the severity family,
-/// since plans/00005) has no source here to read, so it is re-earned by calling the package's own
-/// key builder instead.
+/// tokens correctly report dead. A family whose reader ships in a PACKAGE has no source here to read,
+/// so it is re-earned by asking the package's assembly for its keys instead.
 /// </para>
 /// <para>
 /// ⚠ <b>Comments are stripped before the reference scan.</b> A key merely NAMED in prose is not a
 /// use, and this is not hypothetical: while F2 was being written, new comments mentioning
 /// <c>AppSeverityCriticalBrush</c> and <c>AppSeverityCautionBrush</c> made both look referenced
-/// when neither is named anywhere in markup or code. Stripping changes no verdict today — the
-/// family exemption already covers those two — and it closes the hiding place for free.
+/// when neither was named anywhere in markup or code. Stripping closes that hiding place for free.
 /// </para>
 /// </remarks>
 public sealed class NoDeadBrushTokensTests
@@ -78,13 +74,6 @@ public sealed class NoDeadBrushTokensTests
 
     private static readonly ComputedFamily[] Families =
     [
-        // LIBRARY GUARD NARROWED — plans/00005. The builder was
-        // src/LayeredEditors.Avalonia/Converters/AppSeverityToBrushConverter.cs; it now ships in the
-        // Bennewitz.Ninja.ScopedEditors.Avalonia package, so the package is asked for its keys.
-        new(@"^AppSeverity\w+Brush$",
-            "package: " + nameof(AppSeverityToBrushConverter),
-            null,
-            static () => Enum.GetValues<AppSeverity>().Select(AppSeverityToBrushConverter.KeyFor)),
         // The colours AppServices' dialogs read by name (2026.4.1130 prefixed them), declared in
         // App.axaml so the dialogs follow this app's palette. The package reads them from its own
         // resource lookup, so the package's assembly is asked which keys it still names.

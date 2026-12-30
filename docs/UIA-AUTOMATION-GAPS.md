@@ -40,6 +40,10 @@ templated parent, and the focusable element is the inner part.
 
 **Workaround in use:** disambiguate by `Name`, relying on titles being unique on the open page.
 
+✅ **Closed inside a settings row since ScopedEditors 2026.4.1230.** `PropertyEditorWrapper` sets the
+package's `IsRow`, so the box inside an auto-complete or number box takes its property's path, as
+`model#text`. Outside a row, an Essentials card included, the part still says `PART_TextBox`.
+
 ---
 
 ## G3 · Layered-value annotations are loose, unassociated `Text` nodes — **Confirmed**

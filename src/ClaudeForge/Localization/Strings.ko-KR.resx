@@ -3180,4 +3180,118 @@
   <data name="AppDialogHelpCopyNotice" xml:space="preserve">
     <value>전체 알림 텍스트를 클립보드에 복사</value>
   </data>
+  <data name="EditorNameSeverityCritical" xml:space="preserve">
+    <value>위험</value>
+  </data>
+  <data name="EditorNameSeverityCaution" xml:space="preserve">
+    <value>주의</value>
+  </data>
+  <data name="EditorNameSeverityInfo" xml:space="preserve">
+    <value>정보</value>
+  </data>
+  <data name="EditorNameSeverityNeutral" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="EditorNameDanger" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EditorLabelStatusEnabled" xml:space="preserve">
+    <value>사용</value>
+  </data>
+  <data name="EditorLabelStatusDisabled" xml:space="preserve">
+    <value>사용 안 함</value>
+  </data>
+  <data name="EditorLabelStatusUnset" xml:space="preserve">
+    <value>설정되지 않음</value>
+  </data>
+  <data name="EditorLabelInherits" xml:space="preserve">
+    <value>(상속: {0})</value>
+  </data>
+  <data name="EditorLabelItemCount" xml:space="preserve">
+    <value>[항목 {0}개]</value>
+  </data>
+  <data name="EditorLabelAddItemPrompt" xml:space="preserve">
+    <value>항목 추가…</value>
+  </data>
+  <data name="EditorLabelExample" xml:space="preserve">
+    <value>예: {0}</value>
+  </data>
+  <data name="EditorNameGoToEnvVar" xml:space="preserve">
+    <value>{0}(으)로 이동</value>
+  </data>
+  <data name="EditorTipEnvVar" xml:space="preserve">
+    <value>{0} — 클릭하여 이동</value>
+  </data>
+  <data name="EditorTipEnvVarDescribed" xml:space="preserve">
+    <value>{0}
+{1}
+
+클릭하여 이동합니다.</value>
+  </data>
+  <data name="EditorLabelCopyValue" xml:space="preserve">
+    <value>값 복사</value>
+  </data>
+  <data name="EditorTipCopyValue" xml:space="preserve">
+    <value>이 셀의 값을 클립보드에 복사</value>
+  </data>
+  <data name="EditorTipJson" xml:space="preserve">
+    <value>선택하고 복사할 수 있는 서식 있는 JSON</value>
+  </data>
+  <data name="EditorTipIncrease" xml:space="preserve">
+    <value>값 늘리기</value>
+  </data>
+  <data name="EditorTipDecrease" xml:space="preserve">
+    <value>값 줄이기</value>
+  </data>
+  <data name="EditorTipClearText" xml:space="preserve">
+    <value>텍스트 지우기</value>
+  </data>
+  <data name="EditorTipRevealText" xml:space="preserve">
+    <value>텍스트 표시 또는 숨기기</value>
+  </data>
+  <data name="EditorTipClearSelection" xml:space="preserve">
+    <value>선택 지우기</value>
+  </data>
+  <data name="EditorTipSuggestionList" xml:space="preserve">
+    <value>제안</value>
+  </data>
+  <data name="EditorNameScrollLineUp" xml:space="preserve">
+    <value>한 줄 위로</value>
+  </data>
+  <data name="EditorNameScrollLineDown" xml:space="preserve">
+    <value>한 줄 아래로</value>
+  </data>
+  <data name="EditorNameScrollPageUp" xml:space="preserve">
+    <value>한 페이지 위로</value>
+  </data>
+  <data name="EditorNameScrollPageDown" xml:space="preserve">
+    <value>한 페이지 아래로</value>
+  </data>
+  <data name="EditorNameScrollColumnLeft" xml:space="preserve">
+    <value>한 열 왼쪽으로</value>
+  </data>
+  <data name="EditorNameScrollColumnRight" xml:space="preserve">
+    <value>한 열 오른쪽으로</value>
+  </data>
+  <data name="EditorNameScrollPageLeft" xml:space="preserve">
+    <value>한 페이지 왼쪽으로</value>
+  </data>
+  <data name="EditorNameScrollPageRight" xml:space="preserve">
+    <value>한 페이지 오른쪽으로</value>
+  </data>
+  <data name="EditorNameScrollPosition" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="EditorNameScrollHorizontal" xml:space="preserve">
+    <value>가로</value>
+  </data>
+  <data name="EditorNameScrollVertical" xml:space="preserve">
+    <value>세로</value>
+  </data>
+  <data name="EditorTipScrollMenuUp" xml:space="preserve">
+    <value>메뉴를 위로 스크롤</value>
+  </data>
+  <data name="EditorTipScrollMenuDown" xml:space="preserve">
+    <value>메뉴를 아래로 스크롤</value>
+  </data>
 </root>

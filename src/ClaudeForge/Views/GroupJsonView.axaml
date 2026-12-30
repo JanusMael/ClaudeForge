@@ -36,6 +36,7 @@
 
         <!-- JsonHighlightBlock provides its own ScrollViewer + selectable monospace
              display with theme-aware JSON syntax colouring. -->
-        <lecontrols:JsonHighlightBlock Json="{Binding JsonPreview}" />
+        <lecontrols:JsonHighlightBlock Json="{Binding JsonPreview}"
+                                       AutomationProperties.AutomationId="GroupJson" />
     </DockPanel>
 </UserControl>

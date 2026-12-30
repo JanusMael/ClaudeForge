@@ -16,6 +16,19 @@ reconcile them against and renumbering them would be guesswork.
 
 ## [Unreleased]
 
+### Added
+
+- **Links in a setting's description work from the keyboard.** Tab reaches each web address and
+  each environment variable named there, and Enter or Space opens it.
+
+### Changed
+
+- **More of the settings pages is in your language.** The Enabled, Disabled and Unset beside a
+  check box, the "(inherits: …)" hint in an empty box, "Copy value" on a table, and the tooltips
+  and screen-reader names of clear buttons, number arrows and scroll bars were in English.
+- **Links, environment variable names and the words Enabled and Disabled are lighter in the dark
+  theme,** where one colour served both themes.
+
 ### Fixed
 
 - **ClaudeForge remembers that its window was maximized.** Closing it maximized saved the full

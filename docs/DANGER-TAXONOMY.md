@@ -83,10 +83,10 @@ UIA, and the reason 15 such attributes elsewhere in this repo are no-ops.
 
 ### Colours live in the theme, never in a view-model
 
-Tokens are declared per theme variant in **both** apps' `App.axaml` and resolved through
-`AppSeverityToBrushConverter`. A themed key looked up with a null variant resolves to *nothing*, so
-a flat lookup silently falls back to the converter's backstop hex — reintroducing the single
-hardcoded colour the token migration existed to delete.
+Tokens are declared per theme variant in **both** apps' `App.axaml`. The ScopedEditors package colours
+by them: `EditorClasses.Severity` gives a text the class of its severity, and a danger's banner is the
+package's data template. The package declares its own value for each key, so a key an app leaves out
+shows in the package's colour, with no error and no log line.
 
 This is enforced, because it has already gone wrong twice:
 

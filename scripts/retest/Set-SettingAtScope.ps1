@@ -84,7 +84,7 @@ $box = $null
 foreach ($w in $wins) {
     foreach ($e in $w.FindAll($TS::Descendants, $COND::TrueCondition)) {
         try {
-            if ($e.Current.AutomationId -ne 'PART_TextBox') { continue }
+            if ($e.Current.AutomationId -ne 'model#text') { continue }
             if ($e.Current.Name -ne 'model') { continue }
             $box = $e; break
         } catch { continue }

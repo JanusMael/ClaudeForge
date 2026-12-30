@@ -5,6 +5,7 @@
              xmlns:conv="using:Bennewitz.Ninja.ClaudeForge.Converters"
              xmlns:lecontrols="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Controls"
              xmlns:libconv="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters"
+             xmlns:themes="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Themes"
              xmlns:loc="clr-namespace:Bennewitz.Ninja.ClaudeForge.Localization"
              x:Class="Bennewitz.Ninja.ClaudeForge.Views.EffectiveSettingsView"
              x:DataType="vm:EffectiveSettingsViewModel">
@@ -17,7 +18,6 @@
         <conv:OverriddenTooltipConverter x:Key="OverriddenTooltip" />
         <!-- Severity rendering, shared with both PropertyEditorWrappers so a tier looks the same
              wherever it appears. -->
-        <libconv:AppSeverityToBrushConverter x:Key="SeverityToBrush" />
         <libconv:AppSeverityToGlyphConverter x:Key="SeverityToGlyph" />
         <libconv:AppSeverityToFontSizeConverter x:Key="SeverityToFontSize" />
     </UserControl.Resources>
@@ -154,7 +154,7 @@
                                         <lecontrols:TipCell Tip="{Binding DangerAccessibleText}">
                                             <TextBlock IsVisible="{Binding HasDangerSeverity}"
                                                        Text="{Binding Danger.Severity, Converter={StaticResource SeverityToGlyph}}"
-                                                       Foreground="{Binding Danger.Severity, Converter={StaticResource SeverityToBrush}}"
+                                                       themes:EditorClasses.Severity="{Binding Danger.Severity}"
                                                        FontSize="{Binding Danger.Severity, Converter={StaticResource SeverityToFontSize}, ConverterParameter=11}"
                                                        FontFamily="{x:Static libconv:AppSeverityToGlyphConverter.GlyphFontFamily}"
                                                        HorizontalAlignment="Center"
@@ -306,7 +306,8 @@
                             Margin="8,6"
                             HorizontalAlignment="Left"
                             AutomationProperties.Name="{x:Static loc:Strings.ButtonCopyToClipboard}" />
-                    <lecontrols:JsonHighlightBlock Json="{Binding EffectiveJson}" />
+                    <lecontrols:JsonHighlightBlock Json="{Binding EffectiveJson}"
+                                                   AutomationProperties.AutomationId="EffectiveJson" />
                 </DockPanel>
             </TabItem>
 

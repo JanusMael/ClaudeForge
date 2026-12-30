@@ -3168,4 +3168,118 @@ Você pode copiar os detalhes abaixo para relatar o erro.</value>
   <data name="AppDialogHelpCopyNotice" xml:space="preserve">
     <value>Copiar todo o texto do aviso para a área de transferência</value>
   </data>
+  <data name="EditorNameSeverityCritical" xml:space="preserve">
+    <value>Crítico</value>
+  </data>
+  <data name="EditorNameSeverityCaution" xml:space="preserve">
+    <value>Cuidado</value>
+  </data>
+  <data name="EditorNameSeverityInfo" xml:space="preserve">
+    <value>Informação</value>
+  </data>
+  <data name="EditorNameSeverityNeutral" xml:space="preserve">
+    <value>Neutro</value>
+  </data>
+  <data name="EditorNameDanger" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EditorLabelStatusEnabled" xml:space="preserve">
+    <value>Ativado</value>
+  </data>
+  <data name="EditorLabelStatusDisabled" xml:space="preserve">
+    <value>Desativado</value>
+  </data>
+  <data name="EditorLabelStatusUnset" xml:space="preserve">
+    <value>Não definido</value>
+  </data>
+  <data name="EditorLabelInherits" xml:space="preserve">
+    <value>(herda: {0})</value>
+  </data>
+  <data name="EditorLabelItemCount" xml:space="preserve">
+    <value>[{0} item(ns)]</value>
+  </data>
+  <data name="EditorLabelAddItemPrompt" xml:space="preserve">
+    <value>Adicionar item…</value>
+  </data>
+  <data name="EditorLabelExample" xml:space="preserve">
+    <value>ex.: {0}</value>
+  </data>
+  <data name="EditorNameGoToEnvVar" xml:space="preserve">
+    <value>Ir para {0}</value>
+  </data>
+  <data name="EditorTipEnvVar" xml:space="preserve">
+    <value>{0} — clique para ir até ela</value>
+  </data>
+  <data name="EditorTipEnvVarDescribed" xml:space="preserve">
+    <value>{0}
+{1}
+
+Clique para ir até ela.</value>
+  </data>
+  <data name="EditorLabelCopyValue" xml:space="preserve">
+    <value>Copiar valor</value>
+  </data>
+  <data name="EditorTipCopyValue" xml:space="preserve">
+    <value>Copiar o valor desta célula para a Área de Transferência</value>
+  </data>
+  <data name="EditorTipJson" xml:space="preserve">
+    <value>JSON formatado, que você pode selecionar e copiar</value>
+  </data>
+  <data name="EditorTipIncrease" xml:space="preserve">
+    <value>Aumentar o valor</value>
+  </data>
+  <data name="EditorTipDecrease" xml:space="preserve">
+    <value>Diminuir o valor</value>
+  </data>
+  <data name="EditorTipClearText" xml:space="preserve">
+    <value>Limpar o texto</value>
+  </data>
+  <data name="EditorTipRevealText" xml:space="preserve">
+    <value>Mostrar ou ocultar o texto</value>
+  </data>
+  <data name="EditorTipClearSelection" xml:space="preserve">
+    <value>Limpar a seleção</value>
+  </data>
+  <data name="EditorTipSuggestionList" xml:space="preserve">
+    <value>Sugestões</value>
+  </data>
+  <data name="EditorNameScrollLineUp" xml:space="preserve">
+    <value>Linha para cima</value>
+  </data>
+  <data name="EditorNameScrollLineDown" xml:space="preserve">
+    <value>Linha para baixo</value>
+  </data>
+  <data name="EditorNameScrollPageUp" xml:space="preserve">
+    <value>Página para cima</value>
+  </data>
+  <data name="EditorNameScrollPageDown" xml:space="preserve">
+    <value>Página para baixo</value>
+  </data>
+  <data name="EditorNameScrollColumnLeft" xml:space="preserve">
+    <value>Coluna para a esquerda</value>
+  </data>
+  <data name="EditorNameScrollColumnRight" xml:space="preserve">
+    <value>Coluna para a direita</value>
+  </data>
+  <data name="EditorNameScrollPageLeft" xml:space="preserve">
+    <value>Página para a esquerda</value>
+  </data>
+  <data name="EditorNameScrollPageRight" xml:space="preserve">
+    <value>Página para a direita</value>
+  </data>
+  <data name="EditorNameScrollPosition" xml:space="preserve">
+    <value>Posição</value>
+  </data>
+  <data name="EditorNameScrollHorizontal" xml:space="preserve">
+    <value>Horizontal</value>
+  </data>
+  <data name="EditorNameScrollVertical" xml:space="preserve">
+    <value>Vertical</value>
+  </data>
+  <data name="EditorTipScrollMenuUp" xml:space="preserve">
+    <value>Rolar o menu para cima</value>
+  </data>
+  <data name="EditorTipScrollMenuDown" xml:space="preserve">
+    <value>Rolar o menu para baixo</value>
+  </data>
 </root>

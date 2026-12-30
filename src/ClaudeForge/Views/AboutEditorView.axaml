@@ -162,11 +162,13 @@
             <!-- Links — labels and URLs differ between Claude Code and Claude Desktop -->
             <StackPanel Spacing="4">
                 <TextBlock Text="{Binding DocsLabel}" FontWeight="SemiBold" FontSize="14" />
-                <libctrl:LinkifiedTextBlock SourceText="{Binding DocsUrl}" />
+                <libctrl:LinkifiedTextBlock SourceText="{Binding DocsUrl}"
+                                            AutomationProperties.AutomationId="AboutDocs" />
             </StackPanel>
             <StackPanel Spacing="4">
                 <TextBlock Text="{Binding ReleaseNotesLabel}" FontWeight="SemiBold" FontSize="14" />
-                <libctrl:LinkifiedTextBlock SourceText="{Binding ReleaseNotesUrl}" />
+                <libctrl:LinkifiedTextBlock SourceText="{Binding ReleaseNotesUrl}"
+                                            AutomationProperties.AutomationId="AboutReleaseNotes" />
             </StackPanel>
 
         </StackPanel>

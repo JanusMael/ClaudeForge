@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Avalonia.Threading;
-using Bennewitz.Ninja.ClaudeForge.Converters;
 using Bennewitz.Ninja.ClaudeForge.Diagnostics;
 using Bennewitz.Ninja.AgentForge.Core.Platform;
 using Bennewitz.Ninja.AgentForge.Core.Schema;
@@ -11,7 +10,6 @@ using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Save;
 using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.ClaudeForge.Views;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Controls;
 using Bennewitz.Ninja.AppServices.AvaloniaUI;
 using Bennewitz.Ninja.AppServices;
 using Bennewitz.Ninja.AppServices.Abstractions;
@@ -25,9 +23,6 @@ public class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-        // Wire the env-var description provider so that env-var tokens in property
-        // descriptions show a useful hover tooltip (name + description + navigate hint).
-        LinkifiedTextBlock.EnvVarDescriptionProvider = EnvVarTooltipConverter.GetDescription;
     }
 
     public override void OnFrameworkInitializationCompleted()

@@ -6,29 +6,32 @@
              xmlns:abs="using:Bennewitz.Ninja.ScopedEditors.Abstractions"
              xmlns:conv="using:Bennewitz.Ninja.ClaudeForge.Converters"
              xmlns:libconv="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters"
+             xmlns:themes="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Themes"
              xmlns:views="using:Bennewitz.Ninja.ClaudeForge.Views"
              xmlns:libctrl="using:Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Controls"
              xmlns:ctrl="using:Bennewitz.Ninja.ClaudeForge.Controls"
              xmlns:loc="clr-namespace:Bennewitz.Ninja.ClaudeForge.Localization"
              xmlns:sys="using:System"
              x:Class="Bennewitz.Ninja.ClaudeForge.Controls.PropertyEditorWrapper"
-             x:DataType="libvm:PropertyEditorViewModel">
+             x:DataType="libvm:PropertyEditorViewModel"
+             libctrl:PropertyEditorWrapper.IsRow="True">
+
+    <!-- IsRow, above: the package names the parts a theme writes inside this row's controls (a clear
+         button, a scroll bar's thumb, the box inside an auto-complete box) and gives each an id made
+         from the property's path, such as model#text. scripts/retest finds the model box by it. -->
 
     <UserControl.Resources>
         <conv:ScopeToBrushConverter x:Key="ScopeToBrush" />
         <conv:ScopeToDisplayNameConverter x:Key="ScopeToName" />
         <conv:ScopeToTooltipConverter x:Key="ScopeToTooltip" />
-        <libconv:BoolToStatusTextConverter x:Key="BoolToStatusText" />
-        <libconv:BoolToStatusBrushConverter x:Key="BoolToStatusBrush" />
-        <!-- Severity rendering, identical to the shared library's wrapper so a tier looks the
-             same in both apps. ⚠ This app has its OWN copy of PropertyEditorWrapper — the shared
-             one, in the ScopedEditors.Avalonia package, is what OpenCodeForge renders — so a
-             change to the danger surface has to be made in both. DangerSurfaceMarkupTests fails if
-             this one loses it; the package's copy is outside its reach (see PROGRESS.md). -->
-        <libconv:AppSeverityToBrushConverter x:Key="SeverityToBrush" />
+        <!-- The severity glyph, identical to the package's own wrapper so a tier looks the same in
+             both apps. ⚠ This app has its OWN copy of PropertyEditorWrapper; the one in the
+             ScopedEditors.Avalonia package is what OpenCodeForge renders, so a change to the danger
+             surface has to be made in both. DangerSurfaceMarkupTests fails if this one loses it; the
+             package's copy is outside its reach. The banner and the word beside a check box are the
+             package's data templates, so those two are the same by construction. -->
         <libconv:AppSeverityToGlyphConverter x:Key="SeverityToGlyph" />
         <libconv:AppSeverityToFontSizeConverter x:Key="SeverityToFontSize" />
-        <libconv:AppSeverityToTintBrushConverter x:Key="SeverityToTint" />
     </UserControl.Resources>
 
     <!-- IsEnabled is NOT on the outer Border so the lock icon can show its tooltip.
@@ -120,7 +123,7 @@
                     -->
                     <TextBlock IsVisible="{Binding HasDangerSeverity}"
                                Text="{Binding Danger.Severity, Converter={StaticResource SeverityToGlyph}}"
-                               Foreground="{Binding Danger.Severity, Converter={StaticResource SeverityToBrush}}"
+                               themes:EditorClasses.Severity="{Binding Danger.Severity}"
                                FontSize="{Binding Danger.Severity, Converter={StaticResource SeverityToFontSize}, ConverterParameter=14}"
                                FontFamily="{x:Static libconv:AppSeverityToGlyphConverter.GlyphFontFamily}"
                                VerticalAlignment="Center"
@@ -269,37 +272,19 @@
                 ⚠ HorizontalAlignment=Left so the banner sizes to its sentence. Stretched across
                 the full row it read as a page-wide alert rather than one row's problem.
             -->
-            <!-- ⛔ The explanation TextBlock below sets NO Foreground, deliberately. It used to
-                 take the severity brush, which is an ACCENT chosen to clear the 3.0:1 non-text
-                 floor; as body text the floor is 4.5:1 and the light theme measured 3.19:1
-                 (finding F4). Inheriting gives ordinary body text, which reaches 14.8:1 or better
-                 on the tint — and inheriting rather than naming a token is what lets BOTH apps
-                 render this, since OpenCodeForge declares no AppPrimaryTextBrush.
-                 The tint and the border still carry the severity, so nothing is lost. -->
-            <Border IsVisible="{Binding IsDangerNow}"
-                    Background="{Binding Danger.Severity, Converter={StaticResource SeverityToTint}}"
-                    BorderBrush="{Binding Danger.Severity, Converter={StaticResource SeverityToBrush}}"
-                    BorderThickness="1"
-                    CornerRadius="4"
-                    Padding="8,4"
-                    Margin="0,2,0,2"
-                    HorizontalAlignment="Left">
-                <StackPanel Orientation="Horizontal" Spacing="6">
-                    <TextBlock Text="{Binding Danger.Severity, Converter={StaticResource SeverityToGlyph}}"
-                               Foreground="{Binding Danger.Severity, Converter={StaticResource SeverityToBrush}}"
-                               FontSize="{Binding Danger.Severity, Converter={StaticResource SeverityToFontSize}, ConverterParameter=14}"
-                               FontFamily="{x:Static libconv:AppSeverityToGlyphConverter.GlyphFontFamily}"
-                               VerticalAlignment="Top" />
-                    <TextBlock Text="{Binding Danger.Explanation}"
-                               FontSize="11"
-                               TextWrapping="Wrap"
-                               MaxWidth="720"
-                               AutomationProperties.HelpText="{Binding DangerAccessibleText}" />
-                </StackPanel>
-            </Border>
+            <!-- Drawn by the package's DangerAssessmentTemplate from the whole assessment. ⛔ Its
+                 explanation keeps the inherited text colour, on purpose: the severity's own is an
+                 ACCENT held to 3.0:1, and as body text it measured 3.19:1 in Light against a 4.5:1
+                 floor (finding F4). A severity class on this ContentControl would give the
+                 explanation that colour again. -->
+            <ContentControl Content="{Binding Danger}"
+                            IsVisible="{Binding IsDangerNow}"
+                            Margin="0,2,0,2"
+                            HorizontalAlignment="Left" />
 
             <!-- Row 2: Description / help text (URLs are linkified) -->
             <libctrl:LinkifiedTextBlock SourceText="{Binding Description}"
+                                        AutomationProperties.AutomationId="{Binding Path, StringFormat='{}{0}#description'}"
                                         IsVisible="{Binding Description, Converter={x:Static ObjectConverters.IsNotNull}}"
                                         Foreground="{DynamicResource SystemControlForegroundBaseMediumBrush}"
                                         Margin="0,0,0,4" />
@@ -325,11 +310,10 @@
                                       VerticalAlignment="Center"
                                       AutomationProperties.Name="{Binding DisplayName}"
                                       AutomationProperties.HelpText="{Binding Description}" />
-                            <TextBlock Text="{Binding Value, Converter={StaticResource BoolToStatusText}}"
-                                       Foreground="{Binding Value, Converter={StaticResource BoolToStatusBrush}}"
-                                       FontSize="11"
-                                       FontWeight="SemiBold"
-                                       VerticalAlignment="Center" />
+                            <ContentControl Content="{Binding Status}"
+                                            FontSize="11"
+                                            FontWeight="SemiBold"
+                                            VerticalAlignment="Center" />
                         </StackPanel>
                     </DataTemplate>
 
