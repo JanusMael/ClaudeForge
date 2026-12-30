@@ -89,6 +89,9 @@
         <SelfContained>false</SelfContained>
         <PublishSingleFile>false</PublishSingleFile>
         <PublishTrimmed>false</PublishTrimmed>
+        <!-- A Debug build can be stepped through into Skia, for about 85 MB. Name other libraries here
+             too, or none: the root Directory.Build.targets says how. -->
+        <KeepNativeSymbols>SkiaSharp</KeepNativeSymbols>
     </PropertyGroup>
 
     <PropertyGroup Condition="'$(Configuration)' == 'Release'">
