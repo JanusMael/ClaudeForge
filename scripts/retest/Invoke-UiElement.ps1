@@ -18,7 +18,7 @@
 
         # type into a field
         pwsh -NoProfile -File scripts/retest/Invoke-UiElement.ps1 `
-            -Name 'model' -AutomationId PART_TextBox -Action SetValue -Value 'sonnet'
+            -Name 'model' -AutomationId 'model#text' -Action SetValue -Value 'sonnet'
 
     ⚠ -Name is matched EXACTLY by default because Names here are localized and a
       substring match across a localized tree is how a harness ends up driving the

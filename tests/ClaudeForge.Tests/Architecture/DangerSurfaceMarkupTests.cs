@@ -227,6 +227,41 @@ public sealed class DangerSurfaceMarkupTests
             + "says the setting matters; only the banner says the current value is wrong.");
     }
 
+    /// <summary>
+    /// The banner is the package's template, shown for the whole assessment, so the wrapper has to
+    /// present the assessment itself: with <c>Danger.Severity</c> it would draw a lone glyph.
+    /// </summary>
+    [Fact]
+    public void TheBannerPresentsTheWholeAssessment()
+    {
+        string wrapper = AxamlFiles(FindRepoRoot())
+            .Single(f => f.Relative.EndsWith("/PropertyEditorWrapper.axaml", StringComparison.Ordinal)).Text;
+
+        Assert.True(
+            Regex.IsMatch(wrapper, @"<ContentControl\s[^>]*Content=""\{Binding Danger\}""[^>]*IsVisible=""\{Binding IsDangerNow\}"""),
+            "PropertyEditorWrapper.axaml has no ContentControl that shows {Binding Danger} while IsDangerNow");
+    }
+
+    /// <summary>
+    /// A severity's class is on the package's banner too, so a style of this app's that names the class
+    /// alone restyles the banner: a fill meant for the Essentials dot would paint the warning over.
+    /// </summary>
+    [Fact]
+    public void AStyleForASeverityIsHeldToTheDotItIsFor()
+    {
+        string[] selectors =
+        [
+            .. AxamlFiles(FindRepoRoot())
+                .SelectMany(f => Regex.Matches(f.Text, @"Selector\s*=\s*""(?<s>[^""]*\.Severity(?:Critical|Caution|Info|Neutral)\b[^""]*)"""))
+                .Select(m => m.Groups["s"].Value),
+        ];
+
+        Assert.Equal(
+            ["Border.SeverityDot.SeverityCaution", "Border.SeverityDot.SeverityCritical",
+             "Border.SeverityDot.SeverityInfo", "Border.SeverityDot.SeverityNeutral"],
+            selectors.Order(StringComparer.Ordinal));
+    }
+
     private static IEnumerable<(string Relative, string Text)> AxamlFiles(string repoRoot)
     {
         foreach (string path in Directory.EnumerateFiles(

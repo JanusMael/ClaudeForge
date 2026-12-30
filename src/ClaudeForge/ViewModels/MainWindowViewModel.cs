@@ -28,6 +28,7 @@ using Bennewitz.Ninja.ClaudeForge.Services;
 using Bennewitz.Ninja.ClaudeForge.ViewModels.Editors;
 using Bennewitz.Ninja.AgentForge.AvaloniaUI.Shell.Status;
 using Bennewitz.Ninja.AppServices.AvaloniaUI;
+using Bennewitz.Ninja.ScopedEditors.Abstractions;
 using Bennewitz.Ninja.ScopedEditors.Messages;
 using Bennewitz.Ninja.AppServices;
 using Bennewitz.Ninja.AppServices.Abstractions;
@@ -585,10 +586,9 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         // OnSelectedProfileChanged (which would queue a reload before InitializeAsync runs).
         _selectedProfile = _cachedState.SelectedProfile ?? GlobalProfileSentinel;
 
-        // Deep-link: env-var tokens in property descriptions are clickable; they send this
-        // message so we can navigate to the Environment section and filter to that variable.
-        WeakReferenceMessenger.Default.Register<NavigateToEnvVarMessage>(
-            this, (_, msg) => OnNavigateToEnvVar(msg));
+        // Deep-link: env-var names in property descriptions are links; a press shows that
+        // variable on the Environment page. MainWindow.axaml binds this for every description.
+        EnvVarLinks = new EnvVarLinks(OnNavigateToEnvVar);
 
         // Deep-link: "View in <group>" button on Essentials-page cards (and any
         // future surface that needs to deep-link into a schema-driven nav node)
@@ -3205,7 +3205,13 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
         }
     }
 
-    private void OnNavigateToEnvVar(NavigateToEnvVarMessage msg)
+    /// <summary>
+    /// What the environment variables named in settings' descriptions link to, bound by
+    /// <c>MainWindow.axaml</c> and inherited by every description in the window.
+    /// </summary>
+    public IEnvVarLinks EnvVarLinks { get; }
+
+    private void OnNavigateToEnvVar(string name)
     {
         NavigationNodeViewModel? envNode = NavigationTree.FirstOrDefault(n => n.Title == NavTitleEnvironment);
         if (envNode == null)
@@ -3225,7 +3231,7 @@ public partial class MainWindowViewModel : ObservableObject, IDisposable
 
         if (ActiveEditor is EnvironmentEditorViewModel envVm)
         {
-            envVm.NavigateTo(msg.VarName);
+            envVm.NavigateTo(name);
         }
     }
 

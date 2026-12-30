@@ -209,6 +209,7 @@
                                 <TextBlock Text="{x:Static loc:Strings.LabelArguments}" FontWeight="SemiBold"
                                            Margin="0,8,0,0" />
                                 <DataGrid ItemsSource="{Binding Args}"
+                                          AutomationProperties.AutomationId="McpArguments"
                                           AutoGenerateColumns="False"
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="False"
@@ -274,6 +275,7 @@
                                            Width="420" HorizontalAlignment="Left"
                                            Margin="0,0,0,2" />
                                 <DataGrid ItemsSource="{Binding Env}"
+                                          AutomationProperties.AutomationId="McpEnvironment"
                                           AutoGenerateColumns="False"
                                           CanUserResizeColumns="True"
                                           CanUserSortColumns="True"

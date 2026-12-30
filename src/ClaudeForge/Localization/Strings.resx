@@ -3275,4 +3275,156 @@ You can copy the details below for bug reporting.</value>
     <value>Copy the full notice text to the clipboard</value>
     <comment>Help text and tooltip of the notice dialog's copy button (AppServices).</comment>
   </data>
+  <!-- === The editor package's words (WrapperStrings), mapped in EditorWords.cs === -->
+  <data name="EditorNameSeverityCritical" xml:space="preserve">
+    <value>Critical</value>
+    <comment>Screen-reader word for the severity glyph of a critical setting.</comment>
+  </data>
+  <data name="EditorNameSeverityCaution" xml:space="preserve">
+    <value>Caution</value>
+    <comment>Screen-reader word for the severity glyph of a setting that calls for caution.</comment>
+  </data>
+  <data name="EditorNameSeverityInfo" xml:space="preserve">
+    <value>Info</value>
+    <comment>Screen-reader word for the severity glyph of an informational setting.</comment>
+  </data>
+  <data name="EditorNameSeverityNeutral" xml:space="preserve">
+    <value>Neutral</value>
+    <comment>Screen-reader word for the severity glyph of a neutral setting.</comment>
+  </data>
+  <data name="EditorNameDanger" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Screen-reader help text of the danger banner. {0} = the severity's word, {1} = the explanation.</comment>
+  </data>
+  <data name="EditorLabelStatusEnabled" xml:space="preserve">
+    <value>Enabled</value>
+    <comment>Shown beside a check box that is on.</comment>
+  </data>
+  <data name="EditorLabelStatusDisabled" xml:space="preserve">
+    <value>Disabled</value>
+    <comment>Shown beside a check box that is off.</comment>
+  </data>
+  <data name="EditorLabelStatusUnset" xml:space="preserve">
+    <value>Unset</value>
+    <comment>Shown beside a check box that is neither on nor off: no value is set at this scope.</comment>
+  </data>
+  <data name="EditorLabelInherits" xml:space="preserve">
+    <value>(inherits: {0})</value>
+    <comment>Placeholder of an empty input whose value comes from another scope. {0} = that value.</comment>
+  </data>
+  <data name="EditorLabelItemCount" xml:space="preserve">
+    <value>[{0} item(s)]</value>
+    <comment>An inherited list's value, inside the inherits placeholder. {0} = how many items it has.</comment>
+  </data>
+  <data name="EditorLabelAddItemPrompt" xml:space="preserve">
+    <value>Add item…</value>
+    <comment>Placeholder of a list's box for a new item, where the schema gives no example.</comment>
+  </data>
+  <data name="EditorLabelExample" xml:space="preserve">
+    <value>e.g. {0}</value>
+    <comment>Placeholder of a list's box for a new item. {0} = an example from the schema.</comment>
+  </data>
+  <data name="EditorNameGoToEnvVar" xml:space="preserve">
+    <value>Go to {0}</value>
+    <comment>Screen-reader name of an environment variable that is a link in a description. {0} = the variable.</comment>
+  </data>
+  <data name="EditorTipEnvVar" xml:space="preserve">
+    <value>{0} — click to go to it</value>
+    <comment>Tooltip of such a link for a variable the app has no description of. {0} = the variable.</comment>
+  </data>
+  <data name="EditorTipEnvVarDescribed" xml:space="preserve">
+    <value>{0}
+{1}
+
+Click to go to it.</value>
+    <comment>Tooltip of such a link for a variable the app describes. {0} = the variable, {1} = its description. The line breaks are part of the text.</comment>
+  </data>
+  <data name="EditorLabelCopyValue" xml:space="preserve">
+    <value>Copy value</value>
+    <comment>Context-menu item on a grid: copies the cell's text.</comment>
+  </data>
+  <data name="EditorTipCopyValue" xml:space="preserve">
+    <value>Copy this cell's value to the clipboard</value>
+    <comment>Tooltip of that menu item.</comment>
+  </data>
+  <data name="EditorTipJson" xml:space="preserve">
+    <value>Formatted JSON, which you can select and copy</value>
+    <comment>Tooltip of a highlighted JSON text.</comment>
+  </data>
+  <data name="EditorTipIncrease" xml:space="preserve">
+    <value>Increase the value</value>
+    <comment>Tooltip of the button that raises a number box's value.</comment>
+  </data>
+  <data name="EditorTipDecrease" xml:space="preserve">
+    <value>Decrease the value</value>
+    <comment>Tooltip of the button that lowers a number box's value.</comment>
+  </data>
+  <data name="EditorTipClearText" xml:space="preserve">
+    <value>Clear the text</value>
+    <comment>Tooltip and screen-reader name of a text box's clear button.</comment>
+  </data>
+  <data name="EditorTipRevealText" xml:space="preserve">
+    <value>Show or hide the text</value>
+    <comment>Tooltip and screen-reader name of a masked text box's reveal button.</comment>
+  </data>
+  <data name="EditorTipClearSelection" xml:space="preserve">
+    <value>Clear the selection</value>
+    <comment>Tooltip and screen-reader name of a combo box's clear button.</comment>
+  </data>
+  <data name="EditorTipSuggestionList" xml:space="preserve">
+    <value>Suggestions</value>
+    <comment>Tooltip and screen-reader name of an auto-complete box's open list.</comment>
+  </data>
+  <data name="EditorNameScrollLineUp" xml:space="preserve">
+    <value>Line up</value>
+    <comment>Screen-reader name of the button at the top of a vertical scroll bar.</comment>
+  </data>
+  <data name="EditorNameScrollLineDown" xml:space="preserve">
+    <value>Line down</value>
+    <comment>Screen-reader name of the button at the foot of a vertical scroll bar.</comment>
+  </data>
+  <data name="EditorNameScrollPageUp" xml:space="preserve">
+    <value>Page up</value>
+    <comment>Screen-reader name of a vertical scroll bar's track above its thumb.</comment>
+  </data>
+  <data name="EditorNameScrollPageDown" xml:space="preserve">
+    <value>Page down</value>
+    <comment>Screen-reader name of a vertical scroll bar's track below its thumb.</comment>
+  </data>
+  <data name="EditorNameScrollColumnLeft" xml:space="preserve">
+    <value>Column left</value>
+    <comment>Screen-reader name of the button at the left end of a horizontal scroll bar.</comment>
+  </data>
+  <data name="EditorNameScrollColumnRight" xml:space="preserve">
+    <value>Column right</value>
+    <comment>Screen-reader name of the button at the right end of a horizontal scroll bar.</comment>
+  </data>
+  <data name="EditorNameScrollPageLeft" xml:space="preserve">
+    <value>Page left</value>
+    <comment>Screen-reader name of a horizontal scroll bar's track to the left of its thumb.</comment>
+  </data>
+  <data name="EditorNameScrollPageRight" xml:space="preserve">
+    <value>Page right</value>
+    <comment>Screen-reader name of a horizontal scroll bar's track to the right of its thumb.</comment>
+  </data>
+  <data name="EditorNameScrollPosition" xml:space="preserve">
+    <value>Position</value>
+    <comment>Screen-reader name of a scroll bar's thumb.</comment>
+  </data>
+  <data name="EditorNameScrollHorizontal" xml:space="preserve">
+    <value>Horizontal</value>
+    <comment>Screen-reader name of a horizontal scroll bar.</comment>
+  </data>
+  <data name="EditorNameScrollVertical" xml:space="preserve">
+    <value>Vertical</value>
+    <comment>Screen-reader name of a vertical scroll bar.</comment>
+  </data>
+  <data name="EditorTipScrollMenuUp" xml:space="preserve">
+    <value>Scroll the menu up</value>
+    <comment>Tooltip and screen-reader name of the button at the top of a menu taller than its window.</comment>
+  </data>
+  <data name="EditorTipScrollMenuDown" xml:space="preserve">
+    <value>Scroll the menu down</value>
+    <comment>Tooltip and screen-reader name of the button at the foot of such a menu.</comment>
+  </data>
 </root>

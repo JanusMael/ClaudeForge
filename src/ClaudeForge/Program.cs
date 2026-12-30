@@ -10,7 +10,7 @@ using Bennewitz.Ninja.ClaudeForge.ViewModels;
 using Bennewitz.Ninja.AppServices.AvaloniaUI;
 using Bennewitz.Ninja.AppServices.AvaloniaUI.Localization;
 using Bennewitz.Ninja.AppServices.EntryPoint;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Localization;
+using Bennewitz.Ninja.ScopedEditors.ViewModels.Localization;
 using Serilog;
 using Tmds.DBus.Protocol;
 using Bennewitz.Ninja.ClaudeForge.Sdk.Claude.Platform;
@@ -112,39 +112,13 @@ internal sealed class Program
         //    falls back to OS default in either case).
         LocalizationService.ApplyCulture(DebugFlags.CultureOverride);
 
-        // 2b. Wire the library-side PropertyEditorWrapper's chrome strings
-        //     (Reset button label / tooltip, lock-icon tooltip, etc.) to the
-        //     App's localised resx.  The library wrapper is never rendered by
-        //     ClaudeForge: every PropertyEditorWrapper instantiated in this app
-        //     resolves to Controls/PropertyEditorWrapper.axaml, including the
-        //     recursive ones inside it.  The wiring matters anyway, because
-        //     ScopedEditors.AvaloniaUI ships as a package and its wrapper is the
-        //     default surface an external consumer gets — and because the
-        //     deferred LEAF-EDITORS-4.2 consolidation would make it render here.
-        //     Must run before any wrapper XAML is parsed (the {x:Static} markup
-        //     extension dereferences at parse time and caches the value).
-        WrapperStrings.Resolver = key => key switch
-        {
-            nameof(WrapperStrings.TipResetToInherited) => Strings.TipResetToInherited,
-            nameof(WrapperStrings.TipReadOnly) => Strings.TipManagedLocked,
-            nameof(WrapperStrings.TipUndocumented) => Strings.TipUndocumented,
-            nameof(WrapperStrings.TipShowSuggestions) => Strings.TipShowSuggestions,
-            nameof(WrapperStrings.TipNewSetting) => Strings.TipNewSetting,
-            nameof(WrapperStrings.LabelOverridden) => Strings.TextOverridden,
-            nameof(WrapperStrings.LabelReset) => Strings.ButtonReset,
-            // Unlike the seven above, these two DO render here: they name the
-            // NumericUpDown spinner's up/down buttons, which the theme bundle in
-            // Themes/AccessibilityNames.axaml styles for every host.
-            nameof(WrapperStrings.LabelSpinnerIncrease) => Strings.AutoNameSpinnerIncrease,
-            nameof(WrapperStrings.LabelSpinnerDecrease) => Strings.AutoNameSpinnerDecrease,
-            // Same shape again: the navigation tree's expand/collapse chevrons are TreeViewItem
-            // template parts, named for every host by that same theme file.
-            nameof(WrapperStrings.LabelExpandCollapse) => Strings.AutoNameExpandCollapse,
-            nameof(WrapperStrings.LabelBrowse) => Strings.ButtonBrowse,
-            nameof(WrapperStrings.LabelAdd) => Strings.ButtonAdd,
-            nameof(WrapperStrings.LabelRemove) => Strings.AutoNameRemoveEntry,
-            var _ => key,
-        };
+        // 2b. Every word the ScopedEditors package shows in this app, in the app's language: the
+        //     danger banner, a check box's Enabled / Disabled / Unset, the links in a description,
+        //     the JSON views, a grid's "Copy value", and the parts a theme writes inside a row's
+        //     controls. The package's own row never renders here, but all of those do.
+        //     Before any view model is built or theme file is loaded, since each word is read as
+        //     what shows it is built.
+        WrapperStrings.Resolver = EditorWords.Resolve;
 
         // 2c. The same for every word AppServices' dialogs show that no caller passes: the
         //     alerts', confirmations' and pickers' defaults, and the fatal-error and notice

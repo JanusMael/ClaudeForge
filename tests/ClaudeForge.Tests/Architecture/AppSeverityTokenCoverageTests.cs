@@ -1,8 +1,5 @@
-using System.Globalization;
 using System.Text.RegularExpressions;
-using Avalonia.Media;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
@@ -13,11 +10,10 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// <para>
 /// ⛔⛔ <b>The failure this guards against is silent twice over.</b> A missing
 /// <c>DynamicResource</c> is not a build error and logs nothing — established already by
-/// <c>LE.DangerText</c>, which was referenced nine times and declared zero. On top of that,
-/// <c>AppSeverityToBrushConverter</c> carries a fallback hex per member so a template never
-/// renders a null brush. Together those mean a missing token produces a <i>plausible colour</i>
-/// and no diagnostic anywhere: the app looks fine, and the single hardcoded literal that the
-/// whole token migration existed to delete is quietly back in force.
+/// <c>LE.DangerText</c>, which was referenced nine times and declared zero. On top of that, the
+/// ScopedEditors package declares the same four keys in its own palette, so a key missing here is
+/// found there. Together those mean a missing token produces a <i>plausible colour</i> and no
+/// diagnostic anywhere: the app looks fine, in a colour it did not choose.
 /// </para>
 ///
 /// <para>
@@ -76,10 +72,9 @@ public sealed class AppSeverityTokenCoverageTests
 
                 foreach (AppSeverity severity in severities)
                 {
-                    // Ask the converter for the key so this asserts against the string the running
-                    // app actually looks up, not against a second copy of the naming convention
-                    // that could drift from it.
-                    string key = AppSeverityToBrushConverter.KeyFor(severity);
+                    // The package's constant, so this asserts against the string the running app
+                    // looks up, not against a second copy of it that could drift.
+                    string key = SeverityKeys.For(severity);
                     if (!Regex.IsMatch(block, $@"x:Key\s*=\s*""{Regex.Escape(key)}""\s"))
                     {
                         missing.Add($"  {relative} [{variant}] is missing {key}");
@@ -94,8 +89,8 @@ public sealed class AppSeverityTokenCoverageTests
                 $"{missing.Count} AppSeverity brush declaration(s) missing:\n"
                 + string.Join('\n', missing)
                 + "\n\nA missing themed DynamicResource is not a build error and logs nothing; the "
-                + "converter's per-member fallback hex takes over, so the app renders a plausible "
-                + "colour and the hardcoded literal is silently back. Declare the key inside the "
+                + "package's own value for the key takes over, so the app renders a plausible "
+                + "colour it did not choose. Declare the key inside the "
                 + "matching <ResourceDictionary x:Key=\"Light\"> / \"Dark\" block.");
         }
     }
@@ -129,7 +124,7 @@ public sealed class AppSeverityTokenCoverageTests
 
             foreach (AppSeverity severity in Enum.GetValues<AppSeverity>())
             {
-                string key = AppSeverityToBrushConverter.KeyFor(severity);
+                string key = SeverityKeys.For(severity);
                 string? l = ColourFor(light, key);
                 string? d = ColourFor(dark, key);
 
@@ -144,35 +139,6 @@ public sealed class AppSeverityTokenCoverageTests
         MessageAssert.Equal(0, same.Count,
             "a severity colour that is identical in both theme variants is the single-literal "
             + "problem this token replaced:\n" + string.Join('\n', same));
-    }
-
-    /// <summary>
-    /// The converter maps every member — including one that is not a declared member at all.
-    /// </summary>
-    /// <remarks>
-    /// A converter that throws inside an <c>ItemsControl</c> template takes the whole page down,
-    /// so an unrecognised value must degrade to Neutral rather than raise. Cast an undeclared int
-    /// to prove that rather than trusting the <c>switch</c>'s default arm by reading it.
-    /// </remarks>
-    [Fact]
-    public void TheConverterReturnsABrushForEveryMemberAndForGarbage()
-    {
-        AppSeverityToBrushConverter converter = new();
-
-        foreach (AppSeverity severity in Enum.GetValues<AppSeverity>())
-        {
-            object result = converter.Convert(
-                severity, typeof(IBrush), null, CultureInfo.InvariantCulture);
-            MessageAssert.IsAssignableFrom<IBrush>(result, $"{severity} produced {result?.GetType().Name}");
-        }
-
-        object garbage = converter.Convert(
-            (AppSeverity)9999, typeof(IBrush), null, CultureInfo.InvariantCulture);
-        MessageAssert.IsAssignableFrom<IBrush>(garbage, "an undeclared severity must not throw");
-
-        object wrongType = converter.Convert(
-            "#FF0000", typeof(IBrush), null, CultureInfo.InvariantCulture);
-        MessageAssert.IsAssignableFrom<IBrush>(wrongType, "a non-severity value must not throw");
     }
 
     /// <summary>

@@ -44,7 +44,9 @@ public sealed class SeverityGlyphFontSizeMarkupTests
     // LIBRARY GUARD NARROWED — plans/00005. Was 8; the shared PropertyEditorWrapper's two sites
     // (the row dot and the IsDangerNow banner) moved to the Bennewitz.Ninja.ScopedEditors package,
     // where no markup scan checks them yet. Restore that coverage IN THAT REPOSITORY. See PROGRESS.md.
-    private const int ExpectedGlyphSites = 6;
+    // LIBRARY GUARD NARROWED — ScopedEditors 2026.4.1230. Was 6; the banner's glyph is drawn by the
+    // package's DangerAssessmentTemplate, which sizes it from the severity itself.
+    private const int ExpectedGlyphSites = 5;
 
     /// <summary>
     /// A <c>TextBlock</c> whose <c>Text</c> comes from the severity glyph converter. Attributes

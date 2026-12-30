@@ -354,6 +354,7 @@
                               CanUserSortColumns="True"
                               PointerPressed="OnBackupDataGridPointerPressed"
                               behaviors:CopyValue.IsEnabled="True"
+                              AutomationProperties.AutomationId="Backups"
                               Margin="12">
                         <DataGrid.ContextMenu>
                             <ContextMenu>

@@ -1,39 +1,35 @@
-using System.Globalization;
 using System.Reflection;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
+using Avalonia.Markup.Xaml.Styling;
 using Avalonia.Media;
 using Avalonia.Styling;
+using Avalonia.Threading;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
+using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Themes;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Headless;
 
 /// <summary>
-/// <c>AppSeverityToBrushConverter</c> must resolve the brush for the ACTIVE theme variant, not
-/// fall back to its own hardcoded hex.
+/// Text given a severity is drawn in the colour THIS APP declares for it, in the theme on screen.
 ///
 /// <para>
 /// ⛔⛔ <b>Why this needs a headless app when the other severity tests do not.</b>
-/// <c>AppSeverityTokenCoverageTests</c> proves the tokens are declared, and it does so by reading
-/// the AXAML as text — no Avalonia required. But the declaration existing is only half the
-/// contract: the converter has to ask for it with a theme variant. <c>BrushHelper</c> has two
-/// lookups, and the flat one (<c>Resolve</c>, correct for the variant-less <c>LE.*</c> tokens)
-/// returns NOTHING for a key declared inside <c>ThemeDictionaries</c> — the caller then silently
-/// takes the fallback hex, which is a single literal for both themes and therefore precisely the
-/// bug the whole token migration removed.
+/// <c>AppSeverityTokenCoverageTests</c> proves the tokens are declared, by reading the AXAML as text.
+/// The declaration is half the contract. Since ScopedEditors 2026.4.1230 the package declares the same
+/// four keys in its own palette, <c>Themes/EditorColors.axaml</c>, and colours through a style for the
+/// class <c>EditorClasses.Severity</c> gives. If the package's value were found first, or the class
+/// were not given, the app would show a plausible colour that is not the one it chose, with nothing in
+/// the log.
 /// </para>
 /// <para>
-/// ⭐ <b>Without this test that swap is undetectable.</b> Every other test in the suite runs with
-/// <c>Application.Current</c> either null or resource-less, so <c>Resolve</c> and
-/// <c>ResolveThemed</c> both land on the fallback and both look correct. The sentinel colours
-/// below are deliberately different from the converter's fallbacks, so taking the fallback path
-/// fails the assertion instead of passing it.
+/// ⭐ So the package's own palette is loaded here, as the app loads it, and the sentinels match none of
+/// its values: finding the package's colour, or none, fails the assertion instead of passing it.
 /// </para>
 /// <para>
-/// ⚠ The resource dictionary is installed on the SHARED headless application and removed in a
-/// <c>finally</c>. Leaving it behind would re-theme every later headless test in the assembly.
+/// ⚠ The dictionary and the palette are installed on the SHARED headless application and removed in a
+/// <c>finally</c>. Leaving them behind would re-theme every later headless test in the assembly.
 /// </para>
 /// </summary>
 public sealed class AppSeverityThemedLookupTests
@@ -41,110 +37,106 @@ public sealed class AppSeverityThemedLookupTests
     private static HeadlessUnitTestSession Session =>
         HeadlessUnitTestSession.GetOrStartForAssembly(Assembly.GetExecutingAssembly());
 
-    /// <summary>Sentinels chosen to match none of the converter's fallback hexes.</summary>
-    private const string LightSentinel = "#010203";
-    private const string DarkSentinel = "#0A0B0C";
+    private static readonly Uri Palette = new("avares://ScopedEditors.AvaloniaUI/Themes/EditorColors.axaml");
+
+    /// <summary>The keys the package colours each severity by, one sentinel for each and each theme.</summary>
+    private static readonly (AppSeverity Severity, string Key, string Light, string Dark)[] Sentinels =
+    [
+        (AppSeverity.Critical, EditorColors.AppSeverityCriticalBrush, "#010203", "#0A0B0C"),
+        (AppSeverity.Caution, EditorColors.AppSeverityCautionBrush, "#111213", "#1A1B1C"),
+        (AppSeverity.Info, EditorColors.AppSeverityInfoBrush, "#212223", "#2A2B2C"),
+        (AppSeverity.Neutral, EditorColors.AppSeverityNeutralBrush, "#313233", "#3A3B3C"),
+    ];
 
     [Fact]
-    public Task TheConverterResolvesThePerVariantToken_NotItsFallback() => Session.Dispatch(() =>
+    public Task ASeveritysTextTakesTheAppsColour_NotThePackages() => Session.Dispatch(() =>
+    {
+        Assert.Equal(Enum.GetValues<AppSeverity>().Order(), Sentinels.Select(s => s.Severity).Order());
+
+        WithPaletteAndSentinels((app, window) =>
+        {
+            foreach (ThemeVariant variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
+            {
+                app.RequestedThemeVariant = variant;
+
+                foreach ((AppSeverity severity, string key, string light, string dark) in Sentinels)
+                {
+                    TextBlock text = new() { Text = "x" };
+                    EditorClasses.SetSeverity(text, severity);
+                    window.Content = text;
+                    Dispatcher.UIThread.RunJobs();
+
+                    string expected = variant == ThemeVariant.Light ? light : dark;
+                    MessageAssert.Equal(Color.Parse(expected), ColourOf(text),
+                        $"{severity} under {variant}: expected the app's {key} ({expected}). The "
+                        + "package's own value for the key was found first, or the severity's class "
+                        + "no longer sets the text's colour.");
+                }
+            }
+        });
+    }, CancellationToken.None);
+
+    /// <summary>
+    /// Text already on screen follows a change of theme.
+    /// </summary>
+    /// <remarks>
+    /// The converter this replaced looked a brush up when its binding ran, so a glyph on screen kept the
+    /// colour of the theme it was built in until its row was built again.
+    /// </remarks>
+    [Fact]
+    public Task TextOnScreenFollowsAChangeOfTheme() => Session.Dispatch(() =>
+        WithPaletteAndSentinels((app, window) =>
+        {
+            (AppSeverity severity, string _, string light, string dark) = Sentinels[0];
+            app.RequestedThemeVariant = ThemeVariant.Light;
+
+            TextBlock text = new() { Text = "x" };
+            EditorClasses.SetSeverity(text, severity);
+            window.Content = text;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Color.Parse(light), ColourOf(text));
+
+            app.RequestedThemeVariant = ThemeVariant.Dark;
+            Dispatcher.UIThread.RunJobs();
+            Assert.Equal(Color.Parse(dark), ColourOf(text));
+        }), CancellationToken.None);
+
+    private static Color? ColourOf(TextBlock text) => (text.Foreground as ISolidColorBrush)?.Color;
+
+    private static void WithPaletteAndSentinels(Action<Application, Window> check)
     {
         Application app = Application.Current
             ?? throw new InvalidOperationException("no Application in the headless session");
 
-        ResourceDictionary themed = BuildThemedDictionary();
-        ThemeVariant original = app.RequestedThemeVariant ?? ThemeVariant.Default;
-        app.Resources.MergedDictionaries.Add(themed);
-
-        try
-        {
-            AppSeverityToBrushConverter converter = new();
-
-            foreach (ThemeVariant variant in new[] { ThemeVariant.Light, ThemeVariant.Dark })
-            {
-                app.RequestedThemeVariant = variant;
-                string expected = variant == ThemeVariant.Light ? LightSentinel : DarkSentinel;
-
-                foreach (AppSeverity severity in Enum.GetValues<AppSeverity>())
-                {
-                    object result = converter.Convert(
-                        severity, typeof(IBrush), null, CultureInfo.InvariantCulture);
-
-                    Color actual = ((ISolidColorBrush)result).Color;
-
-                    MessageAssert.Equal(Color.Parse(expected), actual,
-                        $"{severity} under {variant}: expected the declared token "
-                        + $"{AppSeverityToBrushConverter.KeyFor(severity)} ({expected}) but got "
-                        + $"{actual}. A themed key looked up without a variant resolves to nothing "
-                        + "and the converter's fallback hex takes over — check that it calls "
-                        + "BrushHelper.ResolveThemed and not the flat Resolve.");
-                }
-            }
-        }
-        finally
-        {
-            app.Resources.MergedDictionaries.Remove(themed);
-            app.RequestedThemeVariant = original;
-        }
-    }, CancellationToken.None);
-
-    /// <summary>
-    /// Switching variant changes the answer — the brush is not captured once and reused.
-    /// </summary>
-    /// <remarks>
-    /// The property this replaced was an <c>IBrush</c> frozen in the view-model's constructor, so
-    /// a theme change never reached it. Resolving at Convert()-time is what fixes that, and this
-    /// asserts the fix rather than the intent.
-    /// </remarks>
-    [Fact]
-    public Task SwitchingThemeVariantChangesTheResolvedBrush() => Session.Dispatch(() =>
-    {
-        Application app = Application.Current!;
-        ResourceDictionary themed = BuildThemedDictionary();
-        ThemeVariant original = app.RequestedThemeVariant ?? ThemeVariant.Default;
-        app.Resources.MergedDictionaries.Add(themed);
-
-        try
-        {
-            AppSeverityToBrushConverter converter = new();
-
-            app.RequestedThemeVariant = ThemeVariant.Light;
-            Color light = ((ISolidColorBrush)converter.Convert(
-                AppSeverity.Critical, typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
-
-            app.RequestedThemeVariant = ThemeVariant.Dark;
-            Color dark = ((ISolidColorBrush)converter.Convert(
-                AppSeverity.Critical, typeof(IBrush), null, CultureInfo.InvariantCulture)).Color;
-
-            MessageAssert.NotEqual(light, dark,
-                "the same severity resolved to the same colour in both variants, so the lookup is "
-                + "either variant-blind or cached");
-        }
-        finally
-        {
-            app.Resources.MergedDictionaries.Remove(themed);
-            app.RequestedThemeVariant = original;
-        }
-    }, CancellationToken.None);
-
-    /// <summary>
-    /// A dictionary shaped like the apps' real one: every severity key declared under both
-    /// <c>Light</c> and <c>Dark</c> inside <c>ThemeDictionaries</c>.
-    /// </summary>
-    private static ResourceDictionary BuildThemedDictionary()
-    {
         ResourceDictionary light = [];
         ResourceDictionary dark = [];
-
-        foreach (AppSeverity severity in Enum.GetValues<AppSeverity>())
+        foreach ((AppSeverity _, string key, string ofLight, string ofDark) in Sentinels)
         {
-            string key = AppSeverityToBrushConverter.KeyFor(severity);
-            light[key] = new SolidColorBrush(Color.Parse(LightSentinel));
-            dark[key] = new SolidColorBrush(Color.Parse(DarkSentinel));
+            light[key] = new SolidColorBrush(Color.Parse(ofLight));
+            dark[key] = new SolidColorBrush(Color.Parse(ofDark));
         }
 
-        ResourceDictionary root = [];
-        root.ThemeDictionaries[ThemeVariant.Light] = light;
-        root.ThemeDictionaries[ThemeVariant.Dark] = dark;
-        return root;
+        ResourceDictionary themed = [];
+        themed.ThemeDictionaries[ThemeVariant.Light] = light;
+        themed.ThemeDictionaries[ThemeVariant.Dark] = dark;
+
+        StyleInclude palette = new(Palette) { Source = Palette };
+        ThemeVariant? original = app.RequestedThemeVariant;
+        app.Styles.Add(palette);
+        app.Resources.MergedDictionaries.Add(themed);
+        Window window = new();
+
+        try
+        {
+            window.Show();
+            check(app, window);
+        }
+        finally
+        {
+            window.Close();
+            app.Resources.MergedDictionaries.Remove(themed);
+            app.Styles.Remove(palette);
+            app.RequestedThemeVariant = original;
+        }
     }
 }

@@ -9,7 +9,6 @@
              x:DataType="vm:EnvironmentEditorViewModel">
 
     <UserControl.Resources>
-        <leconv:EnvVarNameToBrushConverter x:Key="EnvVarNameToBrush" />
         <conv:EnvVarTooltipConverter x:Key="EnvVarTooltip" />
         <conv:LongValueTooltipConverter x:Key="LongValueTooltip" />
     </UserControl.Resources>
@@ -163,6 +162,7 @@
                                   CanUserSortColumns="True"
                                   SelectionMode="Single"
                                   behaviors:CopyValue.IsEnabled="True"
+                                  AutomationProperties.AutomationId="EnvironmentClaude"
                                   AutomationProperties.Name="{x:Static loc:Strings.SectionClaudeAnthropicNode}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="Auto" CanUserSort="True" SortMemberPath="Name">
@@ -177,7 +177,7 @@
                                                    Background="Transparent"
                                                    ToolTip.Tip="{Binding Name, Converter={StaticResource EnvVarTooltip}}">
                                                 <TextBlock Text="{Binding Name}"
-                                                           Foreground="{Binding Name, Converter={StaticResource EnvVarNameToBrush}}"
+                                                           Foreground="{Binding Name, Converter={StaticResource LE.EnvVarNameToBrush}}"
                                                            Margin="4,0"
                                                            VerticalAlignment="Center" />
                                             </Panel>
@@ -265,6 +265,7 @@
                                   CanUserSortColumns="True"
                                   SelectionMode="Single"
                                   behaviors:CopyValue.IsEnabled="True"
+                                  AutomationProperties.AutomationId="EnvironmentGeneral"
                                   AutomationProperties.Name="{x:Static loc:Strings.SectionGeneralPath}">
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Width="Auto" CanUserSort="True" SortMemberPath="Name">
@@ -279,7 +280,7 @@
                                                    Background="Transparent"
                                                    ToolTip.Tip="{Binding Name, Converter={StaticResource EnvVarTooltip}}">
                                                 <TextBlock Text="{Binding Name}"
-                                                           Foreground="{Binding Name, Converter={StaticResource EnvVarNameToBrush}}"
+                                                           Foreground="{Binding Name, Converter={StaticResource LE.EnvVarNameToBrush}}"
                                                            Margin="4,0"
                                                            VerticalAlignment="Center" />
                                             </Panel>

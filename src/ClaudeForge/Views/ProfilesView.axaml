@@ -105,6 +105,7 @@
                                            TextWrapping="Wrap" FontSize="11"
                                            Foreground="{DynamicResource AppSecondaryTextBrush}" />
                                 <libctrl:LinkifiedTextBlock SourceText="{x:Static loc:Strings.LinkClaudectxRepo}"
+                                                            AutomationProperties.AutomationId="ClaudectxRepo"
                                                             FontSize="11" />
                             </StackPanel>
                         </Border>
@@ -152,6 +153,7 @@
                                   behaviors:CopyValue.IsEnabled="True"
                                   CanUserResizeColumns="True"
                                   CanUserSortColumns="True"
+                                  AutomationProperties.AutomationId="CliProfiles"
                                   AutomationProperties.Name="{x:Static loc:Strings.AutoNameCliProfilesGrid}"
                                   MinHeight="80"
                                   MaxHeight="260">
@@ -295,6 +297,7 @@
                                   behaviors:CopyValue.IsEnabled="True"
                                   CanUserResizeColumns="True"
                                   CanUserSortColumns="True"
+                                  AutomationProperties.AutomationId="DesktopProfiles"
                                   AutomationProperties.Name="{x:Static loc:Strings.AutoNameDesktopProfilesGrid}"
                                   MinHeight="80"
                                   MaxHeight="260"

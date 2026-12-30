@@ -107,7 +107,7 @@
     -->
     <PropertyGroup>
         <AppServicesVersion>2026.4.1210</AppServicesVersion>
-        <ScopedEditorsVersion>2026.4.1116</ScopedEditorsVersion>
+        <ScopedEditorsVersion>2026.4.1230</ScopedEditorsVersion>
     </PropertyGroup>
 
     <!--

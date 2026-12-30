@@ -13,6 +13,26 @@
     -->
     <Application.Styles>
         <StyleInclude Source="avares://ScopedEditors.AvaloniaUI/Themes/SemiBundle.axaml" />
+        <!--
+            A round dot filled with its severity's colour (Essentials cards). The package's class for
+            a severity colours text, so the fill is this app's to set.
+
+            ⛔ The class SeverityDot is load-bearing: the package puts SeverityCritical and its siblings
+            on the outline of its danger banner too, which is a Border, so a style for
+            Border.SeverityCritical alone would fill every banner with solid colour.
+        -->
+        <Style Selector="Border.SeverityDot.SeverityCritical">
+            <Setter Property="Background" Value="{DynamicResource AppSeverityCriticalBrush}" />
+        </Style>
+        <Style Selector="Border.SeverityDot.SeverityCaution">
+            <Setter Property="Background" Value="{DynamicResource AppSeverityCautionBrush}" />
+        </Style>
+        <Style Selector="Border.SeverityDot.SeverityInfo">
+            <Setter Property="Background" Value="{DynamicResource AppSeverityInfoBrush}" />
+        </Style>
+        <Style Selector="Border.SeverityDot.SeverityNeutral">
+            <Setter Property="Background" Value="{DynamicResource AppSeverityNeutralBrush}" />
+        </Style>
         <!-- Allow tooltips to grow wide enough to show long content (e.g. JSON blobs)
              without excessive line wrapping. MaxWidth is a ceiling, not a forced width,
              so short tooltips remain compact. Avalonia constrains all popups to the
@@ -210,7 +230,8 @@
                     <SolidColorBrush x:Key="AppCautionBackgroundBrush" Color="#FFFBEB" />
                     <!--
                         AppSeverity*Brush — how much attention a setting's state deserves, keyed by
-                        the AppSeverity enum via AppSeverityToBrushConverter.KeyFor.
+                        the AppSeverity enum. The ScopedEditors package reads these keys and declares
+                        its own values for them; these take their place.
 
                         ⛔ These REPLACE four hardcoded hexes that used to live in
                         EssentialsViewModel.BuildCards (#D32F2F / #F4B400 / #1976D2) and a #9E9E9E

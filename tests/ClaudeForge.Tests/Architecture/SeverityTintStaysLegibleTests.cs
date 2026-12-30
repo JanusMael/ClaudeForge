@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Bennewitz.Ninja.ScopedEditors.Abstractions;
-using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Converters;
+using Bennewitz.Ninja.ScopedEditors.AvaloniaUI.Templates;
 
 namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 
@@ -18,8 +18,10 @@ namespace Bennewitz.Ninja.ClaudeForge.Tests.Architecture;
 /// non-text floor — while the tint still looks perfectly reasonable.
 /// </para>
 /// <para>
-/// ⭐ <b>Everything here is COMPUTED from the hexes in <c>App.axaml</c> and the alpha in the
-/// converter.</b> Quoting the numbers would make this a record of one measurement rather than a
+/// ⭐ <b>Everything here is COMPUTED from the hexes in <c>App.axaml</c> and the alpha of the
+/// package's <c>DangerAssessmentTemplate</c>, which draws the banner.</b> The package holds its own
+/// palette to the same floors; this app's colours are lighter than that palette's in Light, so only
+/// these tests hold them. Quoting the numbers would make this a record of one measurement rather than a
 /// guard on the next change, and the next change is the one that breaks it.
 /// </para>
 /// <para>
@@ -49,8 +51,8 @@ public sealed class SeverityTintStaysLegibleTests
     public void ThePremiseHolds_TheTintIsTranslucentAndVisible()
     {
         Assert.True(
-            AppSeverityToTintBrushConverter.TintAlpha is > 0.02 and < 0.5,
-            $"TintAlpha is {AppSeverityToTintBrushConverter.TintAlpha}. At zero the banner has no "
+            DangerAssessmentTemplate.TintAlpha is > 0.02 and < 0.5,
+            $"TintAlpha is {DangerAssessmentTemplate.TintAlpha}. At zero the banner has no "
             + "background and every contrast test below passes vacuously; near one it is an opaque "
             + "fill and the body text is unreadable.");
 
@@ -88,7 +90,7 @@ public sealed class SeverityTintStaysLegibleTests
                 {
                     failures.Add(
                         $"{variant}: {severity} border {border} against its own "
-                        + $"{AppSeverityToTintBrushConverter.TintAlpha:P0} tint = {ratio:F2}:1, "
+                        + $"{DangerAssessmentTemplate.TintAlpha:P0} tint = {ratio:F2}:1, "
                         + $"under {NonTextFloor:F1}:1");
                 }
             }
@@ -97,7 +99,7 @@ public sealed class SeverityTintStaysLegibleTests
         Assert.True(failures.Count == 0,
             $"{failures.Count} banner border(s) disappear into their own tint:\n  "
             + string.Join("\n  ", failures)
-            + "\n\nLower AppSeverityToTintBrushConverter.TintAlpha. Raising it is what causes "
+            + "\n\nLower DangerAssessmentTemplate.TintAlpha. Raising it is what causes "
             + "this — the border and the tint are the same colour.");
     }
 
@@ -175,18 +177,18 @@ public sealed class SeverityTintStaysLegibleTests
             + $"{nameof(TheBorderStaysClearOfItsFloorAgainstItsOwnTint)} cannot fail and is not "
             + "guarding anything");
 
-        Assert.True(AppSeverityToTintBrushConverter.TintAlpha < ceiling,
-            $"TintAlpha is {AppSeverityToTintBrushConverter.TintAlpha:P0} but the border floor "
+        Assert.True(DangerAssessmentTemplate.TintAlpha < ceiling,
+            $"TintAlpha is {DangerAssessmentTemplate.TintAlpha:P0} but the border floor "
             + $"breaks at {ceiling:P0}");
     }
 
     private static string SeverityHex(string variant, AppSeverity severity) =>
-        HexFor(variant, AppSeverityToBrushConverter.KeyFor(severity));
+        HexFor(variant, SeverityKeys.For(severity));
 
     /// <summary>src-over compositing of <paramref name="fg"/> at alpha onto an opaque background.</summary>
     private static string Composite(string fg, string bg, double? alpha = null)
     {
-        double a = alpha ?? AppSeverityToTintBrushConverter.TintAlpha;
+        double a = alpha ?? DangerAssessmentTemplate.TintAlpha;
         (int fr, int fg2, int fb) = Rgb(fg);
         (int br, int bg2, int bb) = Rgb(bg);
 
