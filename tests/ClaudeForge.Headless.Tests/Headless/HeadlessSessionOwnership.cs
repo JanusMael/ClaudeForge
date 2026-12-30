@@ -98,7 +98,7 @@ public sealed class HeadlessSessionOwnership : IAsyncLifetime
             {
                 owner = Dispatcher.UIThread.Thread;
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 failure = ex;
             }

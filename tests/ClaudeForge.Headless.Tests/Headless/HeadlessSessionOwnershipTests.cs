@@ -54,7 +54,7 @@ public sealed class HeadlessSessionOwnershipTests(HeadlessSessionOwnership owner
                     _ = Dispatcher.UIThread.CheckAccess();
                 }
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 noiseFailure = ex;
             }

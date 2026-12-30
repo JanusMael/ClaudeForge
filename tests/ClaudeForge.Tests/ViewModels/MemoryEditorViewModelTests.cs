@@ -375,7 +375,7 @@ public sealed class MemoryEditorViewModelTests : IDisposable
             {
                 client.Refresh().GetAwaiter().GetResult();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 refreshFailure = ex;
             }

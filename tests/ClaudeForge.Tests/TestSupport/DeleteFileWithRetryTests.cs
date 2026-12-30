@@ -84,7 +84,7 @@ public sealed class DeleteFileWithRetryTests : IDisposable
                 hold.Dispose();
                 released.Set();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not OutOfMemoryException)
             {
                 releaseFailure = ex;
             }
