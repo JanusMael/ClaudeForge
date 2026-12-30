@@ -271,6 +271,16 @@ Driven on a hidden Windows desktop: the old build failed 7 of 8 checks, the new 
 twice. That run also caught what no headless test can: maximizing before a layout pass leaves the
 window restoring to the XAML's size. ⚠ Not run on a real Linux or macOS window. Suite 3,613 / 0 / 11.
 
+**Its X11 follow-up, 2026-12-27**, with CodeQuality and XamlQuality `2026.4.1224` (from 1212 and 1216).
+CodeQuality's new BNCQ3007 reported `RecordBounds`, and was right about X11: a window opened maximized
+there can read `Normal`, a frame too large, for 80 ms on an idle machine and nearly a second on a busy
+one (measured by Inspections, in another app). That outlasts the tracker's 500 ms, so the wrong size could
+settle. The tracker now records nothing until a window opened maximized gets there, for at most 3 s, and
+bounds that fill the screen's working area never settle. Controls: without the working-area check the
+build fails on BNCQ3007 alone; with the two guards disabled, 3 of the 18 tracker tests fail. Suite
+3,628 / 0 / 11. ⚠ The X11 fault was read from the code, not reproduced, and this change has not been
+driven on a real window on any platform. `BNXQ1022`, new in XamlQuality, is not adopted.
+
 ## ▶ RESUME HERE — `plans/00011` steps 1–5 are done; step 6 is next, the maintainer's. `plans/00008` is COMPLETE. The table below is older and is reconciled against `git` before it is trusted
 
 | | |

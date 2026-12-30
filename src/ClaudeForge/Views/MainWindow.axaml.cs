@@ -140,7 +140,7 @@ public partial class MainWindow : Window
             }
         }
 
-        _bounds = new WindowBoundsTracker(CurrentBounds, TimeProvider.System);
+        _bounds = new WindowBoundsTracker(CurrentBounds, TimeProvider.System, geo.IsMaximized);
         if (geo.IsMaximized)
         {
             // ⛔ The platform window gets the size set above only in a layout pass. Maximizing
@@ -168,9 +168,13 @@ public partial class MainWindow : Window
             return;
         }
 
-        _bounds.Observe(WindowState, CurrentBounds);
+        _bounds.Observe(WindowState, CurrentBounds, FillsScreen());
         DebouncedSaveWindowState();
     }
+
+    private bool FillsScreen() =>
+        Screens.ScreenFromWindow(this) is { } screen
+        && WindowBoundsTracker.FillsScreen(FrameSize ?? ClientSize, RenderScaling, screen.WorkingArea);
 
     // Both handlers record the bounds as they arrive, because the tracker needs to know when
     // each one was reported, and share one debounced save.
@@ -280,6 +284,10 @@ public partial class MainWindow : Window
             vm.CaptureDeepPathForShutdown();
             SaveGeometry(vm);
             vm.Dispose();
+
+            // Nothing is worth recording from here on, and asking for the screen of a window that
+            // is gone throws.
+            _bounds = null;
         }
         else
         {
