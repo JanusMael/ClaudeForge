@@ -90,9 +90,27 @@ public sealed class HeadlessSessionOwnership : IAsyncLifetime
     public static Thread UiThreadOwnerSeenFromAnotherThread()
     {
         Thread? owner = null;
-        Thread reader = new(() => owner = Dispatcher.UIThread.Thread) { IsBackground = true, Name = "UIThread owner probe" };
+        Exception? failure = null;
+        Thread reader = new(() =>
+        {
+            // A throw that left this thread would end the test process, so it is rethrown to the caller.
+            try
+            {
+                owner = Dispatcher.UIThread.Thread;
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                failure = ex;
+            }
+        })
+        { IsBackground = true, Name = "UIThread owner probe" };
         reader.Start();
         reader.Join();
+        if (failure is not null)
+        {
+            throw new InvalidOperationException("The probe thread could not read Dispatcher.UIThread.", failure);
+        }
+
         return owner!;
     }
 }

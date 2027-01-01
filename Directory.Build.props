@@ -110,6 +110,12 @@
         <ScopedEditorsVersion>2026.4.1230</ScopedEditorsVersion>
     </PropertyGroup>
 
+    <!-- The CodeQuality analyser: one pin for src/Directory.Build.props and tests/Directory.Build.props,
+         so the shipped code and its tests are held to the same rules. -->
+    <PropertyGroup>
+        <CodeQualityVersion>2026.4.1230</CodeQualityVersion>
+    </PropertyGroup>
+
     <!--
       ══ Bennewitz.Ninja.JsonC, FROM ITS OWN REPOSITORY ══════════════════════════════════════
 

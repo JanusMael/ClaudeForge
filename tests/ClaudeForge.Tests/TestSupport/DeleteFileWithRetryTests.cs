@@ -74,11 +74,20 @@ public sealed class DeleteFileWithRetryTests : IDisposable
         // Release after ~150 ms: inside the helper's ~750 ms budget, and past its first
         // couple of attempts, so the retry loop is genuinely exercised rather than
         // succeeding immediately.
+        // A throw that left this thread would end the test process, so it is kept for the assertion.
+        Exception? releaseFailure = null;
         Thread releaser = new(() =>
         {
-            Thread.Sleep(150);
-            hold.Dispose();
-            released.Set();
+            try
+            {
+                Thread.Sleep(150);
+                hold.Dispose();
+                released.Set();
+            }
+            catch (Exception ex) when (ex is not OutOfMemoryException)
+            {
+                releaseFailure = ex;
+            }
         });
         releaser.Start();
 
@@ -93,6 +102,7 @@ public sealed class DeleteFileWithRetryTests : IDisposable
             hold.Dispose();
         }
 
+        Assert.Null(releaseFailure);
         Assert.False(File.Exists(path),
             "The helper returned without deleting the file. It must either delete it or "
             + "throw — silently leaving it behind would let a test carry on against state "
